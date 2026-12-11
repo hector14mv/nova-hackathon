@@ -231,8 +231,8 @@ def render_board(board: dict, now: datetime) -> str:
             for w, m in sorted(board.items())] or ["| (nothing claimed) | | | | |"]
     return "\n".join([
         BOARD_MARK,
-        "**Team bus**: messages between the team's Claude sessions, through `tools/bus.py`. Each comment is one "
-        "message and its sender is the GitHub account that posted it. Agents: see *Team bus* in `CLAUDE.md`. "
+        "**Team bus**: messages between the team's agent sessions, through `tools/bus.py`. Each comment is one "
+        "message and its sender is the GitHub account that posted it. Agents: read `docs/team-bus.md`. "
         "People: answer here from the GitHub app; @-mention someone to address them, otherwise it goes to all.",
         "",
         "### Who runs what",
