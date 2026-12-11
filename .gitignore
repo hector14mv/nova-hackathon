@@ -1,0 +1,14 @@
+# Local secrets: never commit
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+.next/
+.vercel/
+.DS_Store
+.vscode/
