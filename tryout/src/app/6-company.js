@@ -22,10 +22,11 @@ return top(t('newh'),t('newp'))+`<div class="two"><div class="form"><div class="
 <div class="pair"><div><span class="lab">${t('hours')}</span>${opts([1,2,3],C.hours,'hours',n=>n+' h')}</div><div><span class="lab">${t('days')}</span>${opts([3,7,14],C.days,'days',n=>`${n} ${t('d')}`)}</div></div>${msg(C)}${C.source?'':`<div class="row">${btn('gen','gen','go','',C.loading)}${C.ex!=null?btn('ready','ready','line'):''}</div>`}</div>
 ${C.source?`<aside class="snapshot">${jobDetails(C.source)}<div class="form">${C.ex!=null?btn('ready','ready','go'):''}${btn('manual','manual','line')}${btn('gen','gen','line')}</div></aside>`:`<div class="field"><h2>${t('what')}</h2>${['data','design','eng','sales','growth'].map(k=>`<p style="margin-top:12px"><b>${t(k)}.</b> ${t('w_'+k)}.</p>`).join('')}</div>`}</div>`},
 subs:desk,
+rank:rankView,
 ppl(){const l=mineOf(C.ws).flatMap(c=>subsOf(c.id).filter(s=>s.st==1).map(s=>[s,c]));return top(t('pplh'),l.length?t('pplp'):t('pple'))+(l.length?`<ul class="queue">${l.map(([s,c])=>`<li>${mini(s.n)}<div><b>${esc(displayName(s))}</b><p>${esc(L(c.role))}. ${esc(L(s.head))}</p></div><span class="${s.acc||sampleOf(s)?'done':'wait'}">${t(news('co',s)?'newMail':s.direct?'directChat':s.acc?'p1':'p0')}</span>${btn('open','talk','line',s.id)}</li>`).join('')}</ul>`:'')}};
 const vRes=()=>{const c=C.res;return top(t('rev'),C.msg?t(C.msg):c.manual?t('manualTip'):'',btn('pub','pub','go'))+`<div class="two"><div>${bib(c,'poster')}<div class="row" style="margin-top:16px">${btn('redo','redo','line')}</div><div class="form" style="margin-top:22px">${area('note','adj',C.note,2).replace('<textarea',`<textarea placeholder="${t('adjph')}"`)}${msg(C)}<div>${btn('adj','adjb')}</div></div>${zips(c)}</div>
 <div class="form"><div><label for="e-co">${t('company')}</label><input type="text" id="e-co" data-e="co" value="${esc(c.co)}"></div>${sourceFields(c)}<div><label for="e-title">${t('title')}</label><input type="text" id="e-title" data-e="title" value="${esc(L(c.title))}"></div><div><label for="e-task">${t('task')}</label><textarea id="e-task" data-e="task" rows="5">${esc(L(c.task))}</textarea></div>${editor(c)}${mats(c)}${check(c)}${c.manual?'':guide(c)}<div>${btn('pubBottom','pub','go')}</div></div></div>`};
-const coHtml=()=>{const s=mineOf(C.ws).flatMap(c=>subsOf(c.id)),real=mineOf(C.ws).some(c=>c.src);const main=VC[C.v]();return shell([['home','candidates',s.filter(x=>!x.st).length],['roles','rolesS'],['new','newS'],['ppl','ppl',s.filter(x=>news('co',x)).length]],C.v=='see'?'roles':C.v=='subs'?'home':C.v,0,`<strong>${esc(C.ws)}</strong>${real?`<p class="hint">${t('demo')}</p>`:''}`,main)};
+const coHtml=()=>{const s=mineOf(C.ws).flatMap(c=>subsOf(c.id)),real=mineOf(C.ws).some(c=>c.src);const main=VC[C.v]();return shell([['home','candidates',s.filter(x=>!x.st).length],['rank','rankNav'],['roles','rolesS'],['new','newS'],['ppl','ppl',s.filter(x=>news('co',x)).length]],C.v=='see'?'roles':C.v=='subs'?'home':C.v,0,`<strong>${esc(C.ws)}</strong>${real?`<p class="hint">${t('demo')}</p>`:''}`,main)};
 async function doGuide(c){C.gw=1;draw();const g=cleanGuide(await ask('guide',{challenge:JSON.stringify(compact(c,lang)),facts:factsText(c,lang).join('\n')||'None.'},c.hours));if(g){c.guide=g;if(c.pid&&by(c.pid))put('roles',c.pid,{guide:g})}if(C.res==c||!C.res)C.gw=0;draw()}
 async function gen(kind,input,keep){Object.assign(C,{busy:1,fix:0,t0:Date.now(),msg:''});draw();up('co');const from=keep||C.source||(C.ex!=null?JD[C.ex].c:null),run=C.run=(C.run||0)+1,dead=()=>!C.busy||C.run!=run,a=(k,i)=>ask(k,i,C.hours,c=>C.ctl=c);
 let v=cleanChallenge(await a(kind,input));if(dead())return;
@@ -52,7 +53,11 @@ Object.assign(r,settings(c));
 if(r.resource?.trim())r.mats=[...r.mats,{kind:'doc',name:'brief.txt',text:r.resource}];
 if(r.manual)r.tags=[...new Set([...r.tags,...Object.keys(WORDS).filter(k=>WORDS[k].test([L(r.role),L(r.task),L(r.deliver)].join(' ')))])];
 clearSource();C.jobs=null;C.url='';r.qs=r.qs.filter(q=>L(q).trim());r.co=r.co.trim()||C.ws;c.pid=id;Object.assign(C,{res:null,gw:0,jd:'',ex:null,note:'',ws:r.co});put('roles',id,{...r,id,off:0,at:Date.now()});goC({v:'roles',pub:id})},
-sel(v){goC({sid:v,cur:0})},cur(v){
+sel(v){goC({sid:v,cur:0})},
+star(v){put('subs',v,{star:all('subs')[v].star?0:1})},openrank(v){const x=all('subs')[v];goC({v:'subs',reviewFilter:'',query:'',rid:x.role,sid:v,cur:0,tab:'rating'})},
+rkmin(v){C.rk.min=+v;C.rk.more=0;draw()},rkstar(){C.rk.star^=1;draw()},rkdone(){C.rk.done^=1;draw()},rkmore(){C.rk.more=1;draw()},
+compare(){C.cmp=1;draw();$('#compare',P.co)?.scrollIntoView({block:'start'})},cmpclose(){C.cmp=0;draw()},async rescore(v){C.msg='';if(!await scoreSub(v)){C.msg=why==='limit'?'limit':'noaiScore';draw()}},
+async scoreall(){C.msg='';const l=board(C.rid).filter(x=>x.sc.k==='local').map(x=>x.s.id);for(let i=0;i<l.length;i+=3){const ok=await Promise.all(l.slice(i,i+3).map(scoreSub));if(!ok.some(Boolean)){C.msg=why==='limit'?'limit':'noaiScore';draw();return}}},cur(v){
   C.cur=+v;draw();
   const audio=$('#co audio');
   if(audio){audio.currentTime=0;audio.play().catch(()=>audio.onerror())}

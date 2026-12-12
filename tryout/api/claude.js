@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   if (!allowed(String(req.headers['x-real-ip'] || req.socket?.remoteAddress || ''))) return fail(429, 'limit');
   const stop = new AbortController(); res.on('close', () => stop.abort());
   try {
-    const client = new Anthropic(), small = ['profile', 'questions'].includes(body.kind);
+    const client = new Anthropic(), small = ['profile', 'questions', 'score'].includes(body.kind);
     const stream = client.beta.messages.stream({
       model: MODEL, max_tokens: 32000, thinking: { type: 'adaptive' }, output_config: { effort: small ? 'low' : 'medium' },
       betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
