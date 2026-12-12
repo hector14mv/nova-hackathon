@@ -728,9 +728,8 @@ function renderPastEvents() {
   // where you met people: grouped by event, newest first
   const byEv = [];
   met.forEach((m) => { let g = byEv.find((x) => x.c === m.c); if (!g) byEv.push((g = { c: m.c, items: [] })); g.items.push(m); });
-  const nPeople = new Set(met.map((m) => m.k)).size;
   const metHtml = met.length
-    ? (nx && nPeople > 1 ? `<div class="row"><button class="primary" id="evs-all">Tell all ${nPeople} I'm going</button></div>` : "") + byEv.map((g) => `<div class="evs-group"><div class="evs-at">${escRaw(eventLabel(g.c))}</div><div class="evs-list">${g.items.map(row).join("")}</div></div>`).join("")
+    ? byEv.map((g) => `<div class="evs-group"><div class="evs-at">${escRaw(eventLabel(g.c))}</div><div class="evs-list">${g.items.map(row).join("")}</div></div>`).join("")
     : `<p class="muted small">You haven't met anyone at an event yet in the data.</p>`;
   // 2. the next event and the 3 people to meet there
   let nextHtml = `<p class="muted small">No event circles in the data yet.</p>`, city = "", picks = [];
@@ -751,27 +750,19 @@ function renderPastEvents() {
   $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>`;
   const go = (k) => { showTab("reach"); findPathToPerson(k); };
   $$("#past-ev .evs-name, #past-ev .evs-go, #past-ev .evs-row-k").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
-  const all1 = $("#evs-all");
-  if (all1) all1.onclick = () => tellAllGoing(met, nx.c);
   $$("#past-ev .evs-inv").forEach((b) => (b.onclick = () => inviteToNext(+b.dataset.k, b.dataset.c, +b.dataset.y, nx.c)));
   $$("#past-ev .evs-hi").forEach((b) => (b.onclick = () => helloBeforeEvent(+b.dataset.k, nx.c, picks.find((x) => x.k === +b.dataset.k))));
   const night = $("#evs-night");
   if (night) night.onclick = () => { $("#ev-city").value = city; generateEvent(); $("#ev-out").scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
 // Messages around events: keep in touch with people you met, and say hi before the next one.
-function inviteToNext(k, pastC, year, nextC) { writer(goingOpts(k, pastC, year, nextC)); }
-function goingOpts(k, pastC, year, nextC) {
+function inviteToNext(k, pastC, year, nextC) {
   const a = P[ME], t = P[k], [ps, pc] = splitCircle(pastC), [ns, nc] = splitCircle(nextC), same = pastC === nextC;
   const ctx = `They met at ${ps} events in ${pc} in ${year}. The sender is going to the next ${ns} event in ${nc} (it is not the sender's event, they are just attending) and lets the recipient know, asking if they will be there too so they can catch up.`;
-  return { name: t.name, title: `Tell ${t.name} you're going`, sub: `You met at ${tr(ps)} events · ${trCity(pc)} (${year}). Next: ${eventLabel(nextC)}.`, kind: "invite",
+  writer({ title: `Tell ${t.name} you're going`, sub: `You met at ${tr(ps)} events · ${trCity(pc)} (${year}). Next: ${eventLabel(nextC)}.`, kind: "invite",
     from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
     fallback: () => `Hola ${first(t)}, soy ${first(a)}. Nos conocimos en ${year} en un evento de ${ps.toLowerCase()} en ${pc}. Te cuento que ${same ? "voy a la próxima edición" : `voy al próximo evento de ${ns.toLowerCase()} en ${nc}`}. ¿Vas tú también? Me encantaría ponernos al día allí.`,
-    fallbackEn: () => `Hi ${first(t)}, it's ${first(a)}. We met in ${year} at a ${tr(ps).toLowerCase()} event in ${trCity(pc)}. Just a heads-up: ${same ? "I'm going to the next one" : `I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)}`}. Are you going too? Would be great to catch up there.` };
-}
-// one heads-up per person you met (latest meeting each), drafted together
-function tellAllGoing(met, nextC) {
-  const seen = new Set(), many = met.filter((m) => !seen.has(m.k) && seen.add(m.k)).map((m) => goingOpts(m.k, m.c, m.y, nextC));
-  writer({ title: `Tell ${many.length} people you're going`, sub: `${eventLabel(nextC)} · ${many.map((o) => o.name).join(", ")}`, label1: "Messages (one per person)", many });
+    fallbackEn: () => `Hi ${first(t)}, it's ${first(a)}. We met in ${year} at a ${tr(ps).toLowerCase()} event in ${trCity(pc)}. Just a heads-up: ${same ? "I'm going to the next one" : `I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)}`}. Are you going too? Would be great to catch up there.` });
 }
 function helloBeforeEvent(k, nextC, m) {
   const a = P[ME], t = P[k], [ns, nc] = splitCircle(nextC), why = m ? m.why.map((w) => w[0]).join("; ") : "";
@@ -986,18 +977,11 @@ async function writer(opts) {
   $("#modal-send").textContent = "Send";
   $("#modal-send").onclick = () => simulate(opts);
   $("#modal-redo").onclick = () => writer(opts);
-  const fb = (o) => (LANG === "en" && o.fallbackEn ? o.fallbackEn() : o.fallback());
-  if (opts.many) {
-    const res = await Promise.allSettled(opts.many.map((o) => draft(o.kind, o)));
-    if (WRITER !== opts) return;
-    $("#modal-text").value = res.map((r, i) => `— ${opts.many[i].name} —\n${r.status === "fulfilled" ? r.value : fb(opts.many[i])}`).join("\n\n");
-    $("#modal-src").textContent = res.some((r) => r.status === "fulfilled") ? "Written by Claude Haiku from both profiles — edit before sending." : "Template (AI writer not connected).";
-    return;
-  }
   const jobs = [draft(opts.kind, opts), opts.second ? draft(opts.second.kind, opts) : Promise.resolve("")];
   const res = await Promise.allSettled(jobs);
   if (WRITER !== opts) return;
   const ai = res[0].status === "fulfilled";
+  const fb = (o) => (LANG === "en" && o.fallbackEn ? o.fallbackEn() : o.fallback());
   $("#modal-text").value = ai ? res[0].value : fb(opts);
   if (opts.second) $("#modal-text2").value = res[1].status === "fulfilled" ? res[1].value : fb(opts.second);
   $("#modal-src").textContent = ai ? "Written by Claude Haiku from both profiles — edit before sending." : "Template (AI writer not connected).";
