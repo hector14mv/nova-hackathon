@@ -110,6 +110,9 @@ const UI_ES = {
   "Your next event": "Tu próximo evento",
   "Three people to meet there:": "Tres personas a conocer allí:",
   "Plan intro": "Preparar presentación",
+  "Invite": "Invitar",
+  "Say hi": "Saludar",
+  "Say hi now so they expect you, or ask a friend for a warm intro.": "Saluda ya para que te esperen, o pide a alguien que te presente.",
   "You haven't met anyone at an event yet in the data.": "Según los datos, aún no has conocido a nadie en un evento.",
   "No events yet in the data. Your first one is on the right.": "Aún no hay eventos en los datos. Tu primero está a la derecha.",
   "Your last event": "Tu último evento",
@@ -139,6 +142,8 @@ const UI_ES_PATTERNS = [
   [/^Event circles · (\d+)$/, "Círculos de eventos · $1"],
   [/^(.+) events$/, "Eventos de $1"],
   [/^(.+) events · (.+)$/, "Eventos de $1 · $2"],
+  [/^Invite (.+) to your next event$/, "Invitar a $1 a tu próximo evento"],
+  [/^Say hi to (.+) before the event$/, "Saludar a $1 antes del evento"],
   [/^Plan a hiring night in (.+)$/, "Organizar una noche de contratación en $1"],
 
   [/^(\d+) people go · (\d+) you haven't met$/, "$1 personas van · $2 que no conoces"],
