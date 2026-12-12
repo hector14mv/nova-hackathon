@@ -83,11 +83,8 @@ function panorama(){
 }
 const skyline=panorama();
 const clouds=`<svg aria-hidden="true" viewBox="0 0 64 19" shape-rendering="crispEdges"><path fill="#fff" d="M0 16h4v-3h6V9h6V5h4V2h4V0h11v2h4v4h3v4h4V8h7v3h3v3h5v2h3v3H0Z"/><path fill="#d9efff" d="M0 16h18v-2h5v2h15v-3h5v-3h3v4h7v2h11v3H0Z"/></svg>`;
-const cycleArt=`<svg class="cycle" aria-hidden="true" viewBox="0 0 116 84" shape-rendering="crispEdges">
-  <path fill="#ffdb72" d="M56 2h24v4h8v4h6v6h4v8h4v24h-4v8h-4v6H40v-6h-4v-8h-4V24h4v-8h4v-6h6V6h10Z"/>
-  <path fill="#fff3cd" d="M6 22h8v-5h8v-4h14v4h5v5h12v5H6zm72 9h9v-5h12v5h9v4H78Z"/>
-  <path fill="#88afff" d="M0 65V44h12v10h6V38h18v12h17v-6h10v20h14V41h10v8h7v-8h18v26z"/>
-  <path stroke="#142044" stroke-width="5" fill="#b3d5ff" d="M16 49h17v4h5v5h4v14h-5v5h-5v3H16v-3h-5v-6H7V57h4v-5h5ZM82 49h17v4h5v5h4v14h-5v5h-5v3H82v-3h-5v-6h-4V57h4v-5h5Z"/>
-  <path fill="none" stroke="#142044" stroke-width="7" d="M24 64l17-23h36L56 64H24m32 0L37 32m53 32L72 25h13M26 32h20"/>
-  <path fill="none" stroke="#ff9252" stroke-width="3" d="M24 64l17-23h36L56 64H24m32 0L41 40m49 24L76 35"/>
+const voiceArt=`<svg class="cycle" aria-hidden="true" viewBox="0 0 116 84" shape-rendering="crispEdges">
+  <path fill="#142044" d="M8 11h8V4h84v7h8v51h-8v6H41L23 82V68H8Z"/>
+  <path fill="#ffdb72" d="M12 14h8V8h76v6h8v44h-8v6H39L27 74V64H12Z"/>
+  <path stroke="#142044" stroke-width="5" d="M26 30v12m10-21v30m10-23v16m10-30v44m10-33v22m10-27v32m10-22v12"/>
 </svg>`;

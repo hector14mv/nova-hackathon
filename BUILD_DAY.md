@@ -50,5 +50,6 @@ Claim each piece on the bus before starting it.
 
 ## Separate prototype walkthrough: Tryout
 
-1. On desktop choose a Pedalea role, switch between sample candidates, play their voiced interview answers, open the work and résumé, and compare the evidence to the role criteria. The reviewer decides who to contact.
-2. On mobile browse challenges and check submission status, attached résumé and replies. Start a challenge on desktop, optionally attach a local résumé snapshot, submit and continue the conversation. Use fictional data only. Browser storage does not sync across devices.
+1. Select the demo workspace before entering. Review three fictional applicants for Prosper AI's Barcelona AI Product Manager listing, play their answers and compare their work, career history and evidence. The reminder pilot is an invented exercise inspired by a public use case.
+2. Import a published job URL, check the employer, location and responsibilities, then prepare and publish a challenge. Use the Madrid example for the offline path.
+3. Upload a fictional CV, inspect the matching skills and recommendations, and open the company and original vacancy links. Submit a challenge with an optional local CV and check the response on the mobile layout. Browser storage does not sync across devices. No real applications are sent.

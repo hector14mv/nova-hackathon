@@ -1,25 +1,72 @@
-// Fictional résumés and interview notes never come from shared documents.
 const samples={
-  'c1-07':{
-    title:b('Product designer','Product designer'),
-    cv:b('2023 – 2026   Product designer · Ronda\nDiseñé la reserva recurrente de trayectos en bici. Trabajé con ingeniería para probar recordatorios semanales.\n\n2021 – 2023   UX researcher · Ladera\nEntrevisté a usuarios que dejaban de usar la app después del primer mes.','2023 – 2026   Product designer · Ronda\nDesigned repeat bike bookings and tested weekly reminders with engineering.\n\n2021 – 2023   UX researcher · Ladera\nInterviewed users who stopped using the app after the first month.'),
-    tags:['research','mobility','experiments'],
-    note:b('Su experiencia en reservas recurrentes aparece en la propuesta de repetir la ruta del martes. Propone validar la idea manualmente con 20 personas.','Her recurring booking experience shows in the Tuesday route proposal. She suggests a manual test with 20 riders.'),
-    question:b('¿Cómo distinguirías una nueva reserva de un segundo viaje completado?','How would you distinguish a booking from a completed second ride?')},
-  'c1-12':{
-    title:b('UX researcher','UX researcher'),
-    cv:b('2022 – 2026   UX researcher · Andén\nInvestigué barreras de movilidad con viajeros frecuentes. Diseñé mapas accesibles para estaciones de tren.\n\n2020 – 2022   Analista · Río\nAnalicé incidencias y tiempos de espera con SQL.','2022 – 2026   UX researcher · Andén\nStudied mobility barriers with frequent travellers. Designed accessible station maps.\n\n2020 – 2022   Analyst · Río\nUsed SQL to analyse incidents and waiting times.'),
-    tags:['research','mobility','sql'],
-    note:b('Las tres entrevistas apuntan a un problema de aparcamiento. Su experiencia con mapas encaja con la prueba de un solo barrio.','Three interviews point to a parking problem. His mapping experience is relevant to the single-neighbourhood pilot.'),
-    question:b('¿Cómo validarías el mapa antes de tener datos en tiempo real?','How would you validate the map without live data?')},
-  'c1-19':{
-    title:b('Growth manager','Growth manager'),
-    cv:b('2024 – 2026   Growth manager · Brisa\nLancé experimentos de precios y medí la retención por cohortes.\n\n2021 – 2024   Analista de producto · Ola\nCreé paneles de conversión para el equipo comercial.','2024 – 2026   Growth manager · Brisa\nLaunched pricing experiments and measured cohort retention.\n\n2021 – 2024   Product analyst · Ola\nBuilt conversion dashboards for sales.'),
-    tags:['experiments','analytics','sales'],
-    note:b('El bono aprovecha su experiencia en precios. Medir el cuarto viaje permite comprobar si el hábito continúa al terminar el descuento.','The pass draws on pricing experience. Measuring the fourth trip tests whether the habit survives the discount.'),
-    question:b('¿Qué grupo de comparación usarías para medir el efecto del bono?','Which comparison group would you use to measure the effect of the pass?')}
+  'bcn-07':{
+    title:b('Product Manager · Salud digital','Product Manager · Digital health'),city:'Barcelona',
+    bio:b('Cinco años diseñando flujos de reserva en clínicas ambulatorias. Combina análisis de cohortes con observación en recepción.','Five years designing outpatient booking flows. Combines cohort analysis with on-site observation.'),
+    cv:b(`2023 – 2026   Product Manager · Clara Norte
+Responsable de recordatorios en 14 clínicas. Diseñé con dos ingenieros una prueba de SMS frente a voz en 4.800 citas. Las ausencias en seguimiento pasaron del 13,2 % al 10,8 %. Separé las primeras visitas al detectar que necesitaban instrucciones de llegada distintas.
+
+2021 – 2023   Analista de producto · Sala 8
+Construí en SQL el embudo de reserva y concilié citas canceladas con facturación. Revisé 60 llamadas con recepción para distinguir cambios de hora de cancelaciones.
+
+2019 – 2021   Consultora de operaciones · Nexo Sur
+Coordiné el paso de agendas en papel a reserva web en cuatro centros.`,`2023 – 2026   Product Manager · Clara Norte
+Owned reminders across 14 clinics. Worked with two engineers on an SMS versus voice trial across 4,800 appointments. Follow-up no-shows moved from 13.2% to 10.8%. Split out first visits because they needed different arrival instructions.
+
+2021 – 2023   Product Analyst · Sala 8
+Built a SQL booking funnel and reconciled cancellations with billing. Reviewed 60 calls with the front desk to separate rescheduling from cancellations.
+
+2019 – 2021   Operations Consultant · Nexo Sur
+Led four centres from paper calendars to online bookings.`),
+    study:b('Grado en Economía · UPF, 2019','BSc Economics · UPF, 2019'),tools:'SQL, dbt, Metabase, Amplitude',languages:'ES · CA · EN C1',
+    tags:['health','experiments','sql','analytics'],
+    note:b('Ha probado recordatorios en 14 centros. Su propuesta distingue una mejora de 7 puntos en seguimiento de un deterioro de 1 punto en primeras visitas. Falta concretar el límite de derivaciones.','She has tested reminders across 14 sites. Her proposal separates a 7-point improvement in follow-ups from a 1-point deterioration in first visits. The handoff limit is still undefined.'),
+    question:b('¿Cómo fijarías el límite diario con los turnos de recepción?','How would you set the daily cap given front desk shifts?')},
+  'bcn-12':{
+    title:b('Responsable de operaciones de voz','Voice operations lead'),city:'Madrid',
+    bio:b('Especialista en calidad de agentes de voz. Ha dirigido despliegues con equipos de soporte en España y Portugal.','Voice agent quality specialist. Led deployments with support teams in Spain and Portugal.'),
+    cv:b(`2024 – 2026   Voice Operations Lead · Trama CX
+Gestioné tres despliegues de agentes de IA en seguros. Clasifiqué 1.200 llamadas y cambié el criterio de traspaso a operadores. Las transferencias repetidas bajaron del 18 % al 11 % en ocho semanas.
+
+2021 – 2024   Analista de calidad · Puerto Asiste
+Creé una auditoría semanal de conversaciones para un equipo de 32 agentes. Medí espera y resolución por franja horaria en BigQuery.
+
+2018 – 2021   Agente de soporte · Albor
+Atendí reclamaciones de facturación y formé a seis nuevas incorporaciones.`,`2024 – 2026   Voice Operations Lead · Trama CX
+Managed three AI agent deployments in insurance. Classified 1,200 calls and redesigned handoff rules. Repeat transfers fell from 18% to 11% in eight weeks.
+
+2021 – 2024   Quality Analyst · Puerto Asiste
+Built a weekly conversation audit for a team of 32 agents. Measured wait time and resolution by time slot in BigQuery.
+
+2018 – 2021   Support Agent · Albor
+Handled billing disputes and trained six new hires.`),
+    study:b('Ingeniería de Telecomunicación · UPM, 2018','Telecommunications Engineering · UPM, 2018'),tools:'BigQuery, Looker, Zendesk, Python',languages:'ES · EN C1 · PT B2',
+    tags:['voice','ai','analytics','python'],
+    note:b('Convierte 42 derivaciones en 252 minutos de trabajo. Su experiencia auditando conversaciones respalda el plan de escucha. Falta definir una prueba con grupo de control.','He translates 42 handoffs into 252 minutes of work. His conversation audits support the call review plan. A controlled test is missing.'),
+    question:b('¿Qué compararías tras cambiar la regla de transferencia?','What would you compare after changing the transfer rule?')},
+  'bcn-19':{
+    title:b('Product Lead · SaaS B2B','Product Lead · B2B SaaS'),city:'València',
+    bio:b('Gestiona producto y renovaciones de cuentas empresariales. Especializada en convertir pilotos pequeños en decisiones de inversión.','Owns product and enterprise renewals. Specialises in translating small pilots into investment decisions.'),
+    cv:b(`2022 – 2026   Product Lead · Quilla Cloud
+Responsable de una cartera de nueve cuentas de logística. Diseñé un piloto de avisos de entrega en tres ciudades. Siete cuentas lo contrataron tras comparar el coste por entrega con el del grupo de control.
+
+2019 – 2022   Customer Success Manager · Cauce
+Llevé 16 implantaciones de software de planificación. Creé el informe trimestral de uso y formé a clientes en la interpretación de métricas de adopción.
+
+2017 – 2019   Analista de negocio · Bosc
+Automaticé la conciliación semanal de ingresos de suscripción con SQL.`,`2022 – 2026   Product Lead · Quilla Cloud
+Owned nine logistics accounts. Designed a delivery notification pilot across three cities. Seven accounts purchased after comparing delivery costs with a control group.
+
+2019 – 2022   Customer Success Manager · Cauce
+Managed 16 planning software rollouts. Built quarterly usage reports and trained customers to interpret adoption metrics.
+
+2017 – 2019   Business Analyst · Bosc
+Automated weekly subscription revenue reconciliation in SQL.`),
+    study:b('ADE · Universitat de València, 2017','Business Administration · Universitat de València, 2017'),tools:'SQL, Mixpanel, Salesforce, Tableau',languages:'ES · CA · EN C1',
+    tags:['experiments','analytics','sales','sql'],
+    note:b('Propone un piloto acotado y reconoce que no puede proyectar ingresos. La media del 11 % oculta un empeoramiento entre las primeras visitas.','She proposes a limited pilot and avoids projecting revenue. The 11% average hides a deterioration for first visits.'),
+    question:b('¿Qué resultado por segmento te haría cambiar la recomendación?','Which segment result would change your recommendation?')}
 };
-const sampleOf=s=>Object.hasOwn(samples,s.id)&&s.role==='c1'?samples[s.id]:null;
+const sampleOf=s=>Object.hasOwn(samples,s.id)&&s.role==='bcn'?samples[s.id]:null;
 function resumeOf(s){
   if(sampleOf(s))return sampleOf(s);
   if(s.id!==sidOf(s.role))return null;
@@ -36,11 +83,12 @@ function resumeView(s){
   const r=resumeOf(s);
   if(!r)return `<p class="note">${t('missingCV')}</p>`;
   return `<article class="resume"><h2>${esc(displayName(s))}</h2><p class="hint">${t(sampleOf(s)||apps[s.role]?.example?'sampleCV':'attached')}</p>
+    ${r.bio?`<p class="cv-summary">${esc(L(r.bio))}</p><p class="hint">${esc(r.city)} · ${esc(r.languages)}</p>`:''}
     <div class="skills">${r.tags.map(k=>`<span>${esc(tagL(k))}</span>`).join('')}</div>
     ${sampleOf(s)||apps[s.role]?.example?`<h3>${t('experience')}</h3>${L(r.cv).split('\n\n').map(entry=>{
       const [job,...detail]=entry.split('\n');
       return `<div class="history"><b>${esc(job)}</b><p>${esc(detail.join('\n'))}</p></div>`;
-    }).join('')}`:`<p class="history">${esc(L(r.cv))}</p>`}</article>`;
+    }).join('')}`:`<p class="history">${esc(L(r.cv))}</p>`}${r.study?`<h3>${t('training')}</h3><p>${esc(L(r.study))}</p><p class="hint">${esc(r.tools)}</p>`:''}</article>`;
 }
 const reports=new Map();
 function fitInput(s,c){
@@ -82,7 +130,10 @@ function desk(){
   return `<div class="desk">
     <aside class="roster">
       <label for="job">${t('roles')}</label>
-      <select id="job">${rolesHere.map(r=>`<option value="${esc(r.id)}" ${r.id===c.id?'selected':''}>${esc(L(r.role))} (${subsOf(r.id).length})</option>`).join('')}</select>
+      <div class="jobpicker">
+        <div aria-hidden="true"><strong>${esc(L(c.role))}</strong><small>${esc(placeOf(c))}</small></div>
+        <select id="job" aria-label="${t('roles')}">${rolesHere.map(r=>`<option value="${esc(r.id)}" ${r.id===c.id?'selected':''}>${esc(placeOf(r)||'')}${placeOf(r)?' · ':''}${esc(L(r.role))}</option>`).join('')}</select>
+      </div>
       <button class="joblink" data-a="see" data-v="${esc(c.id)}">${t('seeCh')}${icon('next')}</button>
       <h3>${t('candidates')} <span>${list.length}</span></h3>
       <div class="people">${list.map(x=>`<button id="s${x.id}" data-a="sel" data-v="${x.id}" ${press(x===s)}>

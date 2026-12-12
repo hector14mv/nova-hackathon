@@ -183,3 +183,54 @@
 @container(max-width:700px){
 #me .form>.row button,#me .form>.row .file{flex:1 1 100%;justify-content:center;min-height:48px}
 }
+/* Demo controls live outside the workspaces. */
+.doors header{align-items:center;gap:12px}
+.workspace{display:flex;align-items:center;gap:12px;margin:0 auto 0 0;font-weight:700}
+.workspace select{width:auto;max-width:210px;color:#142044;background:#fffdf6;border:2px solid #142044;box-shadow:0 3px #142044;padding:6px 12px;font-weight:700}
+@media(max-width:700px){
+.doors header{flex-wrap:wrap;gap:6px}
+.workspace{order:3;justify-content:center;width:100%;margin-top:8px;font-size:13px}
+.workspace select{max-width:48%}
+.doors main{padding-top:18px}}
+#co .ws{line-height:1.2;flex-wrap:wrap;max-width:175px}
+#co .ws strong{font-size:17px}
+#co .ws .hint{font-weight:550;max-width:none}
+.cv-summary{margin:14px 0 8px}
+.importer,.vacancy,.recommend{background:var(--paper);border:1px solid var(--rule);padding:22px;border-radius:16px}
+.importer{border-color:var(--act)}
+.importer .hint,.importer [role=status],.importer .note,.results{margin-top:12px}
+.urlrow{display:flex;gap:10px}
+.urlrow .go{flex:none}
+.jobscroll{max-height:300px;overflow:auto;margin-top:8px;overscroll-behavior:contain}
+.jobscroll button,.recommend button{display:flex;width:100%;text-align:left;justify-content:space-between;align-items:center;background:transparent;border-radius:0;border-bottom:1px solid var(--rule);padding:12px 4px;gap:8px}
+.jobscroll button:hover,.recommend button:hover{background:var(--field)}
+.jobscroll small,.recommend small{display:block;color:var(--soft);font-size:14px;font-weight:500}
+.recommend button{display:block}
+.vacancy{margin:14px 0}
+.vacancy .byline small{margin-left:auto;color:var(--soft)}
+.vacancy h2{margin:14px 0 4px}
+.vacancy p:not(.hint){margin-top:10px;font-size:15px}
+.sources{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:12px}
+.sources a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:14px;text-underline-offset:3px}
+.appjob{margin-bottom:20px}
+@container(max-width:900px){#co .ws{max-width:none;align-items:baseline}}
+@container(max-width:550px){.urlrow{flex-direction:column}.importer,.vacancy{padding:16px}.importer .vacancy{padding:0;border:none}}
+.why{margin:14px 0;font-size:14px}
+.why .skills{margin-top:7px}
+.snapshot{position:sticky;top:18px}
+.snapshot .vacancy{margin-top:0}
+.snapshot .form{gap:10px}
+.importer strong{display:block;margin-top:8px}
+@container(max-width:860px){
+.two:has(.snapshot){display:flex;flex-direction:column;gap:14px}
+.two:has(.snapshot)>.form{display:contents}
+.two:has(.snapshot)>*{width:100%}
+.two:has(.snapshot)>.form>*{width:100%}
+.two:has(.snapshot) .importer{order:-2}
+.snapshot{position:static;order:-1}
+}
+.jobpicker{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:48px;background:var(--field);padding:10px 12px;border-radius:10px;font-size:15px;line-height:1.26}
+.jobpicker:after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;flex:none}
+.jobpicker small{display:block;color:var(--soft);margin-top:4px}
+.roster .jobpicker select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.jobpicker:focus-within{outline:3px solid var(--act);outline-offset:2px}

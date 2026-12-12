@@ -10,7 +10,8 @@ const startPage=()=>`
   <div class="doors">
     <div class="sky">${clouds.repeat(4)}${skyline}</div>
     <header>
-      <button id="rst" data-rst><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg>${t(sure?'rst2':'rst')}</button>
+      <label class="workspace">${t('workspace')}<select id="ws">${teams().map(x=>`<option ${x===C.ws?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+      <button id="rst"  data-rst><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg>${t(sure?'rst2':'rst')}</button>
       <button data-lang="${lang=='es'?'en':'es'}" id="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>${lang=='es'?'English':'Español'}</button>
     </header>
     <main>
@@ -36,7 +37,7 @@ function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co);if(l&&U.app)
 function draw(){document.documentElement.lang=lang;const h=location.hash.slice(1),wide=innerWidth>=900;route=h=='both'&&wide?'both':h=='company'||h=='both'?'co':h=='candidate'?'me':'home';document.body.className=route;
 for(const p in P){const on=route==p||route=='both'&&p!='home',el=P[p];el.hidden=!on;if(!on){if(last[p])$$('audio,video',el).forEach(m=>m.pause());last[p]='';continue}const x=HTML[p]();if(x===last[p])continue;
 const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id,sel=a&&a.matches('textarea,input[type=text]')?[a.selectionStart,a.selectionEnd]:null,nt=$('#newtag',el)?.value,y=el.scrollTop;
-$$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;if(p==='co')bindPlayer();last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
+$$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;if(p==='co'){bindPlayer();filterJobs()}last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
 const key=p=='co'?[C.v,C.rid,C.sid,!!C.res,C.busy].join():p=='me'?[U.v,U.app,apps[U.app]?.step,apps[U.app]?.qi,U.fid,U.sid].join():'';if(views[p]&&views[p]!=key&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('main',el)?.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});views[p]=key||'h';
 const li=$('.people',el),se=$('.people [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-4}tick()}
 const go=h=>{sure=0;location.hash=h;draw();for(const p in P)up(p)};
@@ -44,15 +45,17 @@ document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||
 if(d.lang){lang=d.lang;try{localStorage.setItem('tryout-lang',lang)}catch{}draw()}else if(d.go)go(d.go);else if('rst'in d){if(sure)wipe();else{sure=1;draw()}}else if(d.view)A.view(d.view);
 else if(d.a=='copy')copy(files(shown(p))[d.v],x);else if(d.a=='down'){const m=files(shown(p))[d.v];save(/\.js$/.test(m.name)&&dl?m.name+'.txt':m.name,body(m))}else if(d.a)A[d.a](d.v,x)});
 async function copy(m,x){try{await navigator.clipboard.writeText(body(m));x.textContent=t('copied')}catch{getSelection().selectAllChildren(x.closest('.mat').querySelector('pre,.scroll'))}}
-document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='newtag'){e.preventDefault();AU.addtag()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='job-url'&&!C.loading){AC.fetchJob();return}if(e.key=='Enter'&&e.target.id=='newtag'){e.preventDefault();AU.addtag()}});
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
-if(x.id=='jd'){C.jd=x.value;if(C.ex!=null){C.ex=null;$('#ready',P.co)?.remove();$$('[data-a=exj]',P.co).forEach(q=>q.ariaPressed='false')}}
+if(x.id==='job-url'){C.url=x.value;if(C.loading||C.source||C.jobs){clearSource();C.jd='';C.jobs=null;draw()}return}
+if(x.id==='job-filter'){C.filter=x.value;filterJobs();return}
+if(x.id=='jd'){C.jd=x.value;if(C.loading){clearSource();draw()}if(C.ex!=null){C.ex=null;$('#ready',P.co)?.remove();$$('[data-a=exj]',P.co).forEach(q=>q.ariaPressed='false')}}
 else if(x.id=='about'){me.about=x.value;keepMe()}else if(x.id=='p-name'){me.name=x.value;keepMe()}
 else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
 else if(d.e){if(d.e=='q')C.res.qs[0]=x.value;else C.res[d.e]=x.value;$('#poster',P.co).innerHTML=bibTop(C.res)}
 else if(d.m){apps[U.app][d.m]=x.value;keepMe()}
 else if('say'in d){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:x.value,s:0};keepMe();$('#next',P.me).disabled=!(m.ans[m.qi].v||x.value.trim())}});
-document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){goC({ws:x.value,v:'home',res:null,rid:null,sid:null});return}const f=x.type=='file'&&x.files[0];
+document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
 if(x.id==='attach'){
   const m=apps[U.app];m.attach=x.checked;m.cvText??=L(me.about);m.cvName??=me.name;keepMe();draw();return
 }
@@ -64,7 +67,7 @@ if(x.id==='cv-upload'){
   return
 }
 if('vid'in x.dataset){const m=apps[U.app],i=m.qi,v=await keepVideo(f);m.ans[i]={...m.ans[i],v};keepMe();draw();return}
-const S=x.id=='jdfile'?C:U;S.msg='';try{const s=await readFile(f);if(S==C){C.jd=s;C.ex=null}else{me.about=s;keepMe()}}catch(err){console.warn('file',err?.message);S.msg='nofile'}draw()});
+const S=x.id=='jdfile'?C:U;S.msg='';try{const s=await readFile(f);if(S==C){clearSource();C.jobs=null;C.url='';C.jd=s}else{me.about=s;localProfile(s)}}catch(err){console.warn('file',err?.message);S.msg='nofile'}draw();if(x.id==='cvfile'&&U.msg==='localCV')$('.recommend',P.me)?.scrollIntoView({block:'center'})});
 addEventListener('hashchange',draw);addEventListener('resize',()=>{if(location.hash=='#both')draw()});
 addEventListener('storage',e=>{if(e.key=='tryout-lang'&&e.newValue){lang=e.newValue;draw()}});
 const beat=setInterval(tick,250);
