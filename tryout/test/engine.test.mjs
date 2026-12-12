@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { JD } from '../src/examples.js';
+import { startupRoles } from '../src/app/1-startups.js';
 import * as E from '../src/engine.js';
 
 const unzip = (bytes, opt = []) => { const d = mkdtempSync(join(tmpdir(), 'tryout-')); writeFileSync(join(d, 'a.zip'), bytes); execFileSync('unzip', ['-t', join(d, 'a.zip')]); execFileSync('unzip', ['-q', join(d, 'a.zip'), '-d', join(d, 'x')]); return join(d, 'x', readdirSync(join(d, 'x'))[0]); };
@@ -18,6 +19,24 @@ for (const { k, c: base } of JD) for (const l of ['es', 'en']) test(`${k} (${l})
   for (const m of readFileSync(join(dir, 'README.md'), 'utf8').matchAll(/^- `([^`]+)`:/gm)) readFileSync(join(dir, m[1]));
   const co = unzip(E.companyZip(c, l)), guide = readFileSync(join(co, l === 'es' ? 'guia-para-corregir.md' : 'marking-guide.md'), 'utf8');
   assert.ok(guide.includes(c.guide.answer[l]) && !/undefined|\[object|NaN/.test(guide)); execFileSync('unzip', ['-t', join(co, readdirSync(co).find(f => f.endsWith('.zip')))]);
+});
+
+for (const lang of ['es', 'en']) test(`Codeway (${lang}): the current design kit includes the brief and keeps the model private`, () => {
+  const role = startupRoles.find(c => c.id === 'startup-codeway-product-designer');
+  const model = { answer: 'Private design reference', keys: ['Private comparison check'] };
+  const challenge = { ...role, model };
+  const dir = unzip(E.candidateZip(challenge, lang));
+  const readme = readFileSync(join(dir, 'README.md'), 'utf8');
+  assert.ok(readme.includes(role.title[lang]) && readme.includes(role.src));
+  const brief = E.candidateFiles(challenge, lang).find(file => file.path.endsWith('/brief.txt'));
+  assert.ok(readFileSync(join(dir, brief.path), 'utf8').includes(role.mats[0].text[lang]));
+  const files = E.candidateFiles(challenge, lang).map(f => f.text).join('\n');
+  const company = unzip(E.companyZip(challenge, lang));
+  const guide = readFileSync(join(company, lang === 'es' ? 'guia-para-corregir.md' : 'marking-guide.md'), 'utf8');
+  for(const reference of [model.answer, ...model.keys]) {
+    assert.ok(guide.includes(reference));
+    assert.ok(!files.includes(reference));
+  }
 });
 
 test('every planted cause in the examples shows in the rows', () => { for (const { c } of JD) for (const m of c.mats) if (m.kind === 'csv') for (const f of E.build(m.spec).facts) assert.ok(f.clear, f.when + ' → ' + f.column); });

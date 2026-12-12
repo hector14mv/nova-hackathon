@@ -1,16 +1,7 @@
 // Ready-made examples, so the product works even when Claude cannot answer.
-// The first three start from public postings of real companies, read on 2026-12-12. The postings are summarised in our
+// These challenges start from public postings of real companies, read on 2026-12-12. The postings are summarised in our
 // own words, every case happens at an invented customer, and `src` marks them as unofficial everywhere.
 import { b } from './engine.js';
-const crit = (what, weak, strong) => ({ what, weak, strong });
-const G = {
-  design: { rubric: [
-    crit(b('Se usa con una mano y con prisa', 'Works with one hand and in a hurry'), b('Deja el mapa como paso obligatorio o pone botones pequeños arriba.', 'Keeps the map as a required step or puts small buttons at the top.'), b('La acción principal está abajo, es grande y se entiende sin leer el resto.', 'The main action is at the bottom, large and clear without reading the rest.')),
-    crit(b('Los textos dicen qué hacer ahora', 'The wording says what to do now'), b('Repite el error con palabras más amables.', 'Repeats the error in kinder words.'), b('Dice que la estación está llena, dónde hay sitio y cuánto tarda en llegar.', 'Says the station is full, where there is space and how long it takes.')),
-    crit(b('Resuelve el caso incómodo', 'Solves the awkward case'), b('Solo enseña nombres de estación cortos.', 'Only shows short station names.'), b('Enseña el nombre largo con la letra al 130 % y sigue funcionando.', 'Shows the long name with text at 130% and it still works.'))],
-    answer: b('El problema real es el reloj: la persona cree que sigue pagando y no sabe qué hacer. Una buena entrega empieza por quitar ese miedo, ofrece los 10 minutos gratis sin que haya que buscarlos y propone una sola estación, la más cercana con sitio. El mapa pasa a segundo plano. Los textos explican la situación sin códigos. Se ha pensado en el sol, en el tamaño de la letra y en quien no distingue colores. Lo que se quita importa tanto como lo que se añade: menos opciones, menos pasos.', 'The real problem is the clock: the rider thinks they are still paying and does not know what to do. A good submission starts by removing that fear, offers the 10 free minutes without making anyone look for them and suggests a single station, the nearest with space. The map moves to the background. The wording explains the situation without codes. It has considered sunlight, text size and people who cannot tell colours apart. What is removed matters as much as what is added: fewer options, fewer steps.'),
-    followups: [b('¿Qué pasa si la segunda estación también se llena por el camino?', 'What happens if the second station also fills up on the way?'), b('¿Cómo lo probarías en la calle mañana?', 'How would you test it in the street tomorrow?')] },
-};
 const KARUMI = {
  "type": "eng",
  "co": "Karumi",
@@ -787,51 +778,5 @@ export const JD=[
 {k:'shakers',jd:{
  "es": "Shakers, Account Executive, Madrid, híbrido.\n\n(Resumen nuestro de la oferta pública.)\n\nShakers conecta empresas con profesionales tecnológicos independientes.\n\nQué harás: llevar la venta completa, desde el primer contacto hasta la firma. Creas tu propia cartera, hablas con varias personas de cada cliente, también de dirección, haces crecer las cuentas y das una previsión de ventas cada semana.\n\nQué buscan: entre 4 y 10 años de venta a empresas en consultoría tecnológica, producto tecnológico o startups, haber cumplido objetivos, entender de tecnología, autonomía y usar IA en el trabajo.",
  "en": "Shakers, Account Executive, Madrid, hybrid.\n\n(Our summary of the public posting.)\n\nShakers connects companies with independent tech professionals.\n\nWhat you will do: run the whole sale, from first contact to signature. You build your own pipeline, talk to several people at each client, including executives, grow the accounts and give a sales forecast every week.\n\nWhat they look for: 4 to 10 years of business sales in tech consulting, tech products or startups, a record of meeting targets, a good grasp of technology, autonomy, and using AI at work."
-},c:SHAKERS},
-{k:'design',jd:b(`Product designer, Pedalea (Madrid o remoto)
-
-Nuestra app se usa en la calle, con sol, con prisa y con una sola mano. Buscamos a alguien que diseñe para esa situación.
-
-Harás: llevar flujos de principio a fin, probarlos con gente en la calle y trabajar junto a ingeniería.
-
-Pedimos: buen criterio de interfaz, cuidado por la accesibilidad y por los textos, y saber quitar.`,`Product designer, Pedalea (Madrid or remote)
-
-Our app is used in the street, in the sun, in a hurry and with one hand. We need someone who designs for that situation.
-
-You will: own flows end to end, test them with people in the street and work side by side with engineering.
-
-We ask for: sound interface judgement, care for accessibility and wording, and knowing what to remove.`),
-c:{type:'design',co:'Pedalea',guide:G.design,role:b('Product designer','Product designer'),title:b('Devolver la bici con una mano','Return the bike with one hand'),task:b('Alguien llega tarde, con una bolsa en la mano, y la estación está llena. Diseña ese momento: de «no hay hueco» a «ya está».','Someone is late, holding a bag, and the station is full. Design that moment: from "no free dock" to "done".'),deliver:b('Entre una y cuatro pantallas de móvil, en el formato que quieras.','One to four phone screens, in any format you like.'),look:[b('Se puede usar con una mano y con sol','It works with one hand and in the sun'),b('Los textos dicen qué hacer ahora','The wording says what to do now'),b('Sabe explicar qué quitó','They can explain what they removed')],qs:[b('¿Qué quitaste y te costó quitar?','What did you remove that was hard to let go?')],tags:['ui','access','research','copy','mobility'],
-mats:[{name:'station-full.svg',kind:'screen',blocks:[{kind:'title',text:b('Finalizar trayecto','End ride')},{kind:'picture',text:b('Mapa con 14 estaciones','Map with 14 stations')},{kind:'error',text:b('Error: no se ha podido finalizar el trayecto (E-204)','Error: ride could not be ended (E-204)')},{kind:'text',text:b('Consulta disponibilidad en el mapa','Check availability on the map')},{kind:'button',text:b('Reintentar','Try again')},{kind:'link',text:b('Opciones de tiempo adicional','Additional time options')}]},{name:'brief.md',kind:'doc',text:b(`SITUACIÓN
-Martes, 8:52. La estación de Plaza del Mercado está llena. La persona entra a trabajar a las 9:00 y el alquiler sigue contando.
-
-LO QUE SABEMOS
-- La siguiente estación con sitio está a 350 metros (4 minutos).
-- Ampliar 10 minutos gratis ya es posible, pero casi nadie lo encuentra.
-
-TEXTOS ACTUALES
-- «Error: no se ha podido finalizar el trayecto (E-204)»
-- «Consulta disponibilidad en el mapa»
-
-LÍMITES
-- Móvil de 360 px de ancho. Texto del sistema al 130 %.
-- Ningún estado se distingue solo por el color.
-
-EL CASO INCÓMODO
-La estación más cercana se llama «Intercambiador de la Avenida de la Constitución (salida norte)».`,`SITUATION
-Tuesday, 8:52. The Market Square station is full. The rider starts work at 9:00 and the rental is still running.
-
-WHAT WE KNOW
-- The next station with space is 350 metres away (4 minutes).
-- Adding 10 free minutes is already possible, but hardly anyone finds it.
-
-CURRENT WORDING
-- "Error: ride could not be ended (E-204)"
-- "Check availability on the map"
-
-LIMITS
-- Phone 360 px wide. System text at 130%.
-- No state is told apart by colour alone.
-
-THE AWKWARD CASE
-The nearest station is called "Constitution Avenue Transport Interchange (north exit)".`)}]}}];
+},c:SHAKERS}
+];

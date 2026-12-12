@@ -8,6 +8,8 @@ Two connected platforms in one page:
 
 ## Walkthrough
 
+See the [three-minute presentation](../BUILD_DAY.md) for a short path through both workspaces.
+
 - Select Prosper AI on the start screen. In Company, choose AI Product Manager in Barcelona. The 100 fictional submissions include four recorded examples and 96 text fixtures for scoring. Filter by **With résumé** to see those four. Play a chapter for Irene, Omar, Júlia or Adrián. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to the Excellence Fellowship for Noa's example. The Barcelona reminder pilot is fictional and inspired by [Prosper's use cases](https://www.getprosper.ai/use-cases).
 - In Ranking, review the top three and expand a score to check the evidence. Shortlist a submission, filter to your list and open the review to compare the work with the company model answer. The leaderboard uses bib numbers before an invitation is accepted. A résumé or sample interview can identify someone in the full review.
 - In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. A candidate may attach a name and a text snapshot of a résumé per application. Otherwise the interface shows a bib until acceptance. Written work and video may themselves identify a person.
@@ -118,7 +120,7 @@ Prototype built at the Claude Community × Nova Hackathon, December 2026.
 | File | What it does |
 | --- | --- |
 | `src/engine.js` | Prompts, validation of Claude's answers, dataset generator, code check, zip files |
-| `src/examples.js` | Four ready-made challenges that work without Claude. Three start from public postings at Karumi, Prosper AI and Shakers, read on 2026-12-12. These companies do not take part and every example is marked unofficial |
+| `src/examples.js` | Three offline challenges inspired by public postings from Karumi, Prosper AI and Shakers. Each exercise is labelled unofficial |
 | `src/page.html`, `src/workspace.css` | Page shell and styles |
 | `src/interviews.json`, `src/app/5-levels.js` | Embedded demo MP3s and 25 Hz speech envelopes, keyed by bib, language and chapter |
 | `src/app/` | The interface, Spanish and English: text, sample data, shared store, company, candidate. `build.mjs` joins them in file name order |
@@ -132,13 +134,13 @@ Claude only describes a dataset. The page generates the rows, plants the causes,
 ## Run it
 
 ```
-npm install
+npm ci
 npm test
 npm run test:browser  # requires Chrome, uses a simulated camera and microphone
 npm run dev           # set ANTHROPIC_API_KEY only for optional AI features
 ```
 
-To deploy on Vercel, import the project and set `ANTHROPIC_API_KEY`. Set a spend limit in the Claude Console: the limit per person in `api/claude.js` lives in memory and only slows abuse down.
+For a Vercel demo, select `tryout` as the root directory. Configure `ANTHROPIC_API_KEY` only for live Claude features. Set a spending limit in the Claude Console because the in-memory rate limit in `api/claude.js` resets when the process restarts.
 
 ## Where data lives
 
@@ -178,4 +180,4 @@ answer keys out of this demo. Production use would require authenticated, server
   distinctive words and at least one of its figures. Coverage makes up 40% of each criterion's estimate.
 - **Review**: the company sees the candidate's answer next to the model answer, and each key point marked ✓ covered or ✗ missed.
 
-The ten prepared model answers live in `src/app/2-models.js`.
+The prepared model answers live in `src/app/2-models.js`.

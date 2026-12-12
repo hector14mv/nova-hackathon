@@ -192,25 +192,7 @@ keys:[b('Muestra la cita actual en la primera pantalla, sin calendario','Shows t
  b('Separa «cambiar» de «cancelar»','Keeps "change" apart from "cancel"'),
  b('Resuelve la clave que llega a otro teléfono','Fixes the code that goes to another phone'),
  b('Lo probó con alguien mayor de 70 y dice qué cambió','Tested it with someone over 70 and says what changed'),
- b('Texto grande y una persona siempre a la vista','Large text and a person always in reach')]},
-design:{ok:1,answer:b(`El problema real es el reloj: la persona cree que sigue pagando y no sabe qué hacer.
-
-Pantalla 1, «Estación llena». Arriba, en grande: «Esta estación está llena. Tu tiempo está parado 10 minutos, gratis». Debajo, una sola opción: «Siguiente con sitio: Intercambiador de la Avenida de la Constitución (salida norte), 350 m, 4 min». El nombre largo ocupa dos líneas y sigue legible con texto al 130 %. Botón grande abajo, al alcance del pulgar: «Llévame allí».
-
-Pantalla 2, «Ya está». Un icono de check y la palabra «Devuelta», no solo un color verde. Hora y coste final.
-
-Quité el mapa como paso obligatorio, el código E-204 y el enlace «Opciones de tiempo adicional»: los 10 minutos se activan solos. Lo que más me costó quitar fue el mapa, pero nadie lo mira con una bolsa en la mano.`,`The real problem is the clock: the rider thinks they are still paying and does not know what to do.
-
-Screen 1, "Station full". At the top, large: "This station is full. Your time is paused for 10 minutes, free". Below, one option: "Next with space: Constitution Avenue Transport Interchange (north exit), 350 m, 4 min". The long name wraps to two lines and stays readable at 130% text. A large button at the bottom, within thumb reach: "Take me there".
-
-Screen 2, "Done". A check icon and the word "Returned", not just a green colour. Time and final cost.
-
-I removed the map as a required step, the E-204 code and the "Additional time options" link: the 10 minutes switch on by themselves. The map was hardest to let go, but nobody looks at it with a bag in one hand.`),
-keys:[b('Quita el miedo al reloj: 10 minutos gratis sin buscarlos','Removes the fear of the clock: 10 free minutes without searching'),
- b('Una sola estación con sitio, a 350 m y 4 minutos','One station with space, 350 m and 4 minutes away'),
- b('Botón principal grande abajo, usable con una mano','Large main button at the bottom, usable with one hand'),
- b('El nombre largo funciona con texto al 130 %','The long name works with text at 130%'),
- b('Dice qué quitó: el mapa obligatorio y el código de error','Says what they removed: the required map and the error code')]}
+ b('Texto grande y una persona siempre a la vista','Large text and a person always in reach')]}
 };
 for(const[id,m]of Object.entries(MODELS)){if(SEED.roles[id])SEED.roles[id].model=m;const j=JD.find(x=>x.k===id);if(j)j.c.model=m}
 // What the company sees and edits: the model answer, its key points, and whether it is approved.
