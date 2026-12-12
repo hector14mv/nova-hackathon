@@ -55,7 +55,7 @@ if(r.manual)r.tags=[...new Set([...r.tags,...Object.keys(WORDS).filter(k=>WORDS[
 clearSource();C.jobs=null;C.url='';r.qs=r.qs.filter(q=>L(q).trim());r.co=r.co.trim()||C.ws;c.pid=id;Object.assign(C,{res:null,gw:0,jd:'',ex:null,note:'',ws:r.co});put('roles',id,{...r,id,off:0,at:Date.now()});goC({v:'roles',pub:id})},
 sel(v){goC({sid:v,cur:0})},
 star(v){put('subs',v,{star:all('subs')[v].star?0:1})},openrank(v){const x=all('subs')[v];goC({v:'subs',reviewFilter:'',query:'',rid:x.role,sid:v,cur:0,tab:'rating'})},
-rkmin(v){C.rk.min=+v;C.rk.more=0;draw()},rkstar(){C.rk.star^=1;draw()},rkdone(){C.rk.done^=1;draw()},rkmore(){C.rk.more=1;draw()},
+rkmin(v){C.rk.min=+v;C.rk.more=0;draw()},rkstar(){C.rk.star^=1;draw()},rkdone(){C.rk.done^=1;draw()},rkmore(){C.rk.more=1;draw()},exp(v){C.exp??={};C.exp[v]=!C.exp[v];draw()},
 compare(){C.cmp=1;draw();$('#compare',P.co)?.scrollIntoView({block:'start'})},cmpclose(){C.cmp=0;draw()},async rescore(v){C.msg='';if(!await scoreSub(v)){C.msg=why==='limit'?'limit':'noaiScore';draw()}},
 async scoreall(){C.msg='';const l=board(C.rid).filter(x=>x.sc.k==='local').map(x=>x.s.id);for(let i=0;i<l.length;i+=3){const ok=await Promise.all(l.slice(i,i+3).map(scoreSub));if(!ok.some(Boolean)){C.msg=why==='limit'?'limit':'noaiScore';draw();return}}},cur(v){
   C.cur=+v;draw();

@@ -11,7 +11,9 @@ function scoreOf(s){
 }
 // Ranked list of one role: best total first, earlier submission wins a tie.
 function board(rid){
-  return subsOf(rid).map(s=>({s,sc:scoreOf(s)})).sort((a,z)=>z.sc.total-a.sc.total||a.s.at-z.s.at).map((x,i)=>({...x,rank:i+1}));
+  // equal totals share a rank, as in 1, 2, 2, 4
+  const l=subsOf(rid).map(s=>({s,sc:scoreOf(s)})).sort((a,z)=>z.sc.total-a.sc.total||a.s.at-z.s.at);
+  return l.map((x,i)=>({...x,rank:l.findIndex(y=>y.sc.total===x.sc.total)+1}));
 }
 const rankOf=s=>board(s.role).find(x=>x.s.id===s.id);
 const finished=s=>s.qa.length>0&&s.qa.every((q,i)=>L(q[1]).trim()||s.vids[i]);
@@ -31,6 +33,15 @@ const totalChip=sc=>`<b class="total"><span>${sc.total}</span><small>/100</small
 function criteriaList(sc,c){
   return `<ol class="crit">${critOf(c).map((x,i)=>`<li><div><span>${esc(L(x))}</span><b>${sc.pts[i]}<small>/10</small></b></div>${pbar(sc.pts[i])}${L(sc.why[i])?`<p>${esc(L(sc.why[i]))}</p>`:''}</li>`).join('')}</ol>`;
 }
+// Top three, second-first-third like a podium; bib numbers only
+function podium(b,meId,side){
+  const t3=b.slice(0,3);if(t3.length<3)return '';
+  return `<ol class="podium" aria-label="${t('podiumH')}">${[1,0,2].map(i=>{const x=t3[i];return`<li class="p${i+1} ${x.s.id===meId?'you':''}">${i?'':'<span class="medal" aria-hidden="true">👑</span>'}
+    <b class="pbib">${x.s.id===meId?`▶ ${t('you')} · `:''}${t('bibn')} ${esc(x.s.n)}</b>${i?'':`<small class="leader">${t('leader')}</small>`}
+    ${totalChip(x.sc)}${side==='co'?`<small>${esc(L(x.s.head))}</small>`:''}<span class="step" aria-hidden="true">${x.rank}</span></li>`}).join('')}</ol>`;
+}
+// How the score is made, in three steps
+const howScore=()=>`<details class="how"><summary>${t('howH')}</summary><ol>${[1,2,3].map(i=>`<li><b>${t('how'+i)}</b><p>${t('how'+i+'p')}</p></li>`).join('')}</ol></details>`;
 // What the company sees inside one submission
 function scorePanel(s,c){
   const sc=scoreOf(s),r=rankOf(s),n=subsOf(c.id).length,busy=scoring.has(s.id);
@@ -41,15 +52,15 @@ function scorePanel(s,c){
 // What the candidate sees: their points, why, one thing to try next time, and the leaderboard by bib number
 function feedback(s){
   const c=by(s.role),sc=scoreOf(s),b=board(s.role),me=b.find(x=>x.s.id===s.id),n=b.length,top=Math.max(1,Math.ceil(me.rank/n*100));
-  const near=b.filter(x=>x.rank<=5||Math.abs(x.rank-me.rank)<=1);
+  const mi=b.indexOf(me),near=b.map((x,i)=>({...x,i})).filter(x=>x.i<5||Math.abs(x.i-mi)<=1);
   const row=x=>`<li ${x.s.id===s.id?'class="you" aria-current="true"':''}><span class="rk">${x.rank}</span><span>${x.s.id===s.id?`▶ <b>${t('you')}</b> · `:''}${t('bibn')} ${esc(x.s.n)}</span>${pbar(x.sc.total,100)}<b>${x.sc.total}</b></li>`;
   return `<div class="feedback" id="feedback"><div class="scorehead"><div><h2>${t('fbH')}</h2><p class="hint">${srcMark(sc)}</p></div>${totalChip(sc)}</div>
     <p class="place"><b>${t('rankN').replace('{r}',me.rank).replace('{n}',n)}</b>${n>4?` · ${t('topPct').replace('{p}',top)}`:''}</p>
     ${criteriaList(sc,c)}
     ${L(sc.tip)?`<div class="tip"><h3>${t('tipH')}</h3><p>${esc(L(sc.tip))}</p></div>`:''}
     ${scoring.has(s.id)?`<p class="hint" role="status">${t('scoring')}</p>`:''}
-    <h3>${t('boardH')}</h3><ol class="miniboard">${near.map((x,i)=>(i&&x.rank-near[i-1].rank>1?'<li class="gap" aria-hidden="true">⋯</li>':'')+row(x)).join('')}</ol>
-    <p class="hint">${t('boardNote')}</p></div>`;
+    <h3>${t('boardH')}</h3>${podium(b,s.id,'me')}<ol class="miniboard">${near.map((x,i)=>(i&&x.i-near[i-1].i>1?'<li class="gap" aria-hidden="true">⋯</li>':'')+row(x)).join('')}</ol>
+    <p class="hint">${t('boardNote')}</p>${howScore()}</div>`;
 }
 
 // Company leaderboard: every submission to one role, blind, with filters, shortlist and a side-by-side compare
@@ -69,13 +80,16 @@ function rankView(){
     <div class="cells">${cr.map((k,i)=>`<span title="${esc(L(k))}"><em>${esc(L(k))}</em>${pbar(x.sc.pts[i])}<b>${x.sc.pts[i]}</b></span>`).join('')}</div>
     ${totalChip(x.sc)}
     <div class="row"><button id="star${esc(x.s.id)}" data-a="star" data-v="${esc(x.s.id)}" ${press(x.s.star)} aria-label="${t('shortlist')}: ${t('bibn')} ${esc(x.s.n)}">${x.s.star?'★':'☆'}<span>${t(x.s.star?'shortlisted':'shortlist')}</span></button>
-    <button id="open${esc(x.s.id)}" class="line" data-a="openrank" data-v="${esc(x.s.id)}">${t('openSub')}</button></div></li>`;
+    <button id="exp${esc(x.s.id)}" class="line" data-a="exp" data-v="${esc(x.s.id)}" aria-expanded="${!!C.exp?.[x.s.id]}">${C.exp?.[x.s.id]?'▴':'▾'} ${t('whyPts')}</button>
+    <button id="open${esc(x.s.id)}" class="line" data-a="openrank" data-v="${esc(x.s.id)}">${t('openSub')}</button></div>
+    ${C.exp?.[x.s.id]?`<div class="rowwhy">${criteriaList(x.sc,c)}${L(x.sc.sum)?`<p class="hint">${esc(L(x.sc.sum))}</p>`:''}</div>`:''}</li>`;
   const cmp=C.cmp&&stars.length>=2?`<section class="compare" id="compare"><div class="top"><div><h2>${t('cmpH')}</h2><p>${t('cmpP')}</p></div>${btn('cmpclose','close','line')}</div>
     <div class="cmpgrid" style="--n:${Math.min(3,stars.length)}">${stars.slice(0,3).map(x=>`<article><p class="hint">${t('bibn')} ${esc(x.s.n)} · #${x.rank}</p><h3>${esc(L(x.s.head))}</h3>${totalChip(x.sc)}<p>${esc(L(x.s.built))}</p>${criteriaList(x.sc,c)}${btn('openrank','openSub','go',x.s.id)}</article>`).join('')}</div></section>`:'';
   return top(t('rankS'),t('rankP').replace('{n}',all.length).replace('{c}',cr.length),`<div class="row">${est?btn('scoreall',busy?'scoring':'scoreall','go','',busy):''}</div>`)+
   `<div class="rankbar"><label for="rank-job">${t('roles')}</label><select id="rank-job">${rolesHere.map(r=>`<option value="${esc(r.id)}" ${r.id===c.id?'selected':''}>${esc(L(r.role))} · ${subsOf(r.id).length}</option>`).join('')}</select></div>
   <div class="rankstats"><div><b>${all.length}</b>${t('statSubs')}</div><div><b>${med}</b>${t('statMed')}</div><div><b>${list.length}</b>${t('statShown')}</div><div><b>${stars.length}</b>${t('statStar')}</div>
     <div class="histo" role="img" aria-label="${t('histo')}">${buckets.map((n,i)=>`<i class="${i*10+9<R.min?'out':''}" style="height:${Math.round(n/hi*100)}%"><span>${n||''}</span></i>`).join('')}<p><span>0</span><span>50</span><span>100</span></p></div></div>
+  ${podium(all,null,'co')}${howScore()}
   <div class="rankfilters"><div><span class="lab">${t('minScore')}</span>${opts([0,50,60,70,80],R.min,'rkmin',n=>n?n+'+':t('allPeople'))}</div>
     <div><label for="rank-sort" class="lab">${t('sortBy')}</label><select id="rank-sort">${[['total',t('sortTotal')],...cr.map((k,i)=>[String(i),L(k)]),['new',t('sortNew')]].map(([v,l])=>`<option value="${v}" ${R.sort===v?'selected':''}>${esc(l)}</option>`).join('')}</select></div>
     <div class="row"><button id="rkstar" data-a="rkstar" ${press(R.star)}>${R.star?'★':'☆'} ${t('onlyStar')}</button><button id="rkdone" data-a="rkdone" ${press(R.done)}>${R.done?'✓ ':''}${t('onlyDone')}</button>
