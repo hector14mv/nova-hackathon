@@ -713,14 +713,17 @@ function renderPastEvents() {
   Object.keys(all).forEach((c) => (all[c].met || []).forEach(([a, b, y]) => { if (a === ME || b === ME) met.push({ c, k: a === ME ? b : a, y }); }));
   met.sort((x, y) => y.y - x.y);
   const nx = nextCircle();
+  const sample = addSampleMeetings(met, nx);
+  if (sample.added && met.some((m) => m.c === nx.c)) nx.why = "You met people here before, so it is the warmest room to walk into.";
   // a person you met: name opens the path, "I'm going" drafts a heads-up that you are going to the next event
-  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">I'm going</button>` : ""}</div>`;
+  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}${m.s ? ` <span class="chip s">sample</span>` : ""}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">I'm going</button>` : ""}</div>`;
   // last event: the newest edition you went to, who you met there, and who else connected there that year
   let lastHtml = `<p class="muted small">No events yet in the data. Your first one is on the right.</p>`;
   if (met.length) {
     const L = met[0], mineThere = met.filter((m) => m.c === L.c && m.y === L.y);
     const others = new Set();
-    (all[L.c].met || []).forEach(([a, b, y]) => { if (y === L.y && a !== ME && b !== ME) { others.add(a); others.add(b); } });
+    if (L.s) sample.also.forEach((k) => others.add(k));
+    else (all[L.c].met || []).forEach(([a, b, y]) => { if (y === L.y && a !== ME && b !== ME) { others.add(a); others.add(b); } });
     lastHtml = `<div class="evs-next"><div class="evs-title">${escRaw(eventLabel(L.c))}</div><div class="small muted">${L.y}</div></div>
       <div class="small muted">You met:</div><div class="evs-list">${mineThere.map(row).join("")}</div>
       ${others.size ? `<div class="small muted">Also there that year:</div><div class="evs-also">${[...others].map((k) => `<button class="link evs-row-k" data-k="${k}">${esc(P[k].name)}</button>`).join(", ")}</div>` : ""}`;
@@ -735,7 +738,7 @@ function renderPastEvents() {
   let nextHtml = `<p class="muted small">No event circles in the data yet.</p>`, city = "", picks = [];
   if (nx) {
     city = splitCircle(nx.c)[1];
-    const seen = new Set([ME]);
+    const seen = new Set([ME, ...met.map((m) => m.k)]);
     const pool = (CIRCLES[nx.c] || []).filter((k) => !seen.has(k) && !knows(ME, k));
     pool.forEach((k) => seen.add(k));
     if (pool.length < 3) P.forEach((p, k) => { if (!seen.has(k) && p.city === city && !knows(ME, k)) pool.push(k); });
@@ -747,13 +750,37 @@ function renderPastEvents() {
       <div class="small muted">Say hi now so they expect you, or ask a friend for a warm intro.</div>
       ${canPlan ? `<div class="row"><button class="ghost" id="evs-night">Plan a hiring night in ${escRaw(trCity(city))}</button></div>` : ""}`;
   }
-  $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>`;
+  $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>${sample.added ? `<p class="small muted evs-note">Rows tagged <span class="chip s">sample</span> are demo data added to fill the story. Everything else comes from the Nova data.</p>` : ""}`;
   const go = (k) => { showTab("reach"); findPathToPerson(k); };
   $$("#past-ev .evs-name, #past-ev .evs-go, #past-ev .evs-row-k").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
   $$("#past-ev .evs-inv").forEach((b) => (b.onclick = () => inviteToNext(+b.dataset.k, b.dataset.c, +b.dataset.y, nx.c)));
   $$("#past-ev .evs-hi").forEach((b) => (b.onclick = () => helloBeforeEvent(+b.dataset.k, nx.c, picks.find((x) => x.k === +b.dataset.k))));
   const night = $("#evs-night");
   if (night) night.onclick = () => { $("#ev-city").value = city; generateEvent(); $("#ev-out").scrollIntoView({ behavior: "smooth", block: "start" }); };
+}
+// Demo fill: when the data has few event meetings for this person, add clearly tagged sample ones
+// (a recent edition of the next event with 3 people, and an older event with 2), so every column tells the story.
+const SAMPLE_LAST = 2026, SAMPLE_OLD = 2024;
+function addSampleMeetings(met, nx) {
+  const out = { added: 0, also: [] };
+  if (!nx) return out;
+  const all = D.circles || {}, A = nx.c, [sector, city] = splitCircle(A);
+  const used = new Set([ME, ...met.map((m) => m.k)]);
+  const free = (k) => !used.has(k) && !knows(ME, k);
+  const fit = (ks) => ks.filter(free).map((k) => ({ k, s: matchScore(ME, k, false).sc })).sort((x, y) => y.s - x.s).map((x) => x.k);
+  const inA = fit(CIRCLES[A] || []), inCity = [...fit(P.map((_, k) => k).filter((k) => P[k].city === city && P[k].area === sector)), ...fit(P.map((_, k) => k).filter((k) => P[k].city === city && P[k].area !== sector))];
+  const take = (n, ...lists) => { const r = []; for (const l of lists) for (const k of l) if (r.length < n && !used.has(k)) { r.push(k); used.add(k); } return r; };
+  if (!met.length || met[0].y < SAMPLE_LAST) {
+    take(3, inCity.filter((k) => !inA.includes(k)), inA).forEach((k) => { met.push({ c: A, k, y: SAMPLE_LAST, s: true }); out.added++; });
+    out.also = take(3, inA, inCity);
+  }
+  if (new Set(met.map((m) => m.c + m.y)).size < 2) {
+    const size = (c) => (CIRCLES[c] || []).length;
+    const B = Object.keys(all).filter((c) => c !== A && (splitCircle(c)[1] === city || splitCircle(c)[0] === sector)).sort((x, y) => size(y) - size(x))[0] || A;
+    take(2, fit(CIRCLES[B] || []), inCity).forEach((k) => { met.push({ c: B, k, y: SAMPLE_OLD, s: true }); out.added++; });
+  }
+  met.sort((x, y) => y.y - x.y);
+  return out;
 }
 // Messages around events: keep in touch with people you met, and say hi before the next one.
 function inviteToNext(k, pastC, year, nextC) {

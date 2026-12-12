@@ -320,3 +320,5 @@ button.primary { background: #6a4cf0; border-color: #6a4cf0; }
 .evs-pick .chips { margin-top: .2rem; }
 .evs-go { min-height: 40px; white-space: nowrap; }
 .evs-also { line-height: 1.8; }
+.chip.s { border-color: #f5b43c; color: #f5d08a; font-size: .7rem; padding: 0 .4rem; }
+.evs-note { margin-top: .8rem; }
