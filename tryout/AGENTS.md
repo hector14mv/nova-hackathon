@@ -1,12 +1,12 @@
 # Notes for coding agents: Tryout
 
-Read `README.md` first. This folder is self-contained: nothing here depends on `app/` or `dashboard/`.
+Read `README.md` first. This folder contains the full app, server, integrations and tests.
 
 ## Run it
 
 ```
 cd tryout
-npm install
+npm ci
 npm run dev          # http://127.0.0.1:18432, set PORT to run two designs side by side
 npm run build        # run again after every change in src/, then reload the page
 npm test
@@ -17,8 +17,7 @@ Views: `#company`, `#candidate`, `#both` (both platforms, from 900 px wide), and
 
 ## Redesigning it
 
-Work on a branch, so two designs can be compared. Live version of the current design:
-https://claude.ai/artifact/LXwNzfZVDytQysC2UQBLzr
+Use the current `tryout-studio` branch and the walkthrough in `../BUILD_DAY.md`.
 
 Free to change:
 
@@ -36,7 +35,7 @@ Keep, because the behaviour hangs from it:
 
 Rules of the product:
 
-- Karumi, Prosper AI and Shakers are real companies that do not take part. "Demo no oficial / Unofficial demo", the link to the posting and the footer stay visible. No logos, nothing said in their name.
+- Employers do not take part in the demo. Keep “Demo no oficial / Unofficial demo”, the source links and the footer visible. Use the bundled logos only to identify the postings. Never imply endorsement.
 - State is never shown by colour alone: add a shape, a mark or a word.
 - Every string is in Spanish and English, in `src/app/1-text.js`.
 - Text contrast of at least 4.5:1, light and dark theme, visible keyboard focus, touch targets of 44 px.

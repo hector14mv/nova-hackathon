@@ -1,23 +1,18 @@
-# Local secrets: never commit
+# Local configuration and private data
 .env
 .env.*
 !.env.example
 .claude/settings.local.json
+data/
+data.json
+i18n_en.json
+dashboard.html
 
+# Dependencies and local tooling
 __pycache__/
 .pytest_cache/
 .venv/
 node_modules/
-.next/
 .vercel/
 .DS_Store
 .vscode/
-
-# Organisers dataset and anything built from it: never commit
-data/
-dashboard/dashboard.html
-
-# Real Connections app: data.json embeds the dataset
-app/data.json
-app/node_modules/
-app/i18n_en.json

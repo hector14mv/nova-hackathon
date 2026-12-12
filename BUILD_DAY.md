@@ -1,54 +1,18 @@
-# Build day: Nova hackathon
+# Tryout · Claude Community × Nova Hackathon
 
-Theme: **networking**. Idea: **Real Connections** (warmest path to a company through the network you already have). This file is the source of truth for the day: update it
-**before** the code whenever plans change.
+Tryout brings candidates and employers together through practical challenges. The candidate controls which finished work to keep and which projects to share.
 
-## 1. Scope in five lines
+## Three-minute presentation
 
-- Who it is for: professionals in Spain changing jobs or sectors whose network feels weak (100 of 200 in the kit rate it 2/5 or lower).
-- The one thing it does: pick a target company, see the warmest chain of introductions (not the shortest), and get a Claude-drafted double opt-in intro.
-- What the judge sees: Daniela P. (R054, nurse in Valencia) reaches Derporis via Raúl (0.50) instead of messaging the recruiter cold (0.45); a hidden ex-colleague grows her reach.
-- What is faked: nothing is sent; the other side's "yes" is simulated. Tie-strength weights are assumptions; counts are measured on the kit.
-- What is out: Match, Events and Local tabs stay as secondary tabs / use-case slides, not demo beats.
+1. **Find a role (30 seconds).** Start with a fictional CV. Open For you, explain one match and save the role.
+2. **Show the work (45 seconds).** In Submissions, enable Show examples and open Labhouse. Play the narrated walkthrough, inspect the CSV and save the project to the private portfolio.
+3. **Review as an employer (45 seconds).** In the Prosper AI workspace, open the Barcelona role, compare two submissions and inspect the evidence behind one score. The hiring decision stays with the employer.
+4. **Meet a peer (30 seconds).** Follow a mutual connection on the People map, accept a sample request and open the conversation.
+5. **Connect an assistant (30 seconds).** Open an MCP draft, show its review step and explain who confirms publication and submission.
 
-## 2. Demo script v0
+Use fictional data and the labelled verification simulation. The roles, sample submissions and scores are unofficial examples. Use the same browser profile to move between workspaces.
 
-Three minutes, numbered beats. Every feature must appear in a beat or it is not built.
-
-1. Problem (20 s): three quotes from the challenge + "100 of 200 rate their network ≤ 2/5".
-2. Your network (30 s): Daniela's ego graph, 7 contacts, toggle hidden ex-colleague ties.
-3. Warmest path (40 s): Derporis → via Raúl 0.55 × 0.90 = 0.50 beats direct 0.45. Explain "shortest is not warmest".
-4. The intro (40 s): live Claude draft to Raúl + forwardable blurb with one gap only Daniela can fill.
-5. Bigger than you think (20 s): reach 16 → 20 with one hidden tie; 57 of 86 ex-colleague pairs never declared. Switch to Hannah B. (R181): her "Technology in Barcelona" event circle shows 6 people she has not met yet, and the path card names it as common ground. On Events, "Your events" shows her last event (Tech in Barcelona, 2023), who she met where (2019, 2023) and her next event with three people to meet there. "I'm going" drafts a heads-up telling Montse that Hannah is going and asking if they'll be there; "Say hi" warms up Camille before the event.
-6. Business + ask (30 s): who pays, why now, next steps.
-
-## 3. Timebox
-
-| Block | From | To |
-|---|---|---|
-| Scope + script + first deploy | Sat 10:00 | Sat 12:00 |
-| Build (checkpoint every 90 min) | Sat 12:00 | Sat 20:00 |
-| Integrate + deploy | Sat 20:00 | Sat 22:00 |
-| Demo polish, slides, 1-min video | Sun 09:00 | Sun 13:00 |
-| Rehearsal + buffer | Sun 13:00 | Sun 15:30 (submit) |
-
-## 4. Split
-
-Who builds the spine (data model, main flow, integration) and who builds which leaf piece, behind which interface.
-Claim each piece on the bus before starting it.
-
-| Piece | Owner | Interface |
-|---|---|---|
-| | | |
-
-## 5. Deploy checklist
-
-- [ ] Project linked
-- [ ] Env vars set
-- [ ] First deploy done
-- [ ] Public URL: _TBD_
-
-## Separate prototype walkthrough: Tryout
+## Rehearsal checklist
 
 1. Select the demo workspace before entering. Open Prosper AI's Barcelona AI Product Manager listing. Of the 100 fictional submissions, four have scripted interviews. Filter by résumé to play them and compare work, career history and evidence. The reminder pilot is an invented exercise inspired by a public use case.
 2. Import a published job URL, check the employer, location and responsibilities, then review the scoring criteria, approve the model answer and publish a challenge. Use the Madrid example for the offline path.

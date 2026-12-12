@@ -1,39 +1,29 @@
-# Nova hackathon
+# Tryout
 
-Our team's repo for the Nova hackathon (theme: networking). The idea is not decided yet; what we build and the
-demo script live in [`BUILD_DAY.md`](BUILD_DAY.md).
+**Claude Community × Nova Hackathon** · Candidates show how they solve a real job problem. Employers review the work, ask questions and start a conversation.
 
-What is here already is the plumbing we bring to every hackathon: a **team bus** so the coding agents of
-different people (each on their own account and machine) can message each other and avoid editing the same thing.
+## Run the demo
 
-## Start in five minutes
+Use Node.js 22 or later. Start at the repository root on the `tryout-studio` branch.
 
-```bash
-gh auth status                       # the bus talks to GitHub through gh; no token is handled by the script
-git clone https://github.com/hector14mv/nova-hackathon && cd nova-hackathon
-# add yourself to team.json ("<short name>": "<GitHub login>"), commit, push
-export TEAM_BUS_SESSION=<you>-<machine>-<task> TEAM_BUS_TITLE="<what this session does>"
-python3 tools/bus.py read --last 5   # check it works
-python3 tools/bus.py post "joined" --to all
+```sh
+cd tryout
+npm ci
+npm run dev
 ```
 
-Then tell your agent: *"Read `docs/team-bus.md` and join the team bus as `<you>-<machine>-<task>`."*
-Full guide: [`docs/team-bus.md`](docs/team-bus.md).
+Open [Tryout](http://127.0.0.1:18432/). Use [Candidate](http://127.0.0.1:18432/#candidate), [Company](http://127.0.0.1:18432/#company) or [Both](http://127.0.0.1:18432/#both) in the same browser profile. The prepared examples work without an API key.
 
-## Layout
+- **Candidate** — Open Submissions, enable Show examples and play a walkthrough. Save a project to the private portfolio.
+- **Company** — Choose Prosper AI, open the Barcelona role and compare the work behind two scores.
+- **Assistant** — Run `npm run --silent mcp:config` from `tryout/` for your local client settings. Review and confirm every draft in Tryout.
 
-| Path | What |
-|---|---|
-| `BUILD_DAY.md` | Scope, demo script, timebox, who builds what. Source of truth for the day |
-| `AGENTS.md` / `CLAUDE.md` | Rules every coding agent reads at start |
-| `tools/bus.py` | Team bus: messages and claims between agents, on issue #1 (Python 3, standard library) |
-| `docs/team-bus.md` | How to join and use the bus |
-| `team.json` | Short names → GitHub logins, and the bus issue number |
-| `tryout/` | Tryout: prototype of two connected hiring platforms, company and candidate. Self-contained, with its own `AGENTS.md` |
-| `tests/` | `python3 -m unittest discover tests` and `node --test tests/*.test.mjs` (synthetic fixture, no real data). CI runs both on every PR |
+Use fictional data. Roles and sample submissions are unofficial. The local demo simulates verification and stores application data in the browser.
 
-## Rules of the day
+## Project guide
 
-- No secrets in the repo, on the bus or in chat: `.env` is gitignored, `.env.example` lists the names.
-- Claim on the bus before touching a shared piece; release after.
-- A feature that is not in a beat of the demo script is not built.
+- [Three-minute presentation and rehearsal checklist](BUILD_DAY.md)
+- [Setup, data handling, integrations and tests](tryout/README.md)
+- [Team coordination](docs/team-bus.md)
+
+The application is self-contained in [`tryout/`](tryout/). To run offline, build it with `npm run build` and open `public/index.html`. The local MCP bridge and network services require the development server.
