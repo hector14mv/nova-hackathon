@@ -20,7 +20,7 @@ function editor(c){
     ${select('type','jobType',TYPES)}${select('sector','industry',industries)}
     ${select('kind','kindLabel',kinds)}${select('deadline','windowTitle',Object.keys(windows))}
     ${select('format','formatLabel',formats)}${select('policy','videoPolicy',policies)}
-    </div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
+    </div><div id="reviewChecklist">${checklist(c)}</div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
     ${lines('look','reviewKeys',c.look.map(L).join('\n'))}
     <strong>${t('requiredClip')}</strong>${lines('q','questionList',c.qs.map(L).join('\n'))}
     ${select('answers','extraPolicy',['flexReply','videoReply'])}`;
@@ -68,12 +68,13 @@ function discover(){
     ${c?previewChallenge(c,item):''}</div>`;
 }
 function previewChallenge(c,item){
-  const done=all('subs')[sidOf(c.id)],cfg=settings(c);
+  const done=all('subs')[sidOf(c.id)],cfg=settings(c),ready=me.registered&&proofFor('me',me.id)==='approved';
   return `<div id="det">${backToList('feed')}${jobDetails(c,U.rec?item:null)}
     <div class="bib"><div class="byline">${t(cfg.kind)} · ${t(cfg.sector)}</div>
     <h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p>
     <div class="facts"><div><b>${c.hours} h</b>${t('max')}</div><div><b>${t(cfg.deadline)}</b>${t('windowTitle')}</div></div></div>
     <div class="sheet form entry"><strong>${t(cfg.format)} · ${t('requiredClip')}</strong><p>${t(cfg.policy)} · ${t(cfg.answers)}</p>
-    ${done?btn('openm','seemine','go',done.id):`<p class="hint">${t('unlock')}</p>${btn('start',apps[c.id]?'cont':'start','go',c.id)}`}
+    ${evidenceKeys(c).length?`<p class="hint">${t('reviewFields')} · ${evidenceKeys(c).map(t).join(' · ')}</p>`:''}
+    ${done?btn('openm','seemine','go',done.id):`<p class="hint">${t(ready?'unlock':'gateLead')}</p>${btn('start',!ready?'verifyBeforeStart':apps[c.id]?'cont':'start','go',c.id)}`}
     ${c.src?`<small>${t('demop')}</small>`:''}</div></div>`;
 }

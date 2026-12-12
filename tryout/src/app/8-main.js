@@ -20,7 +20,7 @@ const startPage=()=>`
     <div class="sky">${clouds.repeat(4)}${skyline}</div>
     <header>
       <label class="workspace">${t('workspace')}<select id="ws">${teams().map(x=>`<option ${x===C.ws?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
-      ${themeSwitch()}<button id="rst"  data-rst><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg>${t(sure?'rst2':'rst')}</button>
+      ${themeSwitch()}<button id="rst"  data-rst><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg>${t(sure===2?'networkFail':sure?'rst2':'rst')}</button>
       <button data-lang="${lang=='es'?'en':'es'}" id="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>${lang=='es'?'English':'Español'}</button>
     </header>
     <main>
@@ -52,15 +52,23 @@ const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id
 $$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;if(p==='co'){bindPlayer();filterJobs()}last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
 const key=p=='co'?[C.v,C.rid,C.sid,!!C.res,C.busy].join():p=='me'?[U.v,U.app,apps[U.app]?.step,apps[U.app]?.qi,U.fid,U.sid].join():'';if(views[p]&&views[p]!=key&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('main',el)?.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});views[p]=key||'h';
 const li=$('.people',el),se=$('.people [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-4}tick()}
-const go=h=>{sure=0;location.hash=h;draw();for(const p in P)up(p)};
+const go=h=>{sure=0;location.hash=h;
+ if(h==='home'){U.join=C.join=null}
+ if(h==='candidate'&&!me.registered)beginRegistration('me',me.id,true);
+ if(h==='company'&&!registered('co',C.ws))beginRegistration('co',C.ws,true);
+ draw();for(const p in P)up(p)};
 document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.disabled||!x.closest('.pane'))return;const d=x.dataset,p=x.closest('.pane').id,A=p=='co'?AC:AU;
 if('themeToggle'in d){setTheme(themeRoot.dataset.theme==='dark'?'light':'dark');saveL('tryout-theme',themeRoot.dataset.theme);draw();$('.themeSwitch',P[p])?.focus({preventScroll:true});return}
+if(d.join){joinAction(p,d);return}
 if(d.download){downloadWork(d.download,x);return}
 if(d.lang){lang=d.lang;try{localStorage.setItem('tryout-lang',lang)}catch{}draw()}else if(d.go)go(d.go);else if('rst'in d){if(sure)wipe();else{sure=1;draw()}}else if(d.view)A.view(d.view);
 else if(d.a=='copy')copy(files(shown(p))[d.v],x);else if(d.a=='down'){const m=files(shown(p))[d.v];save(/\.js$/.test(m.name)&&dl?m.name+'.txt':m.name,body(m))}else if(d.a)A[d.a](d.v,x)});
 async function copy(m,x){try{await navigator.clipboard.writeText(body(m));x.textContent=t('copied')}catch{getSelection().selectAllChildren(x.closest('.mat').querySelector('pre,.scroll'))}}
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='job-url'&&!C.loading){AC.fetchJob();return}if(e.key=='Enter'&&e.target.id=='newtag'){e.preventDefault();AU.addtag()}});
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
+if(d.joinField){const f=joinOwner(x.closest('.pane').id).join;if(!f)return;
+ f[d.joinField]=x.type==='checkbox'?x.checked:x.value;
+ if(d.joinField==='cv'){f.example=false;f.filename=''}return}
 if(x.id==='person-query'){C.query=x.value;draw();return}
 if(x.id==='job-url'){C.url=x.value;if(C.loading||C.source||C.jobs){clearSource();C.jd='';C.jobs=null;draw()}return}
 if(x.id==='job-filter'){C.filter=x.value;filterJobs();return}
@@ -70,10 +78,19 @@ else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
 else if(d.e){if(d.e==='q'||d.e==='look'){
   C.res[d.e==='q'?'qs':'look']=x.value.split(/\n/).map(v=>v.trim()).filter(Boolean);
   if(d.e==='look')delete C.res.guide;
-}else C.res[d.e]=x.value;$('#poster',P.co).innerHTML=bibTop(C.res)}
+}else{
+  C.res[d.e]=x.value;
+  if(d.e==='type'){
+    C.res.kind=settings({type:x.value}).kind;
+    $('#e-kind',P.co).value=C.res.kind;
+  }
+  if(d.e==='type'||d.e==='kind')$('#reviewChecklist',P.co).innerHTML=checklist(C.res);
+  if(d.e==='co')for(const el of $$('#pub,#pubBottom',P.co))el.textContent=t(publishLabel(C.res));
+}
+$('#poster',P.co).innerHTML=bibTop(C.res)}
 else if(d.m){apps[U.app][d.m]=x.value;keepMe()}
 else if('say'in d){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:x.value,s:0};keepMe();$('#next',P.me).disabled=expired(m)||savingMedia.has(m)||!answered(by(U.app),m,m.qi)}});
-document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,query:'',reviewFilter:'',v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
+document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){C.join=null;clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,query:'',reviewFilter:'',v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
 if(x.id==='person-status'){C.reviewFilter=x.value;draw();return}
 if(x.dataset.filter){
  const key=x.dataset.filter;U.filter??={};U.filtersOpen=true;U.fid=null;
@@ -82,10 +99,12 @@ if(x.dataset.filter){
  if(key==='office'&&x.value)U.filter.near=false;
  draw();return
 }
+if(x.id==='remember'){me.remember=x.checked;keepMe();return}
 if(x.id==='attach'){
   const m=apps[U.app];m.attach=x.checked;m.cvText??=L(me.about);m.cvName??=me.name;keepMe();draw();return
 }
 if(!f)return;
+if(x.id==='join-cvfile'){U.join.example=false;await readRegistrationCV(f);return}
 if(x.id==='cv-upload'){
   const m=apps[U.app];U.msg='';readingCV.add(m);draw();
   try{m.cvText=await readFile(f)}catch{m.cvText='';U.msg='nofile'}
@@ -108,3 +127,9 @@ if(location.hash.startsWith('#company?draft=')){
   catch{goC({v:'new',msg:'invalidJSON'})}
 }
 draw();
+configReady.then(async()=>{
+  if(['live','sandbox'].includes(proofMode)){
+    await Promise.all([['me',me.id],['co',C.ws]].filter(([side,id])=>registered(side,id)).map(([side,id])=>verification(side,id,'check')));
+  }
+  draw()
+});

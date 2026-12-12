@@ -1,18 +1,22 @@
 // Local server with the same shape as Vercel: static page plus /api/claude.
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
+import { verifier } from './api/verify.js';
+import network from './api/network.js';
 import job from './api/job.js';
 import handler from './api/claude.js';
 const port = process.env.PORT || 18432;
+const verify=verifier({TRYOUT_DEMO:'1',...process.env});
+const routes={'/api/verify':verify,'/api/network':network,'/api/job':job,'/api/claude':handler};
 createServer(async (req, res) => {
-  if (req.url === '/api/claude' || req.url === '/api/job') {
+  if (Object.hasOwn(routes,req.url)) {
     let s = '';
     for await (const x of req) {
       s += x;
       if (s.length > 90000) { res.writeHead(413); res.end(); return; }
     }
     req.body = s || '{}';
-    return req.url === '/api/job' ? job(req,res) : handler(req,res);
+    return routes[req.url](req,res);
   }
   if (req.url !== '/') { res.statusCode = 404; return res.end(); }
   res.setHeader('content-type', 'text/html; charset=utf-8'); res.end(readFileSync(new URL('public/index.html', import.meta.url)));

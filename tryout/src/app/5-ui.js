@@ -19,7 +19,7 @@ const demoNote=c=>c?.src?`<p class="hint">${t('demoend')} ${esc(c.co)}.</p>`:'';
 // the conversation, seen from one side
 const thread=(s,c,side)=>`<div class="thread">${s.msgs.map(m=>`<p class="${m.by==side?'own':''}"><b>${m.by==side?t('you'):m.by=='co'?esc(c.co):esc(L(s.name)||`${t('bibn')} ${s.n}`)}</b>${esc(L(m.t))}</p>`).join('')}</div>`;
 const area=(id,label,v,rows=3)=>`<div><label for="${id}">${t(label)}</label><textarea id="${id}" data-s="${id}" rows="${rows}">${esc(L(v))}</textarea></div>`;
-const work=(s,mine)=>`<div class="work ${s.art==null?'one':''}">${s.art==null?'':art(s.art)}<div><h2>${esc(L(s.head))}</h2><p>${esc(L(s.built))}</p>${L(s.cut)?`<h3>${t(mine?'leftme':'left')}</h3><p style="margin-top:4px">${esc(L(s.cut))}</p>`:''}${workAccess(s)}</div></div>`;
+const work=(s,mine)=>`<div class="work ${s.art==null?'one':''}">${s.art==null?'':art(s.art)}<div><h2>${esc(L(s.head))}</h2><p>${esc(L(s.built))}</p>${L(s.cut)?`<h3>${t(mine?'leftme':'left')}</h3><p style="margin-top:4px">${esc(L(s.cut))}</p>`:''}${workAccess(s)}${evidenceView(s)}</div></div>`;
 // who still has something to read: each side remembers the last state it saw
 const seen=load('tryout-seen',{co:{},me:{}}),sig=s=>s.st*1000+s.acc*500+s.msgs.length,news=(side,s)=>(side=='me'?s.st>0:s.st===1)&&s.msgs.at(-1)?.by!=side&&(seen[side][s.id]||0)<sig(s);
 const see=(side,s)=>{if((seen[side][s.id]||0)<sig(s)){seen[side][s.id]=sig(s);saveL('tryout-seen',seen)}};

@@ -14,13 +14,30 @@ Two connected platforms in one page:
 - Fit notes for the four interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
 - Use fictional data only. Résumé snapshots and uploaded video stay local. Accepting an invitation shares the name in the submission. In a shared artifact, anyone with access may read the shared fields.
 
+## Registration and people
+
+Enter from the landing page to register. Candidate registration starts with a CV file, pasted text or an explicit sample. Confirm the suggested areas, choose hobbies, and optionally add X and LinkedIn usernames or profile links. The CV is parsed in the browser. Keeping its text across visits is opt-in. Attaching it to a particular submission saves a separate local snapshot.
+
+The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab ranks cards by shared interests and hobbies, with one additional point for overlap in both groups. It shows the reasons for the match and lets the user bookmark contacts. Self-reported cards are independent of identity checks. No application, decision, rating or CV is part of the directory.
+
+For two-person demos, use two browser profiles on the same dev server. Publish one card, select an overlapping interest in the second profile and refresh People. Uncheck sharing and save to withdraw. The directory uses in-memory storage with a 24-hour lifetime. Restarting the process loses the directory. Separate serverless instances do not share it. The standalone artifact can show sample matches only.
+
+## Verification
+
+Registration creates a browser profile. Guests can browse and companies can prepare drafts. A candidate needs approval to start or resume, proceed to video and submit. Employers need approval for the specific company before publishing or reopening. After approval, return to the challenge or draft and explicitly start or publish.
+
+- `npm run dev` runs the labelled simulation when no Didit configuration is present. In the standalone artifact this is also a simulation. In hosted environments the simulation requires explicit `TRYOUT_DEMO=1`. Partial provider credentials disable simulation and fail closed for missing settings.
+- For a provider test, configure the variables in `.env.example` in a private `.env` and run `npm run build && node --env-file=.env dev.mjs`. Use separate published KYC and KYB workflow IDs, a random secret of at least 32 characters and the sandbox API key. Keep `DIDIT_ENVIRONMENT=sandbox`. Use only provider test data.
+- The API creates a [hosted session](https://docs.didit.me/sessions-api/create-session) with an opaque reference and a signed HttpOnly browser cookie. Open the hosted page, then return and check the [server-side decision](https://docs.didit.me/sessions-api/retrieve-session). Browser redirects cannot grant approval. Only matching approved decisions in the configured environment qualify. A [business workflow](https://docs.didit.me/business-verification/quickstart) also needs matching registered company details. Missing or unfamiliar registry data blocks publication. Verify the registry field mapping and representative authority requirements with your own workflow before considering live use.
+- These gates protect the normal demo flow. Production needs authenticated accounts, durable server-side authorisation for every write, verified business representative permissions, controlled session creation and protected persistent storage. Do not expose a live provider key on a public demo. Automated tests mock provider replies and never create billable sessions.
+
 ## Present the demo
 
-1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Publish after reviewing the brief.
+1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief, complete the employer registration and simulate approval before publishing.
 2. In Candidate, switch between All challenges and For you. Choose an office city for local matches. The Tryout growth role is a fictional campaign exercise. The software and sales cases use the public Karumi and Shakers postings.
-3. Start to reveal the materials and start the local timer. The default window is seven days. The employer can select 24 or two hours. Estimated effort is separate. Access to materials and deadlines is enforced in this demo's interface only.
+3. Complete the candidate profile and simulate approval. Start to reveal the materials and start the local timer. The default window is seven days. The employer can select 24 or two hours. Estimated effort is separate. Access to materials and deadlines is enforced in this demo's interface only.
 4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record or upload a required walkthrough (three minutes, 100 MB maximum). Retry before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. In a restricted artifact, choose the upload option.
-5. Switch to the company's role to watch the walkthrough, download the work or open the link. Links and downloaded files are untrusted. Tryout never runs candidate code. The roster badge counts unanswered submissions. Messages has a separate unread count. Contact a candidate before inviting them to a meeting. The invitation acceptance reveals the name if a résumé was omitted.
+5. Compare the engineering format (repository, live demo, test instructions and architecture decision) with the GTM format (buyer, outreach or channel budget and success metric). Open PDFs directly or download files. Switch to the company's role to watch the walkthrough, download the work or open the link. Links and downloaded files are untrusted. Tryout never runs candidate code. The roster badge counts unanswered submissions. Messages has a separate unread count. Contact a candidate before inviting them to a meeting. The invitation acceptance reveals the name if a résumé was omitted.
 
 Use fictional data in one browser profile. Recording is a demonstration of the work, not identity verification. Automated analysis never evaluates video, voice or soft skills. Reset clears local data only.
 
@@ -58,6 +75,7 @@ Prototype built at the Claude Community × Nova Hackathon, December 2026.
 | `src/interviews.json`, `src/app/5-levels.js` | Embedded demo MP3s and 25 Hz speech envelopes, keyed by bib, language and chapter |
 | `src/app/` | The interface, Spanish and English: text, sample data, shared store, company, candidate. `build.mjs` joins them in file name order |
 | `api/job.js`, `src/careers.js` | Provider adapters, HTTPS page reader and vacancy extraction |
+| `api/verify.js`, `api/network.js` | Provider session binding and opt-in public directory |
 | `api/claude.js` | Calls the Claude API (`claude-opus-5-5`). Builds the prompts itself, so it is not an open proxy |
 | `build.mjs` | Puts everything in `public/index.html`. The same file works as a Claude artifact |
 
@@ -80,4 +98,4 @@ Roles and submissions go through `src/app/4-store.js`. As a Claude artifact they
 
 ## Not built yet
 
-Accounts and permissions. Anyone who can open the artifact can read the shared data, marking guides included, and anyone who can edit it can act as any company. Do not use it with real candidates.
+Authenticated accounts and permissions. Anyone who can open the artifact can read the shared data, marking guides included, and anyone who can edit it can act as any company. Do not use it with real candidates.

@@ -23,9 +23,10 @@ return top(t('newh'),t('newp'))+`<div class="two"><div class="form"><div class="
 ${C.source?`<aside class="snapshot">${jobDetails(C.source)}<div class="form">${C.ex!=null?btn('ready','ready','go'):''}${btn('manual','manual','line')}${btn('gen','gen','line')}</div></aside>`:`<div class="field"><h2>${t('what')}</h2>${['data','design','eng','sales','growth'].map(k=>`<p style="margin-top:12px"><b>${t(k)}.</b> ${t('w_'+k)}.</p>`).join('')}</div>`}</div>`},
 subs:desk,
 ppl(){const l=mineOf(C.ws).flatMap(c=>subsOf(c.id).filter(s=>s.st==1).map(s=>[s,c]));return top(t('pplh'),l.length?t('pplp'):t('pple'))+(l.length?`<ul class="queue">${l.map(([s,c])=>`<li>${mini(s.n)}<div><b>${esc(displayName(s))}</b><p>${esc(L(c.role))}. ${esc(L(s.head))}</p></div><span class="${s.acc||sampleOf(s)?'done':'wait'}">${t(news('co',s)?'newMail':s.direct?'directChat':s.acc?'p1':'p0')}</span>${btn('open','talk','line',s.id)}</li>`).join('')}</ul>`:'')}};
-const vRes=()=>{const c=C.res;return top(t('rev'),C.msg?t(C.msg):c.manual?t('manualTip'):'',btn('pub','pub','go'))+`<div class="two"><div>${bib(c,'poster')}<div class="row" style="margin-top:16px">${btn('redo','redo','line')}</div><div class="form" style="margin-top:22px">${area('note','adj',C.note,2).replace('<textarea',`<textarea placeholder="${t('adjph')}"`)}${msg(C)}<div>${btn('adj','adjb')}</div></div>${zips(c)}</div>
-<div class="form"><div><label for="e-co">${t('company')}</label><input type="text" id="e-co" data-e="co" value="${esc(c.co)}"></div>${sourceFields(c)}<div><label for="e-title">${t('title')}</label><input type="text" id="e-title" data-e="title" value="${esc(L(c.title))}"></div><div><label for="e-task">${t('task')}</label><textarea id="e-task" data-e="task" rows="5">${esc(L(c.task))}</textarea></div>${editor(c)}${mats(c)}${check(c)}${c.manual?'':guide(c)}<div>${btn('pubBottom','pub','go')}</div></div></div>`};
-const coHtml=()=>{const s=mineOf(C.ws).flatMap(c=>subsOf(c.id)),real=mineOf(C.ws).some(c=>c.src);const main=VC[C.v]();return shell([['home','candidates',s.filter(x=>!x.st).length],['roles','rolesS'],['new','newS'],['ppl','ppl',s.filter(x=>news('co',x)).length]],C.v=='see'?'roles':C.v=='subs'?'home':C.v,0,`<strong>${esc(C.ws)}</strong>${real?`<p class="hint">${t('demo')}</p>`:''}`,main)};
+const publishLabel=c=>proofFor('co',c.co.trim())==='approved'?'pub':'verifyBeforePublish';
+const vRes=()=>{const c=C.res;return top(t('rev'),C.msg?t(C.msg):c.manual?t('manualTip'):'',btn('pub',publishLabel(c),'go'))+`<div class="two"><div>${bib(c,'poster')}<div class="row" style="margin-top:16px">${btn('redo','redo','line')}</div><div class="form" style="margin-top:22px">${area('note','adj',C.note,2).replace('<textarea',`<textarea placeholder="${t('adjph')}"`)}${msg(C)}<div>${btn('adj','adjb')}</div></div>${zips(c)}</div>
+<div class="form"><div><label for="e-co">${t('company')}</label><input type="text" id="e-co" data-e="co" value="${esc(c.co)}"></div>${sourceFields(c)}<div><label for="e-title">${t('title')}</label><input type="text" id="e-title" data-e="title" value="${esc(L(c.title))}"></div><div><label for="e-task">${t('task')}</label><textarea id="e-task" data-e="task" rows="5">${esc(L(c.task))}</textarea></div>${editor(c)}${mats(c)}${check(c)}${c.manual?'':guide(c)}<div>${btn('pubBottom',publishLabel(c),'go')}</div></div></div>`};
+const coHtml=()=>{if(C.join)return registration('co');const s=mineOf(C.ws).flatMap(c=>subsOf(c.id)),real=mineOf(C.ws).some(c=>c.src);const main=VC[C.v]();return shell([['home','candidates',s.filter(x=>!x.st).length],['roles','rolesS'],['new','newS'],['ppl','ppl',s.filter(x=>news('co',x)).length]],C.v=='see'?'roles':C.v=='subs'?'home':C.v,0,`<strong>${esc(C.ws)}</strong>${statusControl('co',C.ws)}${real?`<p class="hint">${t('demo')}</p>`:''}`,main)};
 async function doGuide(c){C.gw=1;draw();const g=cleanGuide(await ask('guide',{challenge:JSON.stringify(compact(c,lang)),facts:factsText(c,lang).join('\n')||'None.'},c.hours));if(g){c.guide=g;if(c.pid&&by(c.pid))put('roles',c.pid,{guide:g})}if(C.res==c||!C.res)C.gw=0;draw()}
 async function gen(kind,input,keep){Object.assign(C,{busy:1,fix:0,t0:Date.now(),msg:''});draw();up('co');const from=keep||C.source||(C.ex!=null?JD[C.ex].c:null),run=C.run=(C.run||0)+1,dead=()=>!C.busy||C.run!=run,a=(k,i)=>ask(k,i,C.hours,c=>C.ctl=c);
 let v=cleanChallenge(await a(kind,input));if(dead())return;
@@ -39,15 +40,25 @@ contact(){Object.assign(C,{mode:'message',cotxt:''});draw();$('#cotxt',P.co).foc
 fetchJob(){return importJob(C.url)},tryCareers(){return importJob(careersURL)},chooseJob(i){return importJob(C.jobs[i].src,true)},
 jobBack(){clearSource();C.jd='';C.url=C.listURL;draw();filterJobs()},manual:manualJob,
 view(v){goC({v,pub:null})},gonew(){goC({v:'new'})},see(v){goC({v:'see',rid:v})},subs(v){goC({v:'subs',reviewFilter:'',query:'',rid:v,sid:null,cur:0})},open(v){const s=all('subs')[v];goC({v:'subs',reviewFilter:'',query:'',rid:s.role,sid:v,cur:0});if(s.st)$('#dec',P.co)?.scrollIntoView({block:'center'})},
-off(){put('roles',C.rid,{off:by(C.rid).off?0:1})},
+async off(){
+ const role=by(C.rid);
+ if(role.off&&(!await allowAction('co',role.co)||by(C.rid)!==role))return;
+ put('roles',role.id,{off:role.off?0:1})
+},
 exj(v){clearSource();C.jobs=null;C.url=JD[v].c.src;C.ex=+v;C.jd=JD[v].jd;C.msg='';draw()},hours(v){C.hours=+v;draw()},days(v){C.days=+v;draw()},
 gen(){const x=L(C.jd).trim();if(x.length<40){C.msg='short';draw();$('#jd',P.co).focus();return}C.note='';gen('challenge',{jd:x})},
 async ready(){const j=JD[C.ex],c={...j.c,role:j.c.role.en||j.c.role,...(C.source?{src:C.source.src,role:C.source.role,place:C.source.place}:{}),mats:j.c.mats.map(m=>({...m})),qs:[...j.c.qs],hours:C.hours,days:C.days,key:j.c.src?j.k:''};goC({res:c,ck:c.code?1:0,gw:0});if(c.code){c.check=await checkCode(c.code);C.ck=0;draw()}},
 adj(){const n=C.note.trim();if(!n){$('#note',P.co).focus();return}gen('change',{challenge:JSON.stringify(compact(C.res,lang)),note:n},C.res)},
 gretry(){doGuide(C.res)},zipc(){const c=shown('co');save(zipName(c,''),candidateZip(c,lang))},zipe(){const c=shown('co');save(zipName(c,lang=='es'?'-solo-empresa':'-company-only'),companyZip(c,lang))},
 stop(){C.ctl?.abort();C.busy=0;draw()},redo(){goC({res:null,gw:0})},
-pub(){const c=C.res,{key,...r}=c,id=key&&!by(key)?key:'n'+Date.now();
-if(![c.co,c.role,c.title,c.task].every(v=>L(v).trim())||c.site&&!safeSite(c.site)){C.msg='invalidDraft';draw();up('co');return}
+async pub(){const c=C.res,company=c.co.trim();
+const invalid=()=>![c.co,c.role,c.title,c.task].every(v=>L(v).trim())||c.site&&!safeSite(c.site)||company.length>80;
+if(invalid()){C.msg='invalidDraft';draw();up('co');return}
+if(C.publishing)return;
+C.publishing=true;
+try{if(!await allowAction('co',company)||C.res!==c||c.co.trim()!==company||C.v!=='new'||C.join)return}finally{C.publishing=false}
+if(invalid()){C.msg='invalidDraft';draw();up('co');return}
+const {key,...r}=c,id=key&&!by(key)?key:'n'+Date.now();
 Object.assign(r,settings(c));
 if(r.resource?.trim())r.mats=[...r.mats,{kind:'doc',name:'brief.txt',text:r.resource}];
 if(r.manual)r.tags=[...new Set([...r.tags,...Object.keys(WORDS).filter(k=>WORDS[k].test([L(r.role),L(r.task),L(r.deliver)].join(' ')))])];

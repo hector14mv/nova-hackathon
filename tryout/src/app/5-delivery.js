@@ -28,9 +28,11 @@ async function checkSavedMedia(c,m){
 }
 function workAccess(s){
   const file=s.id===sidOf(s.role)&&apps[s.role]?.done&&apps[s.role].file;
-  const url=safeSite(s.link);
-  return `${url?`<p><a class="openwork" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t('openDemo')} ↗ · ${esc(new URL(url).hostname)}</a></p>`:''}
-    ${file?`<p><button class="line" data-download="${esc(s.role)}">${t('downloadWork')} · ${esc(file.name)}</button></p>`:''}`;
+  const url=safeSite(s.link),type=evidenceType(by(s.role)),demo=type==='codeCheck'&&safeSite(s.demo);
+  const openLabel=type==='codeCheck'?'openRepo':type==='goMarket'?'openDeck':'openDemo';
+  return `${url?`<p><a class="openwork" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t(openLabel)} ↗ · ${esc(new URL(url).hostname)}</a></p>`:''}
+    ${demo?`<p><a class="openwork" href="${esc(demo)}" target="_blank" rel="noopener noreferrer">${t('launchDemo')} ↗ · ${esc(new URL(demo).hostname)}</a></p>`:''}
+    ${file?`<p>${file.ext==='pdf'?`<button class="go" data-download="${esc(s.role)}" data-preview>${t('pdfView')} ↗</button>`:''}<button class="line" data-download="${esc(s.role)}">${t('downloadWork')} · ${esc(file.name)}</button></p>`:''}`;
 }
 async function downloadWork(id,x){
   const file=apps[id]?.file;
@@ -38,17 +40,22 @@ async function downloadWork(id,x){
   try{
     const blob=await idb('readonly',s=>s.get(file.key));
     if(!blob)throw Error('Missing local file');
-    await save(file.name,new Uint8Array(await blob.arrayBuffer()));
+    if('preview' in x.dataset&&file.ext==='pdf'){
+      const url=URL.createObjectURL(new Blob([blob],{type:'application/pdf'}));
+      const link=document.createElement('a');
+      link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),120000);
+    }else await save(file.name,new Uint8Array(await blob.arrayBuffer()));
   }catch{x.textContent=t('storageError')}
 }
 function deliveryForm(c,m){
   const cfg=settings(c),ext=extensions[cfg.format],label=({software:'describeSoftware',pitchSales:'describeSales',campaign:'describeMarketing'})[cfg.kind]||'fb';
   return `<div class="attach form"><strong>${t(cfg.format)}</strong>
-    ${allowsLink(c)?`<div><label for="m-link">${t('fl')}</label><input type="text" inputmode="url" id="m-link" maxlength="400" data-m="link" placeholder="https://" value="${esc(m.link)}"></div>`:''}
+    ${allowsLink(c)?`<div><label for="m-link">${t(cfg.kind==='software'?'codeURL':evidenceType(c)==='goMarket'?'gtmURL':'fl')}</label><input type="text" inputmode="url" id="m-link" maxlength="400" data-m="link" placeholder="https://" value="${esc(m.link)}"></div>`:''}
     ${ext.length?`<div class="row"><label class="file">${t('uploadWork')} · ${ext.join(' / ').toUpperCase()}<input type="file" id="artifact" accept="${ext.map(x=>'.'+x).join(',')}" ${savingMedia.has(m)?'disabled':''}></label>
     ${m.file?`<b>${esc(m.file.name)}</b>${btn('removefile','removeFile','line','',savingMedia.has(m))}`:''}</div>`:''}
     <p class="hint">${t(savingMedia.has(m)?'workingFile':'localFiles')}</p></div>
-    <div><label for="m-built">${t(label)}</label><textarea id="m-built" data-m="built" maxlength="4000">${esc(L(m.built))}</textarea></div>`;
+    ${evidenceForm(c,m)}<div><label for="m-built">${t(evidenceType(c)?'fb':label)}</label><textarea id="m-built" data-m="built" maxlength="4000">${esc(L(m.built))}</textarea></div>`;
 }
 function videoForm(c,m){
   const i=m.qi,a=m.ans[i]||{},u=a.v&&video(a.v),busy=savingMedia.has(m),required=mustFilm(c,i);

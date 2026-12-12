@@ -282,3 +282,77 @@
 .filterpanel .settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .filterpanel .settings select{font-size:14px}
 }
+/* Registration pass and opt-in community cards */
+#me .shell:has(.signup) .nav,#co .shell:has(.signup) .nav,#co .shell:has(.signup) .ws{display:none}
+.signup{display:grid;grid-template-columns: minmax(0, .8fr) minmax(0,1.3fr);align-items:start;gap:32px;max-width:980px;margin:4cqw auto 9cqw}
+.signup .sheet{padding:clamp(20px,3cqw,38px)}
+.pass{position:sticky;top:24px;overflow:hidden;border:2px solid #142044;border-radius:20px;box-shadow:0 6px #142044;background:#ffcf54;color:#142044}
+.passArt{position:relative;display:grid;place-items:end center;height:210px;background:linear-gradient(#87ccff,#d6efff);border-bottom:2px dashed #142044}
+.passArt svg:first-child{position:absolute;width:24%;left:10%;top:12%;opacity:.8}
+.passArt svg:last-child{width:160px;height:165px;z-index:1}
+.pass>div:last-child{padding:26px}
+.passSteps{display:flex;gap:6px;margin-bottom:16px}
+.passSteps span{width:34px;height:7px;border:1px solid #142044;border-radius:2px}
+.passSteps .active{background:#142044}
+.signup .form .cvDrop{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:26px 8px;gap:8px;color:var(--act);border:1.5px dashed var(--act);background:var(--field);border-radius:16px;box-shadow:none}
+.cvDrop .ic{width:35px;height:35px}
+.cvDrop strong{font-size:19px}
+.cvDrop small{color:var(--soft)}
+.signup .form label{font-weight:650}
+.signup .form .consent{display:flex;align-items:center;gap:12px;cursor:pointer}
+.signup .consent input{width:22px;height:22px;accent-color:var(--act);flex-shrink:0}
+.signup input[type=email]{background:var(--field);color:var(--ink);border:1px solid var(--rule);padding:10px 12px;border-radius:10px;width:100%;min-height:44px}
+.signup .joblink{width:100%;justify-content:center;margin-top:8px}
+.signup .chips{gap:7px}
+.signup .chips button{font-weight:600}
+.signup .chips [aria-pressed=true]:before{content:'✓ ';margin-right:4px}
+.proofBox,.workFields{padding:20px;background:var(--field);border-radius:16px}
+.proofBox p,.workFields p{margin-top:8px}
+.provider{padding:12px;background:var(--act);color:var(--on);border-radius:12px;text-align:center;font-weight:700}
+#co .ws:has(.proofBadge){display:grid;grid-template-columns:auto auto;gap:0 7px;line-height:1.1;max-width:210px}
+#co .ws .proofBadge{grid-row:2;grid-column:1/-1;background:none;color:var(--act);padding:0;text-align:left;justify-content:start;font-size:13px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+#co .ws strong{max-height:2.2em;overflow:auto}
+.shell .proofBadge{color:var(--act);background:var(--field)}
+.memberGrid,.profileStrip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.profileStrip{align-items:center;margin-bottom:24px;gap:30px}
+.memberPanel{padding:24px;background:var(--paper);border:1px solid var(--rule);border-radius:20px}
+.memberTop{display:flex;gap:14px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+.memberTop .portrait{width:58px;background:#ffcf54;color:#142044}
+.memberPanel:nth-child(3n+2) .portrait{background:#a6e2d4}
+.memberPanel:nth-child(3n+3) .portrait{background:#d7c7ff}
+.memberTop>div:first-of-type{flex:1;min-width:125px}
+.memberTop h2,.workFields h2{font-size:22px}
+.memberTop p,.memberPanel small{color:var(--soft);font-size:14px;margin-top:4px}
+.memberPanel .skills{margin:8px 0 16px}
+.memberPanel .skills:last-child{margin-bottom:0}
+.socialIcon{background:var(--field);display:grid;place-items:center;width:44px;height:44px;border-radius:50%}
+.socialIcon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.socialIcon:hover{color:var(--on);background:var(--act)}
+.communityTools{margin-bottom:18px}
+.memberPanel [aria-pressed=true]{color:var(--on);background:var(--act)}
+.work .workFields{margin-top:16px}
+.workFields h3{margin-top:18px;font-size:16px}
+.workFields p{white-space:pre-wrap}
+@container(max-width:900px){
+#co .ws:has(.proofBadge){display:flex;max-width:none;gap:8px}
+#co .ws .proofBadge{margin-left:auto}
+.signup{display:block;max-width:580px;margin:0 auto 22px}
+.pass{display:flex;position:relative;top:0;align-items:stretch;margin-bottom:18px;box-shadow:0 3px #142044}
+.passArt{height:auto;min-height:104px;width:29%;flex:none;border:0;border-right:2px dashed #142044}
+.passArt svg:last-child{width:82%;height:auto;max-height:96px}
+.pass>div:last-child{padding:18px 14px;align-self:center}
+.passSteps{margin-bottom:10px}
+.signup .pass h1{font-size:25px}
+.memberGrid,.profileStrip{grid-template-columns:1fr}
+.memberPanel{padding:18px}
+}
+#reviewChecklist:empty{display:none}
+.communityTools{margin-top:16px}
+#co .work [data-preview],#me .work [data-preview],.interview [data-preview]{margin:8px 8px 8px 0}
+#co .signup .passSteps span,#me .signup .passSteps span{flex-shrink:1}
+@container(max-width:460px){
+.signup .sheet{padding:18px}
+.signup .form{gap:16px}
+.signup .form .cvDrop{padding:16px 8px}
+.signup .form textarea{min-height:84px}
+}

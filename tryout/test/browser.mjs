@@ -15,8 +15,44 @@ async function open(hash=''){
   p.on('pageerror',e=>errors.push(e.message));
   await p.route('**/*',route=>route.request().url().startsWith(base)
     ?route.fulfill({contentType:'text/html',body:html}):route.abort());
+  await p.route('**/api/verify',route=>route.fulfill({json:{mode:'demo'}}));
+  await p.route('**/api/network',route=>route.fulfill({json:{cards:[]}}));
   await p.goto(base+hash);
   return p;
+}
+async function publish(p){
+  await p.click('#pub');
+  await p.click('#co [data-join=sampleBusiness]');
+  await p.click('#co [data-join=saveBusiness]');
+  await p.click('#co [data-join=close]');
+  await p.click('#pub');
+  await p.click('#co [data-join=simulate]');
+  await p.click('#co [data-join=close]');
+  await p.click('#pub');
+  await p.waitForSelector('#co .rows');
+}
+async function apply(p){
+  await p.click('[data-a=start]');
+  await p.click('#me [data-join=continue]');
+  await p.waitForSelector('#me [role=alert]');
+  await p.click('#me [data-join=sampleCV]');
+  await p.click('#me [data-join=continue]');
+  await p.click('[data-key=hMusic]');
+  await p.fill('#join-x','https://invalid.example/bad');
+  await p.click('#me [data-join=save]');
+  await p.waitForSelector('#me [role=alert]');
+  await p.fill('#join-x','@fake_handle');
+  await p.fill('#join-linkedin','https://www.linkedin.com/in/demo-example/');
+  await p.click('#me [data-join=save]');
+  await p.click('#me [data-join=close]');
+  await p.click('[data-a=start]');
+  await p.waitForSelector('#me [data-join=simulate]');
+  assert.equal(await p.locator('#me .mat').count(),0);
+  assert.equal(await p.evaluate(()=>Object.values(JSON.parse(localStorage['tryout-apps'])).some(a=>a.end)),false);
+  await p.click('#me [data-join=simulate]');
+  await p.click('#me [data-join=close]');
+  await p.click('[data-a=start]');
+  await p.waitForSelector('#m-built');
 }
 try{
   const p=await open('#both');
@@ -24,10 +60,10 @@ try{
   assert.equal(await p.innerText('#co #v-home .badge'),'4');
   await click('#co #v-new');
   await p.locator('[data-a=exj]').filter({hasText:'Prosper'}).click();
-  await click('#ready');await click('#pub');
+  await click('#ready');await publish(p);
   await click('[data-a=pick]:has(em)');
   assert.equal(await p.locator('#me .mat').count(),0);
-  await click('[data-a=start]');
+  await apply(p);
   assert.ok(await p.locator('#me .mat').count());
   await click('#ex');
   await p.waitForSelector('#removefile');
@@ -68,7 +104,7 @@ try{
   const q=await open('#company?draft='+encodeURIComponent(JSON.stringify(draft)));
   assert.equal(await q.inputValue('#e-role'),draft.role);
   assert.equal(q.url(),base+'#company');
-  await q.click('#pub');
+  await publish(q);
   await q.goto(base+'#candidate');
   await q.click('.filterpanel summary');
   for(const [key,value] of Object.entries({sector:'consumer',office:'Bilbao',kind:'campaign',type:'growth',city:'Bilbao'})){
@@ -77,9 +113,9 @@ try{
   await q.check('#near');
   assert.equal(await q.locator('.listing').count(),1);
   assert.doesNotMatch(await q.innerText('#det'),/Hidden brief/);
-  await q.click('[data-a=start]');
+  await apply(q);
   assert.match(await q.innerText('#me main'),/Hidden brief/);
-  await q.fill('#m-built','Plan');await q.click('#submit');
+  await q.fill('#m-gtmAudience','Hiring teams');await q.fill('#m-gtmChannel','Email');await q.fill('#m-gtmMetric','3 trials');await q.fill('#m-built','Plan');await q.click('#submit');
   assert.equal(await q.locator('#m-link').count(),0);
   await q.setInputFiles('#artifact',{name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('bad')});
   await q.waitForSelector('#me [role=alert]');
@@ -95,15 +131,25 @@ try{
     await upload();await q.click('#next');
   }
   await q.click('[data-a=openm]');
-  const [pdf]=await Promise.all([q.waitForEvent('download'),q.click('#me [data-download]')]);
+  assert.match(await q.innerText('#det .workFields'),/3 trials/);
+  const [pdf]=await Promise.all([q.waitForEvent('download'),q.click('#me [data-download]:not([data-preview])')]);
   assert.equal(pdf.suggestedFilename(),'plan.pdf');
   console.log('Passed draft import, discovery, PDF and required per-question videos');
 
-  const linkRole={...draft,format:'webLink',policy:'bothVideo',qs:[]};
+  await q.click('#v-net');
+  assert.equal(await q.locator('.work, .thread, [data-download]').count(),0);
+  assert.match(await q.innerText('.memberGrid'),/Música/);
+  await q.click('#v-prof');
+  assert.equal(await q.getAttribute('.socialIcon:first-child','href'),'https://x.com/fake_handle');
+  assert.equal(await q.getAttribute('.socialIcon:last-child','href'),'https://www.linkedin.com/in/demo-example');
+  const linkRole={...draft,type:'eng',kind:'software',format:'webLink',policy:'bothVideo',qs:[]};
   const r=await open('#company?draft='+encodeURIComponent(JSON.stringify(linkRole)));
-  await r.click('#pub');
+  await publish(r);
   await r.goto(base+'#candidate');
-  await r.click('[data-a=start]');
+  await apply(r);
+  await r.fill('#m-demo','https://demo.example.org/');
+  await r.fill('#m-codeSteps','Run the tests');
+  await r.fill('#m-codeChoice','Use a queue');
   await r.fill('#m-built','A demo');
   await r.fill('#m-link','javascript:void(0)');
   await r.click('#submit');
@@ -117,7 +163,65 @@ try{
   await r.click('#next');
   await r.click('[data-a=openm]');
   assert.equal(await r.getAttribute('.openwork','href'),'https://example.org/demo');
+  await r.goto(base+'#company');
+  await r.click('[data-a=subs]');
+  await r.click('#section-project');
+  assert.match(await r.innerText('#co .workFields'),/Use a queue/);
+  assert.equal(await r.getAttribute('#co .openwork:last-of-type >> nth=1','href'),'https://demo.example.org/');
   console.log('Passed invalid video and external demo link checks');
+
+  // Mock only provider decisions. Never open Didit or use real identity data.
+  const sandbox=await browser.newPage({viewport:{width:390,height:844}});
+  sandbox.setDefaultTimeout(5000);
+  sandbox.on('pageerror',e=>errors.push(e.message));
+  let decision='unverified';
+  await sandbox.route('**/*',route=>{
+    const req=route.request();
+    if(req.url()===base+'api/verify'){
+      const json={mode:'sandbox'};
+      if(req.method()==='POST'){
+        const data=req.postDataJSON();
+        assert.equal(data.kind,'user');
+        assert.equal(Object.keys(data).sort().join(','),'action,kind,subject');
+        json.state=data.action==='start'?'pending':decision;
+        if(data.action==='start')json.url='https://verify.didit.me/session/mock';
+      }
+      return route.fulfill({json});
+    }
+    return req.url().startsWith(base)?route.fulfill({contentType:'text/html',body:html}):route.abort();
+  });
+  await sandbox.goto(base);
+  await sandbox.click('#inme');
+  assert.equal(await sandbox.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+  await sandbox.setInputFiles('#join-cvfile',{name:'cv.txt',mimeType:'text/plain',buffer:Buffer.from('SQL product manager RESUME_PRIVATE')});
+  await sandbox.click('[data-join=continue]');
+  await sandbox.fill('#join-name','Example Person');
+  await sandbox.click('[data-key=hTravel]');
+  await sandbox.click('[data-join=save]');
+  await sandbox.waitForSelector('[data-join=start]');
+  assert.equal(await sandbox.locator('[data-join=simulate]').count(),0);
+  assert.equal(await sandbox.evaluate(()=>JSON.stringify(localStorage).includes('RESUME_PRIVATE')),false);
+  await sandbox.click('[data-join=start]');
+  await sandbox.waitForSelector('a.provider');
+  decision='declined';
+  await sandbox.click('[data-join=check]');
+  await sandbox.waitForSelector('[data-join=start]');
+  await sandbox.click('[data-join=close]');
+  await sandbox.click('#fbcn');await sandbox.click('[data-a=start]');
+  await sandbox.waitForSelector('[data-join=check]');
+  assert.equal(await sandbox.locator('#m-built').count(),0);
+  decision='approved';
+  await sandbox.click('[data-join=check]');
+  await sandbox.waitForSelector('[data-join=check]',{state:'detached'});
+  await sandbox.click('[data-join=close]');
+  await sandbox.click('[data-a=start]');
+  await sandbox.click('#ex');
+  await sandbox.waitForSelector('#removefile');
+  decision='declined';
+  await sandbox.click('#submit');
+  await sandbox.waitForSelector('[data-join=check]');
+  assert.equal(await sandbox.locator('#record').count(),0);
+  console.log('Passed sandbox approval, denial, private CV and decision recheck');
 
   for(const route of ['company','candidate','home']){
     const m=await open('#'+route);
