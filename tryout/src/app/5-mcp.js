@@ -1,5 +1,5 @@
 // Optional loopback handoff. No MCP operation can grant verification or create an application record.
-const hasLocalMcp=document.documentElement.hasAttribute('data-local-mcp')&&
+const hasLocalMcp=!rehearsing&&document.documentElement.hasAttribute('data-local-mcp')&&
   location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
 const supportsListings=hasLocalMcp&&!!navigator.locks?.request;
 const mcpStorage='tryout-mcp-listings';

@@ -1,0 +1,23 @@
+Lucía Vega
+Product Data Analyst
+Barcelona · lucia.vega@example.com
+PERFIL
+Analista de producto con cuatro años en apps de suscripción. Mido con diseño e ingeniería
+cómo cambia el uso de una app después de cada lanzamiento.
+EXPERIENCIA
+Product Data Analyst · Luma Diario 2024 – Actualidad
+Reconstruí en SQL el embudo de bienvenida de una app de hábitos con 80.000 instalaciones al
+mes. Detecté que un evento duplicado inflaba el número de altas en Android.
+Diseñé nueve experimentos A/B con el equipo de producto. En uno de ellos, retrasar el registro
+hasta la primera sesión elevó la retención a siete días del 18 % al 22 %.
+Data Analyst · Faro Lectura 2022 – 2024
+Unifiqué pagos y eventos de lectura en BigQuery. El equipo pudo distinguir las renovaciones de las
+altas y detectar una caída de conversión en la versión de prueba para iOS.
+FORMACIÓN
+Grado en Estadística · Universitat de Barcelona 2018 – 2022
+Trabajo final sobre sesgos de selección en experimentos digitales.
+HABILIDADES
+SQL, Python, BigQuery, dbt, Amplitude, analítica de producto, experimentos A/B
+IDIOMAS
+Castellano nativo, catalán C1, inglés C1
+Tryout / Demo no oficial Currículum ficticio preparado para la demo

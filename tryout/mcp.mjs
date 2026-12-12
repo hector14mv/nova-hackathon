@@ -37,7 +37,6 @@ server.registerTool('create_challenge_draft', {
     kind: z.enum(['software','pitchSales','campaign','research','uxCase']),
     sector: z.enum(['healthTech','hrTech','techFirm','consumer','financeSector','other']),
     look: lines.min(1).describe('Human review criteria'), qs: lines.describe('Questions after the mandatory walkthrough'),
-    crit: z.array(short).min(1).max(5).optional().describe('Up to five checks in Name: evidence form'),
     modelAnswer: paragraph.optional().describe('Fictional employer reference answer. Requires explicit approval in the editor.'),
     keyPoints: lines.max(6).optional().describe('Employer-only reference points, kept out of the public catalogue'),
     format: z.enum(['allFormats','webLink','pdfFile','zipFile']).default('allFormats'),

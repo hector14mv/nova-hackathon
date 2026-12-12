@@ -1,5 +1,5 @@
 /* Completed challenge examples in the candidate workspace. */
-#me .caseActions,#me .caseSwitch,.sampleSheet .caseTop,.caseMeta,.caseFeedback>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#me .caseActions,#me .caseSwitch,.sampleSheet .caseTop,.caseMeta{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .portfolio .folioHead>.caseActions{flex:0 1 auto;min-width:0;justify-content:flex-end}
 #me .caseSwitch{font-size:14px;gap:9px;min-height:44px;padding-inline:14px}
 .caseSwitch i{width:30px;height:18px;border-radius:20px;position:relative;background:var(--soft);flex:none}
@@ -10,7 +10,7 @@
 #me .sampleListing .byline .ic{margin-left:auto}
 #me .sampleListing .byline em{background:var(--field);color:var(--soft);font-size:11px;padding:3px 7px;font-style:normal;border-radius:6px}
 #me .sampleListing[aria-pressed=true] .byline em{background:var(--paper)}
-.sampleSheet .caseTop,.caseMeta,.caseFeedback>div{justify-content:space-between}
+.sampleSheet .caseTop,.caseMeta{justify-content:space-between}
 #me .caseMeta small{font-size:13px;font-weight:550;margin:0}
 #me .caseMeta{margin-top:7px;gap:5px}
 .sampleSheet .byline small{color:var(--soft);font-weight:500;display:block;font-size:14px;line-height:1.45}
@@ -27,8 +27,6 @@
 .caseTranscript summary,.caseBrief summary{padding:12px 0;cursor:pointer;font-weight:650}
 .caseTranscript p+p,.caseBrief p{margin:6px 0}
 .caseFeedback{background:var(--field);padding:16px 19px;border-radius:14px}
-.caseFeedback b{font-size:22px;letter-spacing:-.03em}
-.caseFeedback b small{font-size:14px}
 .caseFeedback p,.caseBody p{margin:6px 0 0;font-size:16px}
 .caseBody h3{margin:19px 0 0;font-size:16px}
 .caseBrief{margin-top:20px;border-top:1px solid var(--rule)}

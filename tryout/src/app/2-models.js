@@ -1,6 +1,4 @@
 // Model answers appear in the company UI only. Both demo views use the same client-side data.
-// Scoring compares each submission with the model answer and checks which key points it covers.
-// `keys` are short and specific (figures, names, decisions), so a reader or the offline estimate can tell if a submission hits them.
 const MODELS={
 bcn:{ok:1,answer:b(`Recomendación: el lunes amplío la voz solo a las citas de seguimiento. Las primeras visitas siguen con SMS.
 

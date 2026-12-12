@@ -6,7 +6,7 @@ const subjectKey=(side,id)=>JSON.stringify([side,id]);
 const proofFor=(side,id)=>proofMode==='demo'&&demoProofs.has(subjectKey(side,id))?'approved':proofStates.get(subjectKey(side,id))||'unverified';
 const proofLabel=()=>proofMode==='demo'?'simulatedOK':proofMode==='sandbox'?'sandboxOK':'verifiedOK';
 const configReady=(async()=>{
-  if(window.claude||location.protocol==='file:'){proofMode='demo';return}
+  if(rehearsing||window.claude||location.protocol==='file:'){proofMode='demo';return}
   try{
     const r=await fetch('/api/verify',{signal:AbortSignal.timeout(6000)});
     const config=await r.json();

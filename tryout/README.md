@@ -1,20 +1,22 @@
 # Tryout
 
-Two connected platforms in one page:
+## Present in five minutes
 
-- **Company** (`#company`): paste a job description, publish the challenge, review submissions, reply to everyone, talk to the people you want to meet.
-- **Candidate** (`#candidate`): all open challenges, profile recommendations, submissions with mandatory video, feedback, a private portfolio and peers.
-- **Both side by side** (`#both`, from 900 px): for demos.
+From this directory, run `npm run demo`. Unzip `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. For the local web version use [#demo](http://127.0.0.1:18432/#demo) or the five-minute button on the landing page. Read the [timed walkthrough](../BUILD_DAY.md) and [Spanish speaker sheet](src/demo/Guion-5-minutos.pdf).
 
-## Walkthrough
+1. Upload [Lucía's fictional CV](src/demo/CV-Lucia-Vega.pdf) or use the included copy. This route accepts the exact sample PDF only. Its text was extracted in advance for offline use. The regular sign-up accepts other CVs.
+2. Review the matching skills and start the Labhouse Product Data Analyst challenge. Identity verification is simulated. Opening and problem are fixed for the presentation.
+3. Load the sample [memo](src/demo/Decision-Lucia-Vega.pdf) and narrated clip, or choose **Add my video** to pair your own clip with the memo. Replacing the clip still runs the standard video checks. Click **Submit application**.
+4. Switch to the employer, play the video, inspect the attachment, open the résumé and send the proposed interview invitation. Return as Lucía and reply.
 
-See the [three-minute presentation](../BUILD_DAY.md) for a short path through both workspaces.
+This walkthrough runs entirely in memory. It uses the same submission, file checks, review and messaging logic as the rest of the product. Reload or restart to clear this run, including any custom clip. The four portable files contain no custom recordings. A normal workspace reset is a separate action that clears saved local data.
 
-- Select Prosper AI on the start screen. In Company, choose AI Product Manager in Barcelona. The 100 fictional submissions include four recorded examples and 96 text fixtures for scoring. Filter by **With résumé** to see those four. Play a chapter for Irene, Omar, Júlia or Adrián. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to the Excellence Fellowship for Noa's example. The Barcelona reminder pilot is fictional and inspired by [Prosper's use cases](https://www.getprosper.ai/use-cases).
-- In Ranking, review the top three and expand a score to check the evidence. Shortlist a submission, filter to your list and open the review to compare the work with the company model answer. The leaderboard uses bib numbers before an invitation is accepted. A résumé or sample interview can identify someone in the full review.
+## Full workspaces
+
+- Select Prosper AI on the start screen. In [Company](http://127.0.0.1:18432/#company), choose AI Product Manager in Barcelona. Four fictional candidates have illustrated, voiced explanations. Review the video and work together, open the résumé and send a message or an invitation. The list is ordered by submission date.
 - In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. A candidate may attach a name and a text snapshot of a résumé per application. Otherwise the interface shows a bib until acceptance. Written work and video may themselves identify a person.
 - On the web, use Both or two tabs of the same browser for the end-to-end demo. A phone and laptop do not share browser storage. The Noa inbox example is local only.
-- Fit notes for the four interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
+- The résumé tab includes a discussion prompt. The four examples are scripted and labelled. An optional AI button can request evidence and a question from Claude using the role, skill labels and written work. The recruiter chooses whom to invite. Local matching and prepared prompts work without a key.
 - Use fictional data only. Résumé snapshots and uploaded video stay local. Accepting an invitation shares the name in the submission. In a shared artifact, anyone with access may read the shared fields.
 
 ## Completed examples
@@ -29,13 +31,11 @@ Enter from the landing page to register. Candidate registration starts with a CV
 
 In **Profile**, review and edit the short bio, dated roles, education, skills and languages. The local parser looks for Spanish or English headings and readable text. Missing or unusual sections may need manual corrections. The About field never falls back to the full document. Editing these fields leaves the original résumé text intact. Opt in under **My résumé** to keep both the text and the extracted details across reloads. **All** and **For you** share search and filters. Saved challenges remain independent.
 
-The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab ranks cards by shared interests and hobbies, with one additional point for overlap in both groups. It shows shared interests and lets members exchange connection requests. Only accepted connections can chat. Self-reported cards are independent of identity checks. No application, decision, rating or CV is part of the directory.
+The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab suggests cards based on shared interests and hobbies. It shows shared interests and lets members exchange connection requests. Only accepted connections can chat. Self-reported cards are independent of identity checks. No application, decision or CV is part of the directory.
 
 Search People by name, location, role or interest. On desktop the selected profile stays beside the results. On a phone, tap a name to open the full profile and use the back button to return to the same scroll position. Fictional profiles include an introductory note and a conversation topic. Their [generated portraits](src/people-art.md) are embedded in the build. Live profiles use initials and their opt-in public fields.
 
-Open **People → Map** or select **Show on map** on a profile. Hover over a person to highlight their neighbours, click to inspect mutual contacts, or follow a contact to open chat. Toggle shared interests to display affinities as dashed lines. Sample links are fictional and separate from the live network.
-
-To demonstrate a mutual connection, use three browser profiles on the same server. Connect A to B and B to C. Both B and C must opt into map visibility when publishing their cards for A to see the B–C connection. This permission defaults to off. The server returns only accepted pairs with at least one endpoint directly connected to the viewer. Withdrawing either permission hides that pair on the next refresh.
+The directory returns only the viewer’s own connections and conversations.
 
 For a solo demo, accept a sample request or use **Simulate acceptance** on a sent request. Mock profile social icons are illustrative. Sample conversations and requests persist in browser storage until reset. Simulated replies are scripted.
 
@@ -51,7 +51,7 @@ After registration, **For you** prioritises selected fields, matching résumé k
 
 Open **Portfolio** in the candidate workspace. A completed submission is a source for an editable project. Use **Save to portfolio** after submitting or from **Submissions**, or pick an available submission in Portfolio. The local sample profile includes a fictional submission for a quick walkthrough.
 
-The draft copies the project title, work description and a decision. Edit them, choose a cover colour and optionally add a lesson or an HTTPS link. Saving or removing a project leaves the original submission unchanged. Projects are kept in `tryout-portfolio` for the current browser profile. They are never published to People, sent to employers or synced across devices. Anyone with access to this browser profile can access this data. Resetting the demo also clears the portfolio.
+The draft copies the project title, work description and a decision. Edit them, choose a cover colour and optionally add a lesson or an HTTPS link. Saving or removing a project leaves the original submission unchanged. Projects are kept in `tryout-portfolio` for the current browser profile. They are never published to People, sent to employers or synced across devices. Anyone with access to this browser profile can access this data. The reset button on the main landing page also clears the portfolio. Restarting the five-minute walkthrough leaves it alone.
 
 **Export portfolio** lets the candidate select individual projects and add an optional signature. Review the preview before copying text, downloading a self-contained HTML page or using the browser's print dialog to save a PDF. Only the selected project fields and signature are included. Application links, CVs, video, attachments, feedback, ratings and status are not copied automatically. Review any private information typed into the project before sharing it. Copies already exported are independent of later edits or deletion.
 
@@ -64,9 +64,9 @@ Registration creates a browser profile. Guests can browse and companies can prep
 - The API creates a [hosted session](https://docs.didit.me/sessions-api/create-session) with an opaque reference and a signed HttpOnly browser cookie. Open the hosted page, then return and check the [server-side decision](https://docs.didit.me/sessions-api/retrieve-session). Browser redirects cannot grant approval. Only matching approved decisions in the configured environment qualify. A [business workflow](https://docs.didit.me/business-verification/quickstart) also needs matching registered company details. Missing or unfamiliar registry data blocks publication. Verify the registry field mapping and representative authority requirements with your own workflow before considering live use.
 - These gates protect the normal demo flow. Production needs authenticated accounts, durable server-side authorisation for every write, verified business representative permissions, controlled session creation and protected persistent storage. Do not expose a live provider key on a public demo. Automated tests mock provider replies and never create billable sessions.
 
-## Present the demo
+## Rehearse the full product outside the pitch
 
-1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief and approve the model answer on prepared examples. Complete employer registration and simulate verification before publishing.
+1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief. If you choose to add a team reference, approve it before publishing. Complete employer registration and simulate verification before publishing.
 2. In Candidate, switch between All challenges and For you. Choose an office city for local matches. The Tryout growth role is a fictional campaign exercise. The software and sales cases use the public Karumi and Shakers postings.
 3. Complete the candidate profile and simulate approval. Start to reveal the materials and start the local timer. The default window is seven days. The employer can select 24 or two hours. Estimated effort is separate. Access to materials and deadlines is enforced in this demo's interface only.
 4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record or upload a required walkthrough (three minutes, 100 MB maximum). Retry before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. In a restricted artifact, choose the upload option.
@@ -136,6 +136,7 @@ Claude only describes a dataset. The page generates the rows, plants the causes,
 ```
 npm ci
 npm test
+npm run demo          # build the portable kit
 npm run test:browser  # requires Chrome, uses a simulated camera and microphone
 npm run dev           # set ANTHROPIC_API_KEY only for optional AI features
 ```
@@ -144,40 +145,14 @@ For a Vercel demo, select `tryout` as the root directory. Configure `ANTHROPIC_A
 
 ## Where data lives
 
-Roles and submissions go through `src/app/4-store.js`. As a Claude artifact they are shared through its `db` capability, so a role published on a laptop shows up on a phone. On the web version they stay in the browser and sync between tabs. Résumé attachments, videos and uploaded files stay in the local browser. Optional AI profile analysis sends the profile text to Claude. The fit action sends written evidence and recognised skill names.
+Outside the temporary `#demo` session, roles and submissions go through `src/app/4-store.js`. As a Claude artifact they are shared through its `db` capability, so a role published on a laptop shows up on a phone. On the web version they stay in the browser and sync between tabs. Résumé attachments, videos and uploaded files stay in the local browser. Optional AI profile analysis sends the profile text to Claude. The fit action sends written evidence and recognised skill names.
 
 ## Not built yet
 
 Authenticated accounts and permissions. Anyone who can open the artifact can read the shared data, marking guides included, and anyone who can edit it can act as any company. Do not use it with real candidates.
 
-## Scoring criteria
+## Optional team reference
 
-By default, each challenge has five checkable criteria, written as "Name: what is checked". Each type of job
-(sales, engineering, marketing, data, design, product, other) has its own 5 in `src/app/3-crit.js`, and the company
-can replace them with up to five criteria in the editor. Each criterion scores 0 to 10. Tryout stores the average on a
-100-point scale and shows a score from 1 to 10 with one decimal place. Each AI score needs a supporting quote from the work.
-A missing or invalid quote scores zero. An offline estimate is labelled separately.
+A company can write an example solution and key points for interview preparation under **Team reference**. Prepared examples live in `src/app/2-models.js`. A draft can also come from Claude or an MCP handoff. The employer must approve any added or edited reference before publishing. Without a reference, publication requires only a valid brief and business verification.
 
-Submitting triggers a scoring request for the brief, criteria, optional reference answer and written work, including
-the role-specific answers. The payload omits profile fields, CV, attachments, recordings, messages and portfolio.
-Use fictional examples. Written answers can contain identifying information. Scores are advisory. The employer decides.
-
-## Model answers
-
-Every challenge can carry the company's own **model answer**: what the company would hand in, plus 3 to 5 key points
-a strong answer covers. The editor, role page, review and company ZIP include it. The candidate UI and candidate ZIP omit it.
-This is a display distinction in a shared prototype. The browser has access to the underlying data. Keep confidential
-answer keys out of this demo. Production use would require authenticated, server-side storage and scoring.
-
-- **Creating a challenge**: when Claude writes the challenge, it also drafts the model answer from the brief. The company edits
-  it and presses "Approve model answer"; publishing waits for that approval. The prepared examples come with a model answer
-  ready to approve. Without Claude, the draft starts from the marking guide. A manual draft can omit a model.
-  After drafting or editing a model, approve it before publishing.
-- **Scoring**: Claude gets the model answer as the reference for each criterion and says which key points the work covers,
-  each with a quote from the work (no quote, no point). Scores stay out of 10 with a "Missed:" line. The candidate's feedback
-  never quotes the model answer.
-- **Offline estimate**: a key point counts as covered when one or two sentences of the work share a third of its
-  distinctive words and at least one of its figures. Coverage makes up 40% of each criterion's estimate.
-- **Review**: the company sees the candidate's answer next to the model answer, and each key point marked ✓ covered or ✗ missed.
-
-The prepared model answers live in `src/app/2-models.js`.
+The candidate interface and exports omit the reference. The shared demo has no access controls, so only use fictional data. Submitting work does not call Claude. The employer can explicitly request qualitative interview notes from the résumé tab.

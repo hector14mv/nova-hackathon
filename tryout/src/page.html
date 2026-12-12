@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<title>Tryout platforms</title>
+<title>Tryout</title>
 <meta name="claude:search" content="Two connected hiring platforms in one prototype. Companies paste a job description, publish the challenge Claude makes from it, review submissions and talk to the people they want to meet. Candidates find challenges that fit their profile, submit their work with a video walkthrough and read each reply. Both can be shown side by side. In Spanish and English. Examples from public postings at Karumi, Prosper AI and Shakers are marked unofficial.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
@@ -97,7 +97,7 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.hint{
 .facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin:20px 0 0;padding-top:16px;border-top:2px solid #14204433}.facts div{font-size:15px}.facts b{display:block;font:700 30px/1.1 "DM Sans",system-ui,sans-serif}
 .qs,.look{margin:8px 0 0;padding-left:20px}.qs li,.look li{margin:6px 0}
 .mini{display:grid;place-items:center;width:58px;height:48px;background:var(--bib);color:var(--bibink);border-radius:5px;font:700 29px/1 "DM Sans",system-ui,sans-serif;flex:none}
-.opts{display:flex;gap:8px}.opts button{flex:1;padding:0 8px}.opts button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--bib);color:var(--bibink)}.chips button[aria-pressed=true]::before,.mark button[aria-pressed=true]::before{content:"✓ "}
+.opts{display:flex;gap:8px}.opts button{flex:1;padding:0 8px}.opts button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--bib);color:var(--bibink)}.chips button[aria-pressed=true]::before{content:"✓ "}
 .q{display:flex;gap:8px}.q button{padding:0 14px;flex:none}
 .queue{list-style:none;margin:0;padding:0}.queue li{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1.5px solid var(--rule)}.queue li:first-child{border:0;padding-top:0}.queue p{color:var(--soft);font-size:15px}
 .feed{display:grid;grid-template-columns:minmax(250px,380px) minmax(0,1fr);gap:24px;align-items:start}
@@ -109,7 +109,7 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.hint{
 .chap{display:grid;gap:6px;margin-top:14px}.chap button{text-align:left;padding:12px 14px;font-weight:500;line-height:1.35}.chap button[aria-current=true]{box-shadow:inset 0 0 0 2px var(--act)}.chap small,blockquote small{display:block;font-size:14px;color:var(--soft)}
 blockquote{margin:10px 0 0;background:var(--field);border-radius:9px;padding:14px 16px;font-size:17px;white-space:pre-line}
 .work{display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;margin-bottom:22px}.work.one{grid-template-columns:minmax(0,1fr)}.work svg{width:100%;max-width:170px;border-radius:8px;display:block}.work h2+p,.work p+h3,.work p+p{margin-top:12px}
-.decide{margin-top:24px;padding-top:22px;border-top:1.5px solid var(--rule);display:grid;gap:14px}.mark{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px 16px;align-items:center}
+.decide{margin-top:24px;padding-top:22px;border-top:1.5px solid var(--rule);display:grid;gap:14px}
 .thread{display:grid;gap:8px;margin:14px 0 6px}.thread p{background:var(--field);border-radius:4px 14px 14px 14px;padding:10px 14px;max-width:85%;justify-self:start;white-space:pre-line}.thread b{display:block;font-size:14px}.thread .own{justify-self:end;border-radius:14px 4px 14px 14px;background:var(--act);color:var(--on)}.decide .thread{margin:0}
 .note{background:var(--field);border-radius:9px;padding:12px 14px;font-size:15px}
 .steps{display:flex;flex-wrap:wrap;gap:6px 20px;list-style:none;margin:6px 0 18px;padding:0;font-weight:500}.steps li{opacity:.75}.steps li[aria-current]{opacity:1;font-weight:600;text-decoration:underline 3px var(--bib);text-underline-offset:7px}
@@ -136,7 +136,7 @@ summary{cursor:pointer;font-weight:600;padding:10px 0}
 @media(max-width:899px){#both{display:none}}
 @container(max-width:860px){.two,.feed{grid-template-columns:minmax(0,1fr)}}
 @container(max-width:700px){
-.sheet{padding:18px}.bib{padding-inline:22px}.queue li{grid-template-columns:auto minmax(0,1fr)}.queue li>span:not(.mini){grid-column:2}.queue li>button{grid-column:2;justify-self:start}.rows>div,.mark{grid-template-columns:minmax(0,1fr)}
+.sheet{padding:18px}.bib{padding-inline:22px}.queue li{grid-template-columns:auto minmax(0,1fr)}.queue li>span:not(.mini,.portrait){grid-column:2}.queue li>button{grid-column:2;justify-self:start}.rows>div{grid-template-columns:minmax(0,1fr)}
 }
 @container(max-width:480px){.work{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -149,7 +149,9 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /*ENGINE*/
 /*EXAMPLES*/
-let lang='es';try{lang=localStorage.getItem('tryout-lang')||'es'}catch{}
+const guidedRoute=()=>location.hash==='#demo'||(!location.hash&&document.documentElement.hasAttribute('data-guided'));
+const rehearsing=guidedRoute();
+let lang='es';try{if(!rehearsing)lang=localStorage.getItem('tryout-lang')||'es'}catch{}
 const clips=/*VOICE*/;
 /*APP*/
 }</script></body></html>

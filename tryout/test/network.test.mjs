@@ -8,8 +8,8 @@ import { createNetwork } from '../api/network.js';
 
 const [a,b,c]=[randomUUID(),randomUUID(),randomUUID()];
 const id=token=>createHash('sha256').update(token).digest('hex');
-function call(handler,token,action,peer,message,mapVisible=false){
-  const profile={mapVisible,name:'Guest',areas:['eng'],hobbies:['hArt'],cv:'PRIVATE',applications:['PRIVATE']};
+function call(handler,token,action,peer,message){
+  const profile={name:'Guest',areas:['eng'],hobbies:['hArt'],cv:'PRIVATE',applications:['PRIVATE']};
   const res={writeHead(code){this.code=code},end(text){this.data=JSON.parse(text)}};
   handler({method:'POST',headers:{'content-type':'application/json'},body:{token,action,peer:peer&&id(peer),message,profile}},res);
   return res;
@@ -67,26 +67,14 @@ test('local restarts preserve live conversations, withdrawal and expiry erase th
   assert.ok(send(b,'list').data.until>time);
   assert.ok(!readFileSync(file,'utf8').includes('confidential'));
 });
-test('a map only shows mutually opted-in connections one hop from the viewer',()=>{
+test('a connection only exposes its own conversations, even when a friend has other contacts',()=>{
   const send=call.bind(null,createNetwork());
-  const publish=(user,visible)=>send(user,'publish',null,null,visible);
-  const links=()=>send(a,'list').data.links;
-  const stranger=randomUUID();
-  publish(a,false);publish(b,true);publish(c,false);publish(stranger,true);
+  for(const user of [a,b,c])send(user,'publish');
   send(a,'request',b);send(b,'accept',a);
-  send(b,'request',c);
-  publish(c,true);
-  assert.deepEqual(links(),[]);
-  publish(c,false);
-  send(c,'accept',b);send(c,'send',b,'private message');
-  assert.deepEqual(links(),[]);
-  publish(c,true);
-  assert.deepEqual(links(),[[id(b),id(c)].sort()]);
-  assert.deepEqual(send(stranger,'list').data.links,[]);
-  assert.doesNotMatch(JSON.stringify(send(a,'list').data),/private message|mapVisible/);
-  publish(b,false);
-  assert.deepEqual(links(),[]);
-  publish(b,true);
-  send(a,'disconnect',b);
-  assert.deepEqual(links(),[]);
+  send(b,'request',c);send(c,'accept',b);send(c,'send',b,'private message');
+  const view=send(a,'list').data;
+  assert.deepEqual(Object.keys(view.relations),[id(b)]);
+  assert.deepEqual(Object.keys(view).sort(),['cards','relations','until']);
+  assert.doesNotMatch(JSON.stringify(view),/private message/);
+  assert.equal(send(b,'list').data.relations[id(c)].messages[0].text,'private message');
 });

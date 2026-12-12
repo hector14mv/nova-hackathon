@@ -27,10 +27,13 @@ function sampleListing(s,selected){
 }
 const sampleDay=s=>new Date(s.at).toLocaleDateString(lang==='es'?'es-ES':'en-GB',{day:'numeric',month:'short'});
 const caseURLs=new Map();
+function caseBytes(k){
+  return Uint8Array.from(atob(caseMedia[k]),v=>v.charCodeAt(0));
+}
 function caseVideo(d){
   const k=d.key+'-'+lang;
   if(!caseURLs.has(k)){
-    const bytes=Uint8Array.from(atob(caseMedia[k]),v=>v.charCodeAt(0));
+    const bytes=caseBytes(k);
     caseURLs.set(k,URL.createObjectURL(new Blob([bytes],{type:'video/mp4'})));
   }
   return caseURLs.get(k);
@@ -45,7 +48,7 @@ function sampleDetail(s){
     <div class="caseActions">${projectEntry(s)}${btn('sampleDownload','caseDownload','line',s.id)}</div>
     <div class="caseVideo"><video controls playsinline preload="metadata" aria-label="${t('walkthroughTitle')}" src="${caseVideo(d)}"></video></div>
     <details class="caseTranscript"><summary>${t('caseTranscript')}</summary>${d.steps.map(([,text])=>`<p>${esc(L(text))}</p>`).join('')}</details>
-    <div class="caseFeedback"><div><strong>${t('byDemo')}</strong><b>${tenth(d.points)}<small> / 10</small></b></div><p>${esc(L(d.tip))}</p></div>
+    <div class="caseFeedback"><strong>${t('sampleTip')}</strong><p>${esc(L(d.tip))}</p></div>
     <div class="caseBody"><h3>${t('folioSummary')}</h3><p>${esc(L(s.built))}</p><h3>${t('folioDecision')}</h3><p>${esc(L(s.cut))}</p>
       <h3>${esc(L(c.qs[0]))}</h3><p>${esc(L(answer))}</p>
       <h3>${t('folioLearning')}</h3><p>${esc(L(d.lesson))}</p></div>

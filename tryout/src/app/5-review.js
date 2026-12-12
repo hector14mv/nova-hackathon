@@ -90,13 +90,25 @@ function portrait(s){
 function resumeView(s){
   const r=resumeOf(s);
   if(!r)return `<p class="note">${t('missingCV')}</p>`;
-  return `<article class="resume"><h2>${esc(displayName(s))}</h2><p class="hint">${t(sampleOf(s)||apps[s.role]?.example?'sampleCV':'attached')}</p>
+  if(!sampleOf(s)&&!apps[s.role]?.example){
+    const cv=parseResume(L(r.cv));
+    const entries=(key,items)=>items.length?`<h3>${t(key)}</h3>${items.map(item=>`<div class="history">
+      <b>${esc([item.title,item.org].filter(Boolean).join(' · '))}</b>
+      <small>${esc(item.period)}</small><p>${esc(item.detail)}</p></div>`).join('')}`:'';
+    return `<article class="resume">
+      <div class="resumeHeading"><h2>${esc(displayName(s))}</h2>${rehearsing?pitchButton('download','pitchDownload','line','download'):''}</div>
+      ${cv.bio?`<p>${esc(cv.bio)}</p>`:''}${careerChips(cv.skills)}
+      ${entries('experience',cv.experience)}${entries('training',cv.education)}
+      ${cv.experience.length?`<details><summary>${t('pitchSourceText')}</summary><p class="history">${esc(L(r.cv))}</p></details>`:`<p class="history">${esc(L(r.cv))}</p>`}
+    </article>`;
+  }
+  return `<article class="resume"><h2>${esc(displayName(s))}</h2><p class="hint">${t('sampleCV')}</p>
     ${r.bio?`<p class="cv-summary">${esc(L(r.bio))}</p><p class="hint">${esc(r.city)} · ${esc(r.languages)}</p>`:''}
     <div class="skills">${r.tags.map(k=>`<span>${esc(tagL(k))}</span>`).join('')}</div>
-    ${sampleOf(s)||apps[s.role]?.example?`<h3>${t('experience')}</h3>${L(r.cv).split('\n\n').map(entry=>{
+    <h3>${t('experience')}</h3>${L(r.cv).split('\n\n').map(entry=>{
       const [job,...detail]=entry.split('\n');
       return `<div class="history"><b>${esc(job)}</b><p>${esc(detail.join('\n'))}</p></div>`;
-    }).join('')}`:`<p class="history">${esc(L(r.cv))}</p>`}${r.study?`<h3>${t('training')}</h3><p>${esc(L(r.study))}</p><p class="hint">${esc(r.tools)}</p>`:''}</article>`;
+    }).join('')}${r.study?`<h3>${t('training')}</h3><p>${esc(L(r.study))}</p><p class="hint">${esc(r.tools)}</p>`:''}</article>`;
 }
 const reports=new Map();
 function fitInput(s,c){
@@ -126,27 +138,22 @@ async function analyzeFit(){
   reports.set(key,evidence&&question?{evidence,question}:{error:true});draw();
 }
 function desk(){
-  const rolesHere=mineOf(C.ws);
-  if(!rolesHere.length)return top(t('hnone'),t('hnonep'),btn('gonew','newS','go'));
-  const c=rolesHere.find(x=>x.id===C.rid)||rolesHere.find(x=>subsOf(x.id).length)||rolesHere[0];
-  const criteria=c.guide?.rubric?.length?c.guide.rubric:c.look;
-  const list=subsOf(c.id).filter(x=>{
-    if(![displayName(x),L(x.head),L(x.built),x.n].join(' ').toLowerCase().includes((C.query||'').trim().toLowerCase()))return false;
+  const openings=mineOf(C.ws);
+  if(!openings.length)return top(t('hnone'),t('hnonep'),btn('gonew','newS','go'));
+  const c=openings.find(x=>x.id===C.rid)||openings.find(x=>subsOf(x.id).length)||openings[0];
+  const query=(C.query||'').trim().normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  const applications=subsOf(c.id);
+  const list=applications.filter(x=>{
+    if(query&&![displayName(x),L(x.head),L(x.built),x.n].join(' ').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().includes(query))return false;
     switch(C.reviewFilter){
       case 'unanswered':return !x.st;
       case 'inTouch':return x.st===1;
       case 'closedReview':return x.st===2;
       case 'hasCV':return !!resumeOf(x);
-      case 'strongReview':return criteria.length&&criteria.every((_,i)=>x.marks['m'+i]===1);
-      case 'unrated':return !Object.values(x.marks).some(v=>v===0||v===1);
-      case 'starred':return !!x.star;
-      case 'top70':return scoreOf(x).total>=70;
       default:return true;
     }
-  }).sort((a,z)=>scoreOf(z).total-scoreOf(a).total||a.at-z.at);
-  // Open a playable interview on first entry. The roster and leaderboard stay in score order.
-  const firstDemo=!C.rid&&!C.sid&&list.every(x=>x.seed)&&list.find(sampleOf);
-  const s=list.find(x=>x.id===C.sid)||firstDemo||list[0];
+  }).sort((a,z)=>z.at-a.at);
+  const s=list.find(x=>x.id===C.sid)||list[0];
   C.rid=c.id;
   if(s){
     if(C.sid!==s.id){C.sid=s.id;C.cur=0;C.tab='interview';C.mode='';C.cotxt=''}
@@ -154,41 +161,43 @@ function desk(){
   }
   return `<div class="desk">
     <aside class="roster">
-      <label for="job">${t('roles')}</label>
+      <div class="roleHeading"><label for="job">${t('roles')}</label>
+        <button class="joblink" data-a="see" data-v="${esc(c.id)}">${t('viewBrief')}${icon('next')}</button></div>
       <div class="jobpicker">
-        <div aria-hidden="true"><strong>${esc(L(c.role))}</strong><small>${esc(placeOf(c))}</small></div>
-        <select id="job" aria-label="${t('roles')}">${rolesHere.map(r=>`<option value="${esc(r.id)}" ${r.id===c.id?'selected':''}>${esc(placeOf(r)||'')}${placeOf(r)?' · ':''}${esc(L(r.role))}</option>`).join('')}</select>
+        ${companyMark(c)}<div aria-hidden="true"><strong>${esc(L(c.role))}</strong><small>${esc(placeOf(c))}</small></div>
+        <select id="job" aria-label="${t('roles')}">${openings.map(r=>`<option value="${esc(r.id)}" ${r.id===c.id?'selected':''}>${esc(L(r.role))}${placeOf(r)?' · '+esc(placeOf(r)):''}</option>`).join('')}</select>
       </div>
-      <button class="joblink" data-a="see" data-v="${esc(c.id)}">${t('seeCh')}${icon('next')}</button>
       <h3>${t('candidates')} <span>${list.length}</span></h3>
       <div class="reviewfilter">
-        <input type="text" id="person-query" placeholder="${t('findPeople')}" aria-label="${t('findPeople')}" value="${esc(C.query||'')}">
-        <select id="person-status" aria-label="${t('filters')}">${optionsHTML(['allPeople','top70','starred','unanswered','inTouch','closedReview','hasCV','unrated','strongReview'],C.reviewFilter)}</select>
+        <label class="personSearch">${icon('find')}<input type="text" id="person-query" placeholder="${t('findPeople')}" aria-label="${t('findPeople')}" value="${esc(C.query||'')}"></label>
+        <select id="person-status" aria-label="${t('filters')}">${optionsHTML(['allPeople','unanswered','inTouch','closedReview','hasCV'],C.reviewFilter)}</select>
       </div>
-      <div class="people">${list.map(x=>`<button id="s${x.id}" data-a="sel" data-v="${x.id}" ${press(x===s)}>
-        ${portrait(x)}<span><b>${esc(displayName(x))}</b><i class="pts">${x.star?'★ ':''}${tenth(scoreOf(x).total)}<small>/10</small></i><small>${esc(L(sampleOf(x)?.title||x.head))}</small>
-        <em>${news('co',x)?t('wrote'):x.direct?t('directChat'):x.st?t('st'+x.st):dueT(dueIn(x,c))}</em></span>
+      <div class="people">${list.map(x=>`<button id="s${esc(x.id)}" data-a="sel" data-v="${esc(x.id)}" ${press(x===s)}>
+        ${portrait(x)}<span><b>${esc(displayName(x))}</b><small>${esc(L(sampleOf(x)?.title||x.head))}</small>
+        <em class="state${x.st}">${news('co',x)?t('wrote'):x.direct?t('directChat'):x.acc?t('inviteAccepted'):t('st'+x.st)}</em></span>
       </button>`).join('')}</div>
     </aside>
-    ${s?review(s,c):top(esc(L(c.role)),t(subsOf(c.id).length?'noResults':'none'))}
+    ${s?review(s,c):`<section class="reviewEmpty">${icon(applications.length?'find':'ppl')}<h2>${esc(L(c.role))}</h2><p>${t(applications.length?'noResults':'none')}</p>
+      ${applications.length?btn('clearReview','clearReview','line'):btn('see','viewBrief','line',c.id)}</section>`}
   </div>`;
 }
 function review(s,c){
-  const cr=c.guide?.rubric?.length?c.guide.rubric.map(r=>r.what):c.look;
   const choosing=!s.st&&!C.mode;
-  const tabs=['interview','project','resume','rating'];
-  const tab=C.tab||tabs[0];
-  const interview=tab!=='interview'?'':`<div class="interview">${stage(s)}${workAccess(s)}
-    ${s.pool?'':`<div class="chap">${s.qa.map((q,i)=>`<button id="c${i}" data-a="cur" data-v="${i}" aria-current="${i===C.cur}"><span>${i===C.cur?icon('play'):i+1}</span>${esc(L(q[0]))}</button>`).join('')}</div>`}</div>`;
+  const cv=C.tab==='resume';
+  const tabs=[['interview','workAndVideo'],['resume','resume']];
+  const chapters=!rehearsing&&s.qa.length>1?`<div class="chap">${s.qa.map((q,i)=>`<button id="c${i}" data-a="cur" data-v="${i}" aria-current="${i===C.cur}"><span>${i===C.cur?icon('play'):i+1}</span>${esc(L(q[0]))}</button>`).join('')}</div>`:'';
   return `<section class="review">
-    <div class="identity">${portrait(s)}<div><h1>${esc(displayName(s))}</h1><p>${esc(L(sampleOf(s)?.title||c.role))}${resumeOf(s)||s.acc?' · '+t('bibn')+' '+esc(s.n):''}</p><p class="idscore"><b>${tenth(scoreOf(s).total)}/10</b> · #${rankOf(s).rank} ${t('of')} ${subsOf(c.id).length}<button id="idstar" data-a="star" data-v="${esc(s.id)}" ${press(s.star)}>${s.star?'★ '+t('shortlisted'):'☆ '+t('shortlist')}</button></p></div>
+    <div class="identity">${portrait(s)}<div><h1>${esc(displayName(s))}</h1>
+      <p>${esc(L(sampleOf(s)?.title||c.role))}${sampleOf(s)?.city?' · '+esc(sampleOf(s).city):''}</p></div>
       ${choosing?`<div class="actions">${decide(s,c)}</div>`:''}</div>
-    <div class="reviewtabs">${tabs.map(k=>`<button data-a="section" id="section-${k}" data-v="${k}" ${press(k===tab)}>${t(k)}</button>`).join('')}</div>
+    <div class="reviewtabs">${tabs.map(([k,label])=>`<button data-a="section" id="section-${k}" data-v="${k}" ${press(k===C.tab)}>${t(label)}</button>`).join('')}
+      ${choosing&&!rehearsing?btn('no','no','declineReview'):''}</div>
     <div class="reviewbody">
-      <div class="evidence">${tab==='interview'?interview:tab==='project'?`<p class="kind">${t(settings(c).kind)} · ${t(settings(c).format)}</p>`+work(s):tab==='resume'?resumeView(s):scorePanel(s,c)+assessment(cr,s,c)}</div>
-      <div class="verdict">${choosing?'':`<div id="dec">${decide(s,c)}</div>`}${fitView(s,c)}</div>
+      <div class="evidence">${cv?resumeView(s):`<div class="interview">${stage(s)}${chapters}</div>`}</div>
+      <div class="verdict">
+        ${choosing?'':`<div id="dec">${decide(s,c)}</div>`}
+        ${cv?(rehearsing?pitchResponse(s):fitView(s,c)):`<section class="workSummary"><span class="workLabel">${icon('mine')}${t('project')}</span>${work(s)}</section>`}
+      </div>
     </div>
   </section>`;
 }
-const assessment=(cr,s,c)=>`${cr.length?`<div class="decide"><div><h2>${t('marks')}</h2><p class="hint">${t('marksp')}</p></div>${cr.map((x,i)=>`<div class="mark"><span>${esc(L(x))}</span><div class="opts">${[0,1].map(v=>`<button id="mk${i}${v}" data-a="mark" data-v="${i}${v}" ${press(s.marks['m'+i]===v)}>${t('mk'+v)}</button>`).join('')}</div></div>`).join('')}${c.guide?`<details><summary>${t('gmark')}</summary>${c.guide.rubric.map(r=>`<div class="mat"><h3>${esc(L(r.what))}</h3><p><b>${t('weak')}:</b> ${esc(L(r.weak))}</p><p><b>${t('strong')}:</b> ${esc(L(r.strong))}</p></div>`).join('')}</details>`:''}</div>`:''}
-`;

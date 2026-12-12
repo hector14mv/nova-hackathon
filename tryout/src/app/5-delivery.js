@@ -73,7 +73,6 @@ function videoForm(c,m){
     </div>
     <p class="hint">${t(busy?'workingFile':'localFiles')}</p>
     <div><label for="m-say">${t(required?'optionalNotes':'writ')}</label><textarea id="m-say" data-say maxlength="4000">${esc(L(a.t))}</textarea></div>
-    ${i===m.qs.length-1?`<p class="hint">${t('scoreSubmission')}</p>`:''}
     ${msg(U)}<div class="row">${btn('next',i===m.qs.length-1?'fin':'nx','go','',busy||expired(m)||!answered(c,m,i))}
     ${required?'':btn('sim','usex','line')}${btn('previous',i?'prevQuestion':'backWork','line','',busy)}</div></div></div>`;
 }

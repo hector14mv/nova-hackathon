@@ -12,17 +12,22 @@ npm ci
 npm run dev
 ```
 
-Open [Tryout](http://127.0.0.1:18432/). Use [Candidate](http://127.0.0.1:18432/#candidate), [Company](http://127.0.0.1:18432/#company) or [Both](http://127.0.0.1:18432/#both) in the same browser profile. The prepared examples work without an API key.
+Open [the five-minute demo](http://127.0.0.1:18432/#demo). Follow [Lucía's application](BUILD_DAY.md) from a fictional CV through a practical product decision to an interview invitation. No API key, account or camera is needed. The hiring team is simulated. Nothing is sent to Labhouse.
 
-- **Candidate** — Open Submissions, enable Show examples and play a walkthrough. Save a project to the private portfolio.
-- **Company** — Choose Prosper AI, open the Barcelona role and compare the work behind two scores.
+For a presentation without Wi-Fi, run `npm run demo` in `tryout/`. Extract `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. The kit includes a [one-page speaker guide](tryout/src/demo/Guion-5-minutos.pdf), [CV](tryout/src/demo/CV-Lucia-Vega.pdf) and [decision memo](tryout/src/demo/Decision-Lucia-Vega.pdf). Use the built-in video or attach your own. Reload to rehearse again without affecting other profiles.
+
+## Explore the full product
+
+- [Candidate](http://127.0.0.1:18432/#candidate) — Find a role, submit work with video, keep a project privately and meet peers.
+- [Company](http://127.0.0.1:18432/#company) — Review four fictional applicants for the Prosper AI Barcelona role, inspect the work and invite a candidate.
+- [Both](http://127.0.0.1:18432/#both) — Publish and respond from two panes in the same browser profile.
 - **Assistant** — Run `npm run --silent mcp:config` from `tryout/` for your local client settings. Review and confirm every draft in Tryout.
 
-Use fictional data. Roles and sample submissions are unofficial. The local demo simulates verification and stores application data in the browser.
+Use fictional data. The local demo simulates verification and stores regular application data in the browser.
 
 ## Project guide
 
-- [Three-minute presentation and rehearsal checklist](BUILD_DAY.md)
+- [Five-minute presentation and rehearsal checklist](BUILD_DAY.md)
 - [Setup, data handling, integrations and tests](tryout/README.md)
 - [Team coordination](docs/team-bus.md)
 

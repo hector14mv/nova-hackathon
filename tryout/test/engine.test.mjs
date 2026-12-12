@@ -105,3 +105,5 @@ test('downloaded instructions separate effort from the deadline and respect medi
   assert.match(doc, /Record in Tryout/);
   assert.match(doc, /separate video for each question/);
 });
+
+test('applications cannot be sent for automated scoring',()=>assert.equal(E.promptFor('score',{},'es'),null));

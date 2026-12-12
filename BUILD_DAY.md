@@ -1,30 +1,31 @@
 # Tryout · Claude Community × Nova Hackathon
 
-Tryout brings candidates and employers together through practical challenges. The candidate controls which finished work to keep and which projects to share.
+**One question for the audience** — How would you spot a good product analyst before the first interview?
 
-## Three-minute presentation
+## Five-minute presentation
 
-1. **Find a role (30 seconds).** Start with a fictional CV. Open For you, explain one match and save the role.
-2. **Show the work (45 seconds).** In Submissions, enable Show examples and open Labhouse. Play the narrated walkthrough, inspect the CSV and save the project to the private portfolio.
-3. **Review as an employer (45 seconds).** In the Prosper AI workspace, open the Barcelona role, compare two submissions and inspect the evidence behind one score. The hiring decision stays with the employer.
-4. **Meet a peer (30 seconds).** Follow a mutual connection on the People map, accept a sample request and open the conversation.
-5. **Connect an assistant (30 seconds).** Open an MCP draft, show its review step and explain who confirms publication and submission.
+Use one tab. Run `npm run demo` in `tryout/` to build the [presentation kit](tryout/README.md). Open [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation in the kit. Use the fictional CV in the kit. The same application travels between both workspaces. This run uses temporary data, local verification and prepared media. It never contacts an employer.
 
-Use fictional data and the labelled verification simulation. The roles, sample submissions and scores are unofficial examples. Use the same browser profile to move between workspaces.
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00–0:35 | Upload `CV-Lucia-Vega.pdf` or choose Lucía's prepared CV. | A CV tells us where Lucía worked. We want to see how she would make a decision here. |
+| 0:35–1:15 | Review the skills found in her CV and the suggested Labhouse Product Data Analyst role. Open the challenge. | She works with SQL and experiments. An app team needs to decide whether to roll out a new welcome screen. |
+| 1:15–2:15 | Show the experiment, load the prepared submission and send it with the CV, memo and required video. | Activations rose from 24% to 29%. Paid subscriptions fell from 38 to 36. A new campaign could explain the difference. Lucía recommends another test by channel. |
+| 2:15–3:35 | Switch to the company. Play the short narrated walkthrough, inspect the memo and open the attached CV. | The hiring team can see the work and hear the reasoning behind it before deciding whom to meet. |
+| 3:35–4:25 | Invite Lucía to an interview. Send the proposed question about the next experiment. Switch back to Lucía and accept. | The first conversation starts with a concrete decision the candidate has already made. |
+| 4:25–5:00 | Leave the reply on screen. | The CV got Lucía to the right problem. Her work gave both people a reason to talk. |
 
-## Rehearsal checklist
+To present your own video, choose **Add my video** instead of loading the sample, or use **Replace video** before submitting. Files must be playable and at most three minutes and 100 MB. If time is short, use the built-in CV and play only the first few seconds of the video. Restarting the guided demo resets just this run. Rehearse once offline with audio enabled. Labhouse and the other employers are not participants. The challenge, application and interview are fictional.
 
-1. Select the demo workspace before entering. Open Prosper AI's Barcelona AI Product Manager listing. Of the 100 fictional submissions, four have scripted interviews. Filter by résumé to play them and compare work, career history and evidence. The reminder pilot is an invented exercise inspired by a public use case.
-2. Import a published job URL, check the employer, location and responsibilities, then review the scoring criteria, approve the model answer and publish a challenge. Use the Madrid example for the offline path.
-3. Upload a fictional CV, inspect the matching skills and recommendations, and open the company and original vacancy links. Submit a challenge with an optional local CV and check the response on the mobile layout. Browser storage does not sync across devices. No real applications are sent.
-4. Toggle light and dark mode. Create a software, sales or marketing challenge, set a deadline and video questions, and select the accepted deliverable. Try a draft from an external assistant.
-5. In Explore, scroll through the openings with the heading, tabs, search and expanded filters pinned on desktop. Switch between For You and all openings with the same filters, then accept the brief to unlock materials. Attach a link, ZIP or PDF and record or upload the required explanation.
-6. In Ranking, expand a score, shortlist an entry and compare the work with the model answer. Filter the hiring inbox, open the demo or download the file, watch the explanation and exchange messages before scheduling a meeting. Switch to the candidate to review personal feedback and rank by bib. Files and recordings stay in the local browser.
-7. Register with a CV, confirm the extracted name, review your short bio, work history, education and skills in Profile, then correct a field without changing the original CV. Choose interests and hobbies, and preview the public card with optional X, LinkedIn and GitHub links. Compare suggested people by shared interests. Application history is private to the candidate and the receiving employer.
-8. Explore without verification, then verify the candidate before starting an application and the employer before publishing or reopening a challenge. Use the explicitly labelled local simulation for the hackathon.
-9. Compare an engineering submission with a GTM plan. Open the repository and live demo or inspect the target customer, outreach copy and success metric next to the uploaded plan.
-10. In People, explore the network map, select a person and follow a mutual connection. Sample connections are fictional. Live connections between two other people require both people to opt in and one to be your contact. Search for a role or hobby, open a profile, compare shared interests, send a request, accept an incoming request and open a conversation from Connected people. Reload to see the same connections and chat. Sample profile social icons are illustrative.
-11. Identify each employer by its logo in the list and details, including Prosper AI, Karumi and Shakers. Keep the unofficial demo notice and source links visible. Browse the built-in startup job snapshots, open the original posting, and compare the custom Tryout exercises suggested for two different CVs. Reset the demo to confirm the starter catalogue remains available.
-12. Bookmark a challenge from the mobile list, open Saved after reloading, and remove it from the detail view. Bookmarks stay private to that browser.
-13. In Submissions, enable Show examples to open five finished cases. Play the narrated walkthrough, inspect the transcript, download a sample ZIP and check the same opening is still available. Turn a completed submission into a private portfolio project. Edit the story separately from the original application, reload, preview only the selected projects, and export a copy. Remove a project without deleting its original submission. CVs, attachments, application status and employer feedback stay out of the portfolio.
-14. Use the local MCP client to create a challenge draft. Approve the reference answer, opt in to the local catalogue and publish from the verified company workspace. Find the new role from the assistant, open a candidate draft and show that the timer starts only after acceptance. Submit with a video, review the work in the company tab and close the role to remove it from the local catalogue.
+## Optional questions after the pitch
+
+- **Company** — Open the regular Prosper AI workspace. Review the four Barcelona applications by name, filter by response status, play an answer, inspect the work, or write a message. The hiring team decides whom to invite.
+- **New opening** — Import a posting, use a prepared example or create a brief. Select the deliverable, deadline and video questions. Verify the company in the labelled simulation before publishing. Show the candidate the problem before revealing the materials.
+- **Candidate** — Open Explore, review recommendations, filter or save a challenge. Check the original posting, confirm the extracted profile and verify the candidate. A submission requires work and video. Only explicitly attached CVs are shown to the reviewer.
+- **Private portfolio** — Use Submissions to inspect narrated examples, keep a project privately and export a selected project. The public People directory never displays application history.
+- **People** — Find a peer by shared interests, accept a request and open a conversation. Sharing a card is optional.
+- **Assistant** — Show a local MCP draft and the human confirmation steps for publication and application. The pitch needs no external model or provider credentials.
+
+## Rehearsal
+
+Use a desktop browser at normal zoom. Check both languages and themes. Test one uninterrupted run and a restart. Outside the guided demo, use `#both` to rehearse authoring, publication, application with video, invitation, acceptance and a follow-up message. Keep the two panes in the same browser profile.

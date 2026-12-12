@@ -1,6 +1,7 @@
 // Run against the built HTML, with no external requests or access to a physical camera.
 import { createNetwork } from '../api/network.js';
 import { checkPortfolio } from './portfolio.browser.mjs';
+import { checkWalkthrough } from './walkthrough.browser.mjs';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -59,6 +60,7 @@ async function apply(p){
   await p.waitForSelector('#m-built');
 }
 try{
+  await checkWalkthrough(open);
   const catalog=await open('#candidate');
   const marks=await catalog.locator('.jobResults .listing').evaluateAll(async cards=>Promise.all(cards.map(async card=>{
     const mark=card.querySelector('.companyMark');
@@ -114,12 +116,24 @@ try{
   await importing.close();
 
   const board=await open('#company');
-  assert.equal(await board.locator('.people button').count(),100);
+  // A past rehearsal can have both a generated applicant and genuine work saved on this browser.
+  await board.evaluate(()=>localStorage.setItem('tryout-v5',JSON.stringify({subs:{
+    'bcn-88':{role:'bcn',n:'88',pool:1,seed:1,score:99,st:1},
+    'bcn-own':{role:'bcn',n:'89',st:0,head:'Original application',at:1,score:50}
+  }})));
+  await board.reload();
+  assert.equal(await board.locator('.people button').count(),5,'keep the real submission, drop the generated one');
+  assert.match(await board.innerText('.people'),/89/);
+  assert.doesNotMatch(await board.innerText('.people'),/88/);
+  await board.evaluate(()=>localStorage.removeItem('tryout-v5'));
+  await board.reload();
+  assert.deepEqual(await board.locator('.people button b').allTextContents(),['Irene Vallés','Omar Benali','Júlia Ferrer','Adrián Soler']);
   assert.ok(await board.isVisible('.studio #play'),'a demo interview opens on first entry');
+  assert.ok(await board.isVisible('.review .work'),'the work and the video are together');
+  assert.equal(await board.locator('#v-rank,#section-rating,.idscore').count(),0);
+  assert.equal(await board.inputValue('#job'),'bcn');
   await board.selectOption('#person-status','hasCV');
   assert.equal(await board.locator('.people button').count(),4);
-  await board.click('#v-rank');
-  assert.equal(await board.inputValue('#rank-job'),'bcn');
   for(const width of [390,1020,1280,1440]){
     await board.setViewportSize({width,height:900});
     const wrapped=await board.locator('#co .nav span,#co .nav .badge').evaluateAll(nodes=>
@@ -128,36 +142,29 @@ try{
     assert.deepEqual(wrapped,[],'company navigation at '+width);
     assert.ok(await board.locator('#co').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
   }
-  assert.equal(await board.locator('.podium > li').count(),3);
-  assert.equal(await board.locator('.ranking > li').count(),20);
-  await board.click('#rkmore');
-  assert.equal(await board.locator('.ranking > li').count(),100);
-  assert.doesNotMatch(await board.innerText('.ranking'),/Soler|Vallès|Vallés|Benali|Ferrer/);
-  const first=await board.locator('.ranking [data-a=star]').first().getAttribute('data-v');
-  await board.click('#star'+first);
-  await board.reload();
-  await board.click('#v-rank');
-  await board.click('#rkstar');
-  assert.equal(await board.locator('.ranking > li').count(),1);
-  await board.click('#exp'+first);
-  assert.equal(await board.locator('.rowwhy .crit li').count(),5);
-  await board.click('#open'+first);
-  assert.equal(await board.getAttribute('#section-rating','aria-pressed'),'true');
-  assert.ok(await board.isVisible('.modelcmp .model'));
-  assert.equal(await board.getAttribute('#idstar','aria-pressed'),'true');
+  await board.fill('#person-query','julia');
+  assert.equal(await board.innerText('.identity h1'),'Júlia Ferrer');
+  await board.click('#section-resume');
+  assert.match(await board.innerText('.resume'),/Quilla Cloud/);
+  await board.fill('#person-query','nonexistent');
+  await board.click('#clearReview');
+  assert.equal(await board.locator('.people button').count(),4);
   await board.close();
-  console.log('Passed 100-entry leaderboard, interview selection, blind shortlist persistence, rubric and model review');
+  console.log('Passed focused company inbox, accessible review, CV and roster search');
 
   const p=await open('#both');
   const click=async selector=>p.locator(selector).first().click();
-  assert.equal(await p.innerText('#co #v-home .badge'),'100');
+  assert.equal(await p.innerText('#co #v-home .badge'),'4');
   await click('#co #v-new');
   await p.locator('[data-a=exj]').filter({hasText:'Prosper'}).click();
   await click('#ready');
+  assert.ok(!await p.isVisible('#e-manswer'));
+  await click('.reviewReference summary');await click('#useReference');
   assert.match(await p.inputValue('#e-manswer'),/insurance|seguro/);
   await click('#pub');
-  assert.equal(await p.locator('#co #mok').isEnabled(),true,'publishing waits for the model answer to be approved');
+  assert.ok(await p.isEnabled('#mok'),'an explicitly added reference requires review');
   await click('#mok');
+  await click('.reviewReference summary');
   const prepared=await p.inputValue('#e-manswer');
   const keys=await p.inputValue('#e-mkeys');
   await p.fill('#e-manswer','');await p.fill('#e-mkeys','');
@@ -186,18 +193,15 @@ try{
   await click('#capture-stop');
   await p.waitForSelector('#next:enabled');
   for(const s of ['#next','#sim','#next','#sim','#next'])await click(s);
-  await p.waitForSelector('#me .myscore');
+  await p.waitForSelector('#me .receipt');
   assert.ok(await p.isVisible('#me .projectEntry'));
   await click('[data-a=openm]');
-  assert.equal(await p.locator('#me #feedback .crit li').count(),5);
+  assert.equal(await p.locator('#me .work').count(),1);
   assert.doesNotMatch(await p.textContent('#me'),/PRIVATE REFERENCE/);
   await click('[data-a=subs]');
-  await click('#co #section-rating');
-  assert.match(await p.innerText('#co .modelcmp .model'),/PRIVATE REFERENCE/);
-  await click('#co #section-interview');
+  assert.equal(await p.locator('#co .work').count(),1);
   assert.ok(await p.locator('#co video').evaluate(async el=>{await el.play();return el.videoWidth>0}));
   const bytes=await p.locator('#co video').evaluate(async el=>Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer())));
-  await click('#section-project');
   const [file]=await Promise.all([p.waitForEvent('download'),click('#co [data-download]')]);
   assert.equal(file.suggestedFilename(),'tryout.zip');
   await click('#contact');await p.fill('#cotxt','Can you share your reasoning?');await click('#reply');
@@ -212,8 +216,11 @@ try{
   await p.selectOption('#job','bcn');
   await p.fill('#person-query','Soler');
   assert.equal(await p.locator('.people button').count(),1);
-  await click('#section-rating');await click('#mk01');await p.selectOption('#person-status','unrated');
+  await p.selectOption('#person-status','inTouch');
   assert.equal(await p.locator('.people button').count(),0);
+  await click('#clearReview');
+  await p.selectOption('#person-status','unanswered');
+  assert.equal(await p.locator('.people button').count(),4);
   console.log('Passed recording, playback, ZIP, messaging, résumé privacy and review filters');
 
   const draft={co:'Example',role:'Growth lead',title:'Launch',task:'Create a plan',place:'Bilbao',
@@ -222,12 +229,9 @@ try{
   const q=await open('#company?draft='+encodeURIComponent(JSON.stringify(draft)));
   assert.equal(await q.inputValue('#e-role'),draft.role);
   assert.equal(q.url(),base+'#company');
-  const criteria=await q.inputValue('#e-crit');
   await q.selectOption('#e-type','eng');
-  assert.notEqual(await q.inputValue('#e-crit'),criteria);
   assert.equal(await q.inputValue('#e-kind'),'software');
   await q.selectOption('#e-type','growth');
-  assert.equal(await q.inputValue('#e-crit'),criteria);
   assert.equal(await q.inputValue('#e-kind'),'campaign');
   await publish(q);
   await q.goto(base+'#candidate');
@@ -275,24 +279,7 @@ try{
   await q.click('#v-net');
   assert.equal(await q.locator('.memberPanel').first().locator('.socialIcon[role=img]').count(),3);
   assert.equal(await q.locator('[data-a=bookmark]').count(),0);
-  await q.click('#people-map');
-  assert.equal(await q.locator('.mapNode').count(),15);
-  await q.click('#node-demo1');
-  assert.match(await q.innerText('.mapCardHead'),/Leo Torres/);
-  assert.match(await q.innerText('.mapPeers'),/Sara Costa/);
-  await q.click('.mapPeers [data-v=demo7]');
-  assert.match(await q.innerText('.mapCardHead'),/Sara Costa/);
-  await q.click('#openPeerdemo7-profile');
-  await q.waitForSelector('#peer-input');
-  await q.click('#people-map');
-  await q.fill('#map-query','leon');
-  assert.match(await q.innerText('.mapCardHead'),/Alba León/);
-  await q.click('#mapClear');
-  await q.click('[data-a=mapTopics]');
-  assert.ok(await q.locator('.mapLayer .affinity').count());
-  await q.click('[data-a=mapZoom][data-v="1"]');
-  assert.match(await q.getAttribute('.mapLayer','style'),/1.2/);
-  await q.click('#people-discover');
+  assert.equal(await q.locator('.communityTools button').count(),4);
   // Explore the directory, including punctuation and diacritics.
   await q.fill('#member-query','leon');
   assert.equal(await q.locator('.directoryRow').count(),1);
@@ -361,7 +348,7 @@ try{
 
   // Three independent browser sessions and an isolated in-memory network.
   const network=createNetwork();
-  const joinNetwork=async(name,visible)=>{
+  const joinNetwork=async(name)=>{
     const page=await open();
     await page.route('**/api/network',route=>{
       const body=route.request().postDataJSON();
@@ -373,14 +360,12 @@ try{
     await page.click('#inme');await page.click('[data-join=sampleCV]');await page.click('[data-join=continue]');
     await page.fill('#join-name',name);await page.click('[data-key=hMusic]');
     await page.check('[data-join-field=share]');
-    assert.equal(await page.isChecked('[data-join-field=mapVisible]'),false);
-    if(visible)await page.check('[data-join-field=mapVisible]');
     await page.click('[data-join=save]');await page.click('[data-join=close]');await page.click('#v-net');
     return page;
   };
-  const ada=await joinNetwork('Ada Example',false);
-  const tom=await joinNetwork('Tom Example',true);
-  const kim=await joinNetwork('Kim Example',true);
+  const ada=await joinNetwork('Ada Example');
+  const tom=await joinNetwork('Tom Example');
+  const kim=await joinNetwork('Kim Example');
   async function connectTo(from,to,recipient){
     await from.click('#people-discover');await from.click('#refreshPeople');
     await from.fill('#member-query',recipient);
@@ -390,17 +375,15 @@ try{
     await to.waitForSelector('#people-connected[aria-pressed=true]');
   }
   await connectTo(tom,ada,'Ada Example');await connectTo(tom,kim,'Kim Example');
-  await ada.click('#refreshPeople');await ada.click('#people-map');
-  await ada.waitForSelector('.mapLayer .indirect');
-  assert.equal(await ada.locator('.mapNode').count(),3);
-  assert.match(await ada.innerText('.mapCardHead'),/Kim Example/);
-  assert.match(await ada.innerText('.mapPeers'),/Tom Example/);
-  await kim.click('#editCard');await kim.uncheck('[data-join-field=mapVisible]');await kim.click('[data-join=save]');
-  await kim.waitForSelector('#people-map');
-  await ada.click('#refreshPeople');await ada.waitForSelector('.mapLayer .indirect',{state:'detached'});
-  assert.equal(await ada.locator('.mapLayer .direct').count(),1);
+  await ada.click('#refreshPeople');await ada.click('#people-connected');
+  await ada.fill('#member-query','Example');
+  assert.equal(await ada.locator('.directoryRow').count(),1);
+  assert.match(await ada.innerText('#member-name'),/Tom Example/);
+  await tom.click('#refreshPeople');await tom.click('#people-connected');
+  await tom.fill('#member-query','Example');
+  assert.equal(await tom.locator('.directoryRow').count(),2);
   await Promise.all([ada.close(),tom.close(),kim.close()]);
-  console.log('Passed three-user network map, consent withdrawal and public card separation');
+  console.log('Passed three-user contact isolation and public card separation');
 
   const portfolio=await open('#candidate');
   await apply(portfolio);
@@ -450,7 +433,7 @@ try{
   assert.match(await portfolio.inputValue('#cv-body'),/Vela CX/);
   assert.doesNotMatch(await portfolio.inputValue('#cv-body'),/My personal bio|Corrected company/);
   await portfolio.close();
-  console.log('Passed map navigation, editable career sections, attachment separation and For You filters');
+  console.log('Passed directory navigation, editable career sections, attachment separation and For You filters');
 
   for(const [cv,field,expected] of [
     ['Valeria Cruz\nFrontend engineer, React, APIs, Jest and TypeScript','eng',/Ingeniería/],
@@ -516,14 +499,8 @@ try{
   console.log('Passed five isolated sample submissions, ten narrated clips, ZIP, opt-out and portfolio reuse');
 
   const startup=await open('#candidate');
-  let scored;
-  await startup.route('**/api/claude',route=>{
-    const {kind,input}=route.request().postDataJSON();
-    if(kind!=='score')return route.fallback();
-    scored=input;
-    const scores=input.criteria.map(()=>({quote:'Mármol Norte',points:7,why:'A concrete customer.'}));
-    return route.fulfill({json:{scores,tip:'PRIVATE FEEDBACK'}});
-  });
+  const calls=[];
+  startup.on('request',req=>{if(req.url().endsWith('/api/claude'))calls.push(req.postDataJSON().kind)});
   await startup.click('#fstartup-pillar-graduate-sales-spain');
   await apply(startup);
   assert.match(await startup.innerText('#me main'),/Mármol Norte/);
@@ -533,15 +510,11 @@ try{
   await startup.click('#submit');
   await startup.setInputFiles('#up',{name:'pitch.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
   await startup.click('#next');await startup.click('#sim');await startup.click('#next');
-  await startup.waitForSelector('.myscore .src-ai');
-  assert.deepEqual(Object.keys(scored).sort(),['criteria','role','task','work']);
-  assert.match(scored.work,/Mármol Norte/);
-  assert.doesNotMatch(JSON.stringify(scored),/Noa Prieto|fake_handle|demo-user|\.webm|\.zip/);
+  await startup.waitForSelector('.receipt');
+  assert.deepEqual(calls,[],'submission must not send work for automated evaluation');
   await startup.waitForSelector('.projectEntry');
   await startup.click('[data-a=openm]');
   assert.match(await startup.innerText('#me .workFields'),/Mármol Norte/);
-  assert.match(await startup.innerText('#feedback'),/PRIVATE FEEDBACK/);
-  assert.equal(await startup.innerText('#feedback .total span'),'7,0');
   await checkPortfolio(startup);
   await startup.close();
   console.log('Passed startup brief, customised sales sample, ZIP and video submission');
@@ -614,7 +587,6 @@ try{
   assert.equal(await r.getAttribute('.openwork','href'),'https://example.org/demo');
   await r.goto(base+'#company');
   await r.click('[data-a=subs]');
-  await r.click('#section-project');
   assert.match(await r.innerText('#co .workFields'),/Use a queue/);
   assert.equal(await r.getAttribute('#co .openwork:last-of-type >> nth=1','href'),'https://demo.example.org/');
   console.log('Passed invalid video and external demo link checks');

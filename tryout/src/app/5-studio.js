@@ -42,13 +42,14 @@ const icons={
  portfolio:'M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11H3Z M3 10h18',
  lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
  exportFile:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ upload:'M4 15v5h16v-5M12 16V4M6 10l6-6 6 6',
+ download:'M4 15v5h16v-5M12 4v12M6 10l6 6 6-6',
  paper:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
  duplicate:'M9 9h11v12H9z M5 15H3V3h11v2',
  trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7',
  coffee:'M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-2v2m4-2v2',
  location:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  filters:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z',
- graph:'M11 3a3 3 0 1 0 .1 0M5 15a3 3 0 1 0 .1 0M19 15a3 3 0 1 0 .1 0M6 15l4-6m3-1 5 7M8 18h8',
  minus:'M5 12h14',fit:'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5',
  cross:'M6 6l12 12M6 18 18 6',
  bookmark:'M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z',
@@ -63,7 +64,7 @@ const icons={
  prof:'M4 21a8 7 0 0 1 16 0M12 3a5 5 0 1 1 0 10 5 5 0 1 1 0-10',
  feed:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M16 8l-3 5-5 3 3-5z',
  mine:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3',spark:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6',
- rank:'M4 21V12h5v9M9.5 21V6h5v15M15 21v-6h5v6',next:'M9 5l7 7-7 7',back:'M19 12H5m7-7-7 7 7 7',play:'M7 4v16l13-8z',pause:'M8 5v14m8-14v14'
+ next:'M9 5l7 7-7 7',back:'M19 12H5m7-7-7 7 7 7',play:'M7 4v16l13-8z',pause:'M8 5v14m8-14v14'
 };
 const icon=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k==='net'?'ppl':k]}"/></svg>`;
 function stage(s){
@@ -76,6 +77,7 @@ function stage(s){
       <button id="play" data-a="play" aria-label="${t('play')}">${icon('play')}</button>
       <div class="transport"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="${t('seek')}"><output>0:00</output></div>
     </div>`:u?`<div class="stage"><video src="${u}" controls playsinline></video></div>`:k?`<p class="note">${t('noVid')}</p>`:'';
+  if(rehearsing)return media+(a?`<details class="pitchAnswer"><summary>${t('caseTranscript')}</summary><p>${esc(a)}</p></details>`:'');
   return media+`<div class="transcript"><b>${esc(L(s.qa[C.cur]?.[0]))}</b><p>${esc(a)}</p></div>`;
 }
 function bindPlayer(){

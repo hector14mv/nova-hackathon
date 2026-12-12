@@ -38,7 +38,6 @@ try{
   const draft={co:'Atlas Labs',role:'Founding engineer',title:'Import without duplicates',place:'Madrid',
     task:'Implement a way to retry a batch without losing previous records.',deliver:'A working example and a short note.',
     type:'eng',kind:'software',sector:'techFirm',look:['Test a retry.'],qs:[],format:'webLink',
-    crit:['Reruns: check the resulting count','Recovery: handle a partial failure'],
     modelAnswer:'PRIVATE MODEL 72',keyPoints:['PRIVATE KEY 454'],resource:'LOCKED MATERIAL 37'};
   const editor=await call('create_challenge_draft',draft);
   assert.equal(editor.status,'needs_employer_review');
@@ -57,7 +56,6 @@ try{
   await co.waitForSelector('#e-manswer');
   assert.equal(co.url(),base+'#company');
   assert.equal(await co.inputValue('#e-manswer'),draft.modelAnswer);
-  assert.equal(await co.inputValue('#e-crit'),draft.crit.join('\n'));
   assert.equal(await co.isChecked('#list-mcp'),false);
   await co.check('#list-mcp');
   await co.click('#pub');
@@ -124,13 +122,12 @@ try{
   await user.waitForTimeout(1200);await user.click('#capture-stop');
   await user.waitForSelector('#next:enabled');
   assert.equal(await user.evaluate(()=>Object.keys(JSON.parse(localStorage['tryout-v5']).subs).length),0);
-  await user.click('#next');await user.waitForSelector('.myscore');
+  await user.click('#next');await user.waitForSelector('.receipt');
   await co.click('#v-home');await co.waitForSelector('.review');
-  await co.click('#section-project');
   assert.match(await co.innerText('#co .work'),/A careful manual edit/);
   assert.equal(await user.evaluate(()=>Object.keys(JSON.parse(localStorage['tryout-v5']).subs).length),1);
   const again=await call('apply_to_challenge',{id});
-  await user.goto(again.link);await user.waitForSelector('#feedback');
+  await user.goto(again.link);await user.waitForSelector('#me #det .work');
   assert.equal(await user.locator('#me [data-a=start]').count(),0);
   await co.click('#v-roles');await co.click('[data-a=see]');
   const closed=co.waitForResponse(r=>r.url()===base+'api/mcp'&&r.request().postDataJSON().action==='sync');

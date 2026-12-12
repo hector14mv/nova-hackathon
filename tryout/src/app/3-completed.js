@@ -3,7 +3,7 @@ import { b } from '../engine.js';
 // Separate case studies, never applications to a live opening. Each clip follows the three lines below.
 export const completedCases=[
   {
-    key:'activation',role:'startup-labhouse-product-data',days:1,status:'reviewing',points:84,
+    key:'activation',role:'startup-labhouse-product-data',days:1,status:'reviewing',
     title:b('Más activaciones, ¿más clientes?','More activations, more customers?'),
     steps:[
       ['24% → 29%',b('En la primera semana, la nueva bienvenida consiguió cincuenta activaciones más por cada mil instalaciones.','In week one, the new onboarding flow gained fifty extra activations per thousand installs.')],
@@ -16,7 +16,7 @@ export const completedCases=[
     tip:b('Define cuántas suscripciones necesitarías por canal para tomar la decisión.','Set a subscription threshold for each acquisition channel before making a decision.')
   },
   {
-    key:'compare',role:'startup-codeway-product-designer',days:3,status:'interview',points:90,
+    key:'compare',role:'startup-codeway-product-designer',days:3,status:'interview',
     title:b('Volver a la foto original con una mano','Back to the original with one hand'),
     steps:[
       ['18%',b('El dieciocho por ciento de los usuarios cancelaba después de ver la mejora automática. Quería averiguar qué les hacía dudar.','Eighteen percent of users cancelled after seeing the automatic edit. I wanted to find out what made them hesitate.')],
@@ -29,7 +29,7 @@ export const completedCases=[
     tip:b('La comparación se entiende. Añade un estado para cuando el guardado falle.','The comparison is clear. Add a recovery state for a failed save.')
   },
   {
-    key:'versions',role:'startup-trebellar-senior-engineer',days:6,status:'reviewed',points:78,
+    key:'versions',role:'startup-trebellar-senior-engineer',days:6,status:'reviewed',
     title:b('Una importación que conserva el histórico','An import that preserves history'),
     steps:[
       ['CSV × 2',b('Cada lunes llega un fichero de ocupación. El mismo archivo puede llegar dos veces, incluso con un nombre distinto.','An occupancy file arrives every Monday. The same file can arrive twice, even under a different name.')],
@@ -42,7 +42,7 @@ export const completedCases=[
     tip:b('La prueba cubre reenvíos consecutivos. Falta demostrar qué pasa con dos importaciones simultáneas.','The test covers consecutive retries. Show what happens when two imports run concurrently.')
   },
   {
-    key:'budget',role:'startup-pillar-performance-marketing',days:9,status:'closed',points:68,
+    key:'budget',role:'startup-pillar-performance-marketing',days:9,status:'closed',
     title:b('El anuncio con menos contactos vendió más','Fewer leads, more sales'),
     steps:[
       ['€900 × 3',b('Los tres anuncios tuvieron el mismo presupuesto. Decidí comparar ventas y demostraciones en lugar de quedarme en los contactos.','All three ads had the same budget. I compared sales and demos instead of stopping at leads.')],
@@ -55,7 +55,7 @@ export const completedCases=[
     tip:b('Faltó concretar el criterio para detener el experimento si no se cerraban ventas.','Set a stopping rule for the experiment if neither ad converts.')
   },
   {
-    key:'discovery',role:'startup-lexroom-sales-graduate',days:12,status:'reviewed',points:82,
+    key:'discovery',role:'startup-lexroom-sales-graduate',days:12,status:'reviewed',
     title:b('De una consulta genérica a una prueba real','From an open question to a real trial'),
     steps:[
       [b('30 personas','30 people'),b('Una abogada de un despacho de treinta personas pidió comparar herramientas. Antes de enseñar el producto, necesitaba entender su trabajo.','A lawyer at a thirty-person firm wanted to compare tools. Before showing the product, I needed to understand the work.')],

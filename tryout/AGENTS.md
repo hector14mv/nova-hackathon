@@ -13,7 +13,7 @@ npm test
 ```
 
 It works without an API key: use an example job description and "Usar el que ya está preparado" / "Use the one already prepared".
-Views: `#company`, `#candidate`, `#both` (both platforms, from 900 px wide), and no hash for the start page.
+Views: `#demo` (temporary guided walkthrough), `#company`, `#candidate`, `#both` (both platforms, from 900 px wide), and no hash for the start page.
 
 ## Redesigning it
 
@@ -45,4 +45,4 @@ Rules of the product:
 Walk the whole loop in `#both`: create a role from the Prosper AI example, publish it, see it appear for the candidate as new,
 submit an example, answer the three questions, reply as the company, accept as the candidate and send one more message.
 Then check `#company` and `#candidate` at 390 px wide, in both languages, with no sideways scroll and no console errors.
-Without an API key, one 501 from `/api/claude` is expected when a candidate submits.
+Run `#demo` through the interview reply, restart it and check that normal browser data survives. Submitting work must not call `/api/claude`.

@@ -9,7 +9,7 @@ function beginRegistration(side,id,fromHome=false,state='',edit=false){
   owner.join={step,id,fromHome,edit,company:business?id:'',locked:business&&!fromHome,
     cv:me.registered?me.cvText:'',name:submitted?.name||'',headline:submitted?.headline||'',
     github:submitted?.github||'',x:submitted?.x||'',linkedin:submitted?.linkedin||'',areas:[...(submitted?.areas||[])],
-    hobbies:[...(submitted?.hobbies||[])],share:me.sharedUntil>Date.now(),mapVisible:!!me.mapVisible,
+    hobbies:[...(submitted?.hobbies||[])],share:me.sharedUntil>Date.now(),
     state:state||proofFor(side,id),returnLabel:fromHome?'goDashboard':business&&C.res?'switchEdit':!business&&U.v==='feed'?'openRole':'gateBack'};
   draw();up(side);
   if(step==='verify'&&!state)refreshProof(side,owner.join,'check');
@@ -41,7 +41,6 @@ function interestsStep(f){
     <div><h3>${t('socialLinks')}</h3><p class="hint">${t('socialHint')}</p></div>
     <div class="settings networks">${joinField(f,'x','socialX','@…',160)}${joinField(f,'linkedin','socialLI','linkedin.com/in/…',200)}${joinField(f,'github','socialGH','github.com/…',160)}</div>
     <label class="consent"><input type="checkbox" data-join-field="share" ${f.share?'checked':''}>${t('shareCard')}</label>
-    ${f.share?`<label class="consent"><input type="checkbox" data-join-field="mapVisible" ${f.mapVisible?'checked':''}>${t('mapConsent')}</label>`:''}
     <p class="hint">${t('neverShow')} ${t('peopleConsent')}</p>${msg(f)}
     ${joinButton('save',f.edit?'saveProfile':'finishProfile','go',f.busy)}
     ${joinButton(f.edit?'close':'back','gateBack','line',f.busy)}</div>`;
@@ -100,7 +99,7 @@ async function joinAction(side,d){
       if(card.x===null||card.linkedin===null||card.github===null){f.msg='invalidSocial';break}
       if(f.share||me.sharedUntil||me.networkPending){
         f.busy=true;draw();
-        const ok=await syncCards(f.share?'publish':'remove',f.share?{...card,mapVisible:f.mapVisible}:undefined);
+        const ok=await syncCards(f.share?'publish':'remove',f.share?card:undefined);
         if(!ok&&f.share)await syncCards('list');
         f.busy=false;if(!ok){f.msg=me.networkPending?'peerReconcile':'networkFail';break}
       }
@@ -114,7 +113,7 @@ async function joinAction(side,d){
           delete apps.fellow;delete SEED.subs[sidOf('fellow')];
         }
       }
-      Object.assign(me,{registered:true,mapVisible:!!(f.share&&f.mapVisible),name:card.name,areas:[...card.areas],card});
+      Object.assign(me,{registered:true,name:card.name,areas:[...card.areas],card});
       keepMe();
       if(f.edit){owner.join=null;break}
       if(!f.fromHome&&U.rec===1&&U.fid&&!ranked().some(x=>x.c.id===U.fid&&x.s>0)){

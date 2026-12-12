@@ -1,6 +1,6 @@
 // Sample conversations stay in this browser. Live conversations are only
 // returned for a pair of published cards after a mutual connection.
-let demoNetwork,liveLinks=[],liveRelations={},syncing=Promise.resolve(),polling=false;
+let demoNetwork,liveRelations={},syncing=Promise.resolve(),polling=false;
 const drafts=new Map();
 function socialState(){
   if(!demoNetwork){
@@ -43,12 +43,11 @@ function syncCards(action,profile,peer,message){
     if(action==='publish'){me.networkPending=true;keepMe()}
     try{
       const response=await fetch('/api/network',{method:'POST',headers:{'content-type':'application/json'},
-        signal:AbortSignal.timeout(8000),body:JSON.stringify({action,token:me.contactToken,profile:profile&&{...publicCard(profile),mapVisible:profile.mapVisible===true},peer,message})});
+        signal:AbortSignal.timeout(8000),body:JSON.stringify({action,token:me.contactToken,profile:profile&&publicCard(profile),peer,message})});
       if(!response.ok)throw Error('Network');
       const data=await response.json();
       onlineCards=arr(data.cards).filter(x=>/^[a-f0-9]{64}$/.test(x.id)).map(x=>({...publicCard(x),id:x.id}));
       liveRelations=data.relations||{};
-      liveLinks=arr(data.links);
       for(const id of drafts.keys())if(relation(id)?.status!=='connected')drafts.delete(id);
       if(U.peer&&relation(U.peer)?.status!=='connected')U.peer=null;
       if(data.until!==undefined&&(me.sharedUntil!==data.until||me.networkPending)){
@@ -96,7 +95,6 @@ async function changePeer(action,id){
     if(!ok){U.peopleAlert='peopleUpdated';draw();return}
   }
   if(action==='disconnect'||(action==='send'&&drafts.get(id)?.trim()===message))drafts.delete(id);
-  if(U.peopleTab==='map'&&action!=='send'){draw();return}
   if(action==='request'){
     showPeople('requests',null,id);
     document.getElementById('cancelPeer'+id)?.closest('.directoryRow')?.scrollIntoView({block:'nearest'});
@@ -110,7 +108,6 @@ async function changePeer(action,id){
   if(action==='send'&&U.peer===id)$('#peer-input')?.focus({preventScroll:true});
 }
 const socialActions={
-  ...mapActions,
   peopleTab:tab=>showPeople(tab),
   selectMember(id){
     U.memberScroll=P.me.scrollTop;U.memberId=id;draw();

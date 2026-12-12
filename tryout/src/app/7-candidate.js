@@ -12,7 +12,7 @@ const apps=load('tryout-apps',{}),keepMe=()=>{
 keepMe();
 const readingCV=new WeakSet();
 addEventListener('storage',e=>{
-  if(e.key==='tryout-apps'&&e.newValue){
+  if(!rehearsing&&e.key==='tryout-apps'&&e.newValue){
     const changed=load('tryout-apps',{});
     for(const [id,m] of Object.entries(changed))if(m?.done||U.app!==id)apps[id]=m;
     draw();
@@ -22,7 +22,7 @@ const U={v:'feed',rec:me.registered?1:0,fid:null,app:null,sid:null,msg:'',busy:0
 const sidOf=id=>id+'-'+me.id,mySubs=()=>Object.values(all('subs')).filter(s=>s.id==sidOf(s.role)).sort((a,z)=>z.at-a.at);
 // A fictional local inbox item lets the two panes demo a reply immediately.
 // It is never created in the shared artifact or for a different profile.
-if(!window.claude && (apps.fellow?.example || !me.registered && me.name==='Noa Prieto' && !apps.fellow && !all('subs')[sidOf('fellow')])){
+if(!rehearsing&&!window.claude && (apps.fellow?.example || !me.registered && me.name==='Noa Prieto' && !apps.fellow && !all('subs')[sidOf('fellow')])){
   const id=sidOf('fellow'),role=by('fellow');
   SEED.subs[id]=fixSub(id,{role:role.id,n:'01',at:T0-DAY,st:1,own:1,
     head:b('El segundo intento','The second attempt'),
@@ -79,15 +79,15 @@ mine(){const l=candidateHistory(),w=Object.keys(apps).filter(id=>!apps[id].done&
 const s=l.find(x=>x.id==U.sid)||l[0],c=s&&by(s.role);if(s){U.sid=s.id;if(!s.preview&&(U.detail||P.me.clientWidth>860))see('me',s)}
 return top(t('timeline'),'',caseOptions())+`<div class="feed ${U.detail?'detail':''}"><div class="list">${l.map(x=>x.preview?sampleListing(x,x===s):listing(by(x.role),x===s,x)).join('')}${w.map(id=>`<button id="start${id}" data-a="start" data-v="${id}">${esc(by(id).co)}<b>${esc(L(by(id).title))}</b><small>${t('mw')}</small></button>`).join('')}</div>${s?.preview?sampleDetail(s):s?`<div id="det" class="sheet">${backToList('mine')}<div class="row" style="flex-wrap:nowrap;align-items:flex-start">${mini(s.n)}<div><h2>${t(s.direct?'directChat':s.acc?'chat':'m'+s.st)}</h2><p>${who(c)}</p>${apps[c.id]?.example?`<small>${t('sampleApp')}</small>`:''}</div></div>
 ${projectEntry(s)}
-${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${esc(c.co)}.`:`${t('rby')} ${date(s)}.`}</p>`:s.st==2?`${thread(s,c,'me')}<h3 style="margin-top:18px">${t('told')}</h3><blockquote>${esc(L(s.why))}</blockquote>`:`${thread(s,c,'me')}${demoNote(c)}<div class="form" style="margin-top:16px">${s.direct?`<p class="hint">${t('chatHint')}</p>`:s.acc||resumeOf(s)?'':`<p class="hint">${t('accp')}</p>`}${area('metxt','yourm',U.metxt||(s.direct||s.acc?'':t('accdef')),2)}<div>${btn('tell',s.direct||s.acc?'sendm':'acc','go')}</div></div>`}
-${feedback(s)}${jobDetails(c)}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
+${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${esc(c.co)}.`:`${t('rby')} ${date(s)}.`}</p>`:s.st==2?`${thread(s,c,'me')}<h3 style="margin-top:18px">${t('told')}</h3><blockquote>${esc(L(s.why))}</blockquote>`:`${thread(s,c,'me')}${demoNote(c)}<div class="form" style="margin-top:16px">${s.direct?`<p class="hint">${t('chatHint')}</p>`:s.acc||resumeOf(s)?'':`<p class="hint">${t('accp')}</p>`}${area('metxt','yourm',U.metxt||(s.direct||s.acc?'':t('accdef')),2)}<div>${btn('tell',s.direct||s.acc?'sendm':resumeOf(s)?'pitchAccept':'acc','go')}</div></div>`}
+${jobDetails(c)}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
 net:networkView,
 prof:professionalProfile};
 const steps=n=>`<ol class="steps">${['s1','s2','s3','s4'].map((k,i)=>`<li ${i==n?'aria-current="step"':''}>${i+1}. ${t(k)}</li>`).join('')}</ol>`;
 const FL=[0,
 (c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib"><p style="margin:0;font-weight:600">${t('tl')}</p><div class="clock" data-left></div><div style="height:22px"></div>${bibIn(c)}</div></div>`,
 videoForm,
-(c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib"><h2>${t('h4')}</h2><div class="num">${esc(s.n)}</div><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p>${s.id&&rankOf(s)?`<p class="myscore" role="status"><b>${tenth(scoreOf(s).total)}/10</b> · ${srcMark(scoreOf(s))} · ${t('rankN').replace('{r}',rankOf(s).rank).replace('{n}',subsOf(c.id).length)}${scoring.has(s.id)?' · '+t('scoring'):''}</p>`:''}</div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
+(c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
 const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m.step)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app))}</details>`+FL[m.step](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
@@ -155,10 +155,17 @@ sim(){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:startupWork[U.app]?.[2]|
 async next(){const id=U.app,m=apps[id],c=by(id);
 if(!m.videoFlow||m.done||expired(m)||savingMedia.has(m)||!validWork(c,m)||!answered(c,m,m.qi))return;
 if(m.qi<m.qs.length-1){m.qi++;keepMe();draw();up('me');$('#theq',P.me).focus({preventScroll:true});return}
+return finishSubmission(id,m,c)},
+tell(){const s=all('subs')[U.sid],x=($('#metxt',P.me).value||'').trim();if(!x)return;U.metxt='';put('subs',s.id,{...(s.direct?{}:{acc:1,name:resumeOf(s)?.name||me.name.trim()||`${t('bibn')} ${s.n}`}),msgs:[...s.msgs,{by:'me',t:x}]})},
+zipm(){const c=shown('me');save(zipName(c,''),candidateZip(c,lang))}};
+
+
+// The regular flow and the guided demo submit through the same gate.
+async function finishSubmission(id,m,c){
+if(!m.videoFlow||m.done||expired(m)||savingMedia.has(m)||!validWork(c,m)||!m.qs.length||!L(m.built).trim())return;
 if(!evidenceReady(c,m)||!await allowAction('me',me.id)||U.app!==id)return;
 if(!m.qs.every((_,i)=>answered(c,m,i))||!await checkSavedMedia(c,m))return;
 if(U.app!==id||apps[id]!==m||m.done||expired(m)||all('subs')[sidOf(id)]||by(id)?.off)return;
 const ex=id=='c1'&&m.built==EXW.c1[0]||m.built?.es&&m.built.es==EXW.c1[0].es,n=String(Math.max(0,...subsOf(id).map(s=>+s.n))+1).padStart(2,'0'),full=L(m.built).trim(),w=full.split(/(?<=[.!?:])\s/)[0],rest=full.slice(w.length).trim();m.done=1;m.step=3;keepMe();
-put('subs',sidOf(id),{role:id,n,art:ex?3:null,st:0,head:ex?b('Salida de los domingos','Sunday group ride'):w.length>70?w.slice(0,w.lastIndexOf(' ',67))+'…':w.replace(/[.:]$/,''),built:!ex&&rest&&w.length<=70?rest:m.built,cut:m.cut,link:m.link,demo:m.demo||'',fields:evidenceData(c,m),own:m.own,ex:m.ex,qa:m.qs.map((q,i)=>[q,m.ans[i]?.t||'']),vids:m.ans.map(a=>a?.v||0),sims:m.ans.map(a=>a?.s?1:0),msgs:[],at:Date.now()});up('me');scoreSub(sidOf(id))},
-tell(){const s=all('subs')[U.sid],x=($('#metxt',P.me).value||'').trim();if(!x)return;U.metxt='';put('subs',s.id,{...(s.direct?{}:{acc:1,name:resumeOf(s)?.name||me.name.trim()||`${t('bibn')} ${s.n}`}),msgs:[...s.msgs,{by:'me',t:x}]})},
-zipm(){const c=shown('me');save(zipName(c,''),candidateZip(c,lang))}};
+put('subs',sidOf(id),{role:id,n,art:ex?3:null,st:0,head:ex?b('Salida de los domingos','Sunday group ride'):w.length>70?w.slice(0,w.lastIndexOf(' ',67))+'…':w.replace(/[.:]$/,''),built:!ex&&rest&&w.length<=70?rest:m.built,cut:m.cut,link:m.link,demo:m.demo||'',fields:evidenceData(c,m),own:m.own,ex:m.ex,qa:m.qs.map((q,i)=>[q,m.ans[i]?.t||'']),vids:m.ans.map(a=>a?.v||0),sims:m.ans.map(a=>a?.s?1:0),msgs:[],at:Date.now()});up('me')
+}

@@ -9,7 +9,6 @@ function editor(c){
     ${select('format','formatLabel',formats)}${select('policy','videoPolicy',policies)}
     </div><div id="reviewChecklist">${checklist(c)}</div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
     ${lines('look','reviewKeys',c.look.map(L).join('\n'))}
-    <label>${t('scoreCrit')}<textarea id="e-crit" data-e="crit" rows="5" maxlength="1500">${esc(critOf(c).map(L).join('\n'))}</textarea></label><p class="hint">${t('critHint')}</p>
     <strong>${t('requiredClip')}</strong>${lines('q','questionList',c.qs.map(L).join('\n'))}
     ${select('answers','extraPolicy',['flexReply','videoReply'])}`;
 }
@@ -17,11 +16,12 @@ function editor(c){
 const modelStatus=c=>{const m=c.model;return C.mw===c?t('mDrafting'):!modelOf(c)?t('mNone'):m.ok?t('mApproved'):m.edited?t('mEdited'):t(m.draft==='ai'?'mByClaude':m.draft==='local'?'mByLocal':'mPrepared')};
 function modelEditor(c){
   const m=c.model||{},busy=C.mw===c;
-  return `<div class="modeled ${m.ok?'ok':''}" id="modeled"><h2>${t('modelEd')}</h2><p class="hint">🔒 ${t('modelEdP')}</p>
+  return `<details class="reviewReference" ${busy||m.edited||m.draft||C.msg==='approveModel'?'open':''}><summary>${t('privateExample')}</summary><div class="modeled ${m.ok?'ok':''}" id="modeled"><h2>${t('modelEd')}</h2><p class="hint">🔒 ${t('modelEdP')}</p>
+    ${!c.model&&C.preparedModel?.for===c?btn('useReference','useReference','line'):''}
     <p class="note mstat" id="mstat" role="status">${modelStatus(c)}</p>
     <label>${t('mAnswer')}<textarea id="e-manswer" data-e="manswer" rows="10" maxlength="3000" ${busy?'disabled':''}>${esc(L(m.answer))}</textarea></label>
     <label>${t('mKeys')}<textarea id="e-mkeys" data-e="mkeys" rows="5" maxlength="1800" ${busy?'disabled':''}>${esc((m.keys||[]).map(L).join('\n'))}</textarea></label><p class="hint">${t('mKeysHint')}</p>
-    <div class="row">${btn('mok','mok','go','',busy||m.ok||!modelOf(c))}${btn('mdraft',modelOf(c)?'mredraft':'mdraft','line','',busy)}</div></div>`;
+    <div class="row">${btn('mok','mok','go','',busy||m.ok||!modelOf(c))}${btn('mdraft',modelOf(c)?'mredraft':'mdraft','line','',busy)}</div></div></details>`;
 }
 async function doModel(c){
   C.mw=c;draw();
@@ -41,8 +41,6 @@ function newDraft(data={}){
   const c={co:field('co')||C.ws,role:field('role'),title:field('title'),task:field('task'),place:field('place'),
     deliver:field('deliver'),resource:field('resource'),src:field('src'),site:field('site'),about:field('about'),
     type:choice(data.type,TYPES,'eng'),tags,look:lines('look'),qs:lines('qs'),hours:C.hours,days:C.days,mats:[],manual:true};
-  const criteria=lines('crit').filter(x=>x.trim()).slice(0,5).map(x=>x.slice(0,240));
-  if(criteria.length)c.crit=criteria;
   if(field('modelAnswer').trim()||lines('keyPoints').length){
     c.model={answer:field('modelAnswer'),keys:lines('keyPoints').slice(0,6),ok:0,edited:1};
   }
