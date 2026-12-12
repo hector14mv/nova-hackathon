@@ -1,6 +1,9 @@
 // Every visible string, Spanish first.
 const T={
-rankS:['Ranking','Leaderboard'],rankNav:['Ranking','Ranking'],rankNone:['Cuando lleguen entregas, aquí las verás ordenadas por puntuación.','Once submissions arrive, you will see them here, sorted by score.'],
+rankS:['Ranking','Leaderboard'],rankNav:['Ranking','Ranking'],podiumH:['Los tres primeros','Top three'],leader:['En cabeza','Leader'],whyPts:['Por qué','Why'],
+howH:['Cómo se puntúa','How scoring works'],how1:['Claude lee solo el trabajo','Claude reads only the work'],how1p:['La entrega escrita y las respuestas. Nunca el nombre, la foto ni el CV.','The written submission and answers. Never the name, photo or résumé.'],
+how2:['Cada criterio, de 0 a 10, con un porqué','Each criterion 0-10, with a reason'],how2p:['Los criterios salen del reto, más «lo explica con claridad». El total es la media sobre 100.','Criteria come from the challenge, plus "explains it clearly". The total is the average, out of 100.'],
+how3:['Los nombres, al final','Names come last'],how3p:['Ranking y comparación van con dorsales. Una persona decide, y el nombre aparece cuando el candidato acepta conoceros.','The ranking and compare use bib numbers. A person decides, and the name appears when the candidate agrees to meet.'],rankNone:['Cuando lleguen entregas, aquí las verás ordenadas por puntuación.','Once submissions arrive, you will see them here, sorted by score.'],
 rankP:['{n} entregas puntuadas con {c} criterios. Claude lee todas; tú lees las mejores, sin nombres.','{n} submissions scored against {c} criteria. Claude reads them all; you read the best, blind.'],
 scoreall:['Puntuar con Claude','Score with Claude'],scoring:['Puntuando…','Scoring…'],rescore:['Puntuar con Claude','Score with Claude'],
 noaiScore:['Claude no está disponible ahora. Se mantiene la estimación rápida.','Claude is not available right now. The quick estimate stays.'],

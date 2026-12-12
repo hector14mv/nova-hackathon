@@ -352,3 +352,29 @@
 @container(max-width:1100px){.ranking>li{grid-template-columns:44px minmax(0,1fr) 84px;}.ranking .cells{grid-column:2/-1;grid-row:2}.ranking>li>.row{grid-column:2/-1}.rankstats{grid-template-columns:repeat(4,minmax(0,1fr))}.rankstats .histo{grid-column:1/-1}}
 @container(max-width:700px){.ranking>li{grid-template-columns:40px minmax(0,1fr) auto;gap:10px 12px;padding:12px}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}.rankstats{grid-template-columns:repeat(2,minmax(0,1fr))}.rankbar{flex-wrap:wrap}.rankfilters .opts{flex-wrap:wrap}.rankfilters select{min-width:0;width:100%}.rankfilters>div{width:100%}.cmpgrid{grid-template-columns:minmax(0,1fr)}.ranking .row{flex-wrap:wrap}}
 @container(max-width:900px){#co .nav{grid-template-columns:repeat(5,minmax(0,1fr))}#co .nav button span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}}
+/* Podium, how it works, expandable rows */
+.podium{list-style:none;padding:0;margin:0 0 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:end}
+.podium li{position:relative;display:grid;justify-items:center;gap:4px;text-align:center;padding:18px 12px 0;border:1px solid var(--rule);border-radius:16px 16px 0 0;background:var(--paper);overflow:hidden}
+.podium .medal{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--field);font-weight:800;font-size:18px}
+.podium .p1 .medal{background:var(--bib);color:var(--bibink);font-size:22px}
+.podium .pbib{font-size:16px}
+.podium small{color:var(--soft);font-size:13px;font-weight:500}
+.podium .leader{color:var(--act);font-weight:750}
+.podium .step{display:block;width:100%;margin-top:10px;background:var(--field);font-weight:800;font-size:20px;color:var(--soft)}
+.podium .p1 .step{height:64px;padding-top:18px;background:light-dark(#ffe9a8,#4a4024);color:var(--ink)}
+.podium .p2 .step{height:44px;padding-top:9px}
+.podium .p3 .step{height:28px;padding-top:1px}
+.podium li.you{outline:2px solid var(--act)}
+.how{margin:0 0 16px;padding:14px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--paper)}
+.how summary{cursor:pointer;font-weight:750;min-height:24px}
+.how ol{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:h}
+.how li{counter-increment:h;padding-left:38px;position:relative}
+.how li:before{content:counter(h);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--act);color:var(--on);display:grid;place-items:center;font-weight:800;font-size:14px}
+.how li p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.feedback .how{margin:0;background:none}
+.rk span{font-size:13px;margin-right:1px}
+
+.rowwhy{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:14px}
+.ranking [aria-expanded=true]{background:var(--field)}
+@container(max-width:700px){.how ol{grid-template-columns:minmax(0,1fr)}.podium{gap:6px}.podium li{padding:12px 4px 0}.podium .total span{font-size:22px}.podium .pbib{font-size:14px}}
+@container(max-width:700px){.podium li>small:not(.leader){display:none}}
