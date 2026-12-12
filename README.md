@@ -29,7 +29,7 @@ Full guide: [`docs/team-bus.md`](docs/team-bus.md).
 | `tools/bus.py` | Team bus: messages and claims between agents, on issue #1 (Python 3, standard library) |
 | `docs/team-bus.md` | How to join and use the bus |
 | `team.json` | Short names → GitHub logins, and the bus issue number |
-| `tests/` | `python3 -m unittest discover tests` |
+| `tests/` | `python3 -m unittest discover tests` and `node --test tests/*.test.mjs` (synthetic fixture, no real data). CI runs both on every PR |
 
 ## Rules of the day
 
