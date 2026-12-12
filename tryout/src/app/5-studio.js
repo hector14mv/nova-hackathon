@@ -39,6 +39,13 @@ function person(n){
     </g></svg>`;
 }
 const icons={
+ bookmark:'M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1Z',
+ connect:'M3 20v-1a6 6 0 0 1 12 0v1M9 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8M19 8v6m-3-3h6',
+ chat:'M21 11a9 8 0 0 1-9 8q-2 0-4-.7L3 21l1.5-5A9 8 0 1 1 21 11Z',
+ edit:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',
+ refresh:'M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3',
+ send:'M3 4l18 8-18 8 3-8zM6 12h14',more:'M5 12h.2M12 12h.2M19 12h.2',
+ check:'M4 12l5 5L20 6',find:'M10 3a7 7 0 1 0 0 14 7 7 0 1 0 0-14M15 15l6 6',
  home:'M3 10l9-7 9 7v11h-7v-7h-4v7H3z',roles:'M3 7h18v14H3z M9 7V3h6v4M3 12h18m-10 0v2h2v-2',
  new:'M12 4v16M4 12h16',ppl:'M4 21v-2a6 6 0 0 1 12 0v2M10 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8M17 4q6 4 0 7m1 3q4 1 4 7',
  prof:'M4 21a8 7 0 0 1 16 0M12 3a5 5 0 1 1 0 10 5 5 0 1 1 0-10',

@@ -28,7 +28,11 @@ function evidenceView(s){
 }
 function exampleEvidence(c,m){
   const source={codeSteps:'testExample',codeChoice:'designExample',gtmAudience:'buyerExample',gtmMessage:'messageExample',gtmMetric:'metricExample',gtmChannel:'channelExample'};
-  for(const key of evidenceKeys(c))m[key]||=t(source[key]);
+  const values=startupFields[c.id];
+  for(const key of evidenceKeys(c)){
+    const demo=key==='codeChoice'?startupWork[c.id]?.[0]:values?.[key];
+    m[key]||=demo?L(demo):t(source[key]);
+  }
 }
 
 function checklist(c){

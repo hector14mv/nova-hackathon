@@ -41,7 +41,7 @@ function interestsStep(f){
     <div><h3>${t('socialLinks')}</h3><p class="hint">${t('socialHint')}</p></div>
     <div class="settings networks">${joinField(f,'x','socialX','@…',160)}${joinField(f,'linkedin','socialLI','linkedin.com/in/…',200)}${joinField(f,'github','socialGH','github.com/…',160)}</div>
     <label class="consent"><input type="checkbox" data-join-field="share" ${f.share?'checked':''}>${t('shareCard')}</label>
-    <p class="hint">${t('neverShow')}</p>${msg(f)}
+    <p class="hint">${t('neverShow')} ${t('peopleConsent')}</p>${msg(f)}
     ${joinButton('save',f.edit?'saveProfile':'finishProfile','go',f.busy)}
     ${joinButton(f.edit?'close':'back','gateBack','line',f.busy)}</div>`;
 }
@@ -76,7 +76,9 @@ async function joinAction(side,d){
   if(!f||f.busy)return;
   f.msg='';
   switch(d.join){
-    case 'close':owner.join=null;break;
+    case 'close':
+      if(side==='me'&&f.fromHome&&me.registered)Object.assign(U,{rec:1,fid:null,detail:false,v:'feed'});
+      owner.join=null;break;
     case 'sampleCV':
       f.cv=t('exampleResume');f.nameEdited=false;f.example=true;f.filename='';break;
     case 'continue':
@@ -95,20 +97,27 @@ async function joinAction(side,d){
       const card=publicCard(f);
       if(!card.name||!card.areas.length||!card.hobbies.length){f.msg='profileMissing';break}
       if(card.x===null||card.linkedin===null||card.github===null){f.msg='invalidSocial';break}
-      if(f.share||me.sharedUntil>Date.now()){
+      if(f.share||me.sharedUntil||me.networkPending){
         f.busy=true;draw();
         const ok=await syncCards(f.share?'publish':'remove',f.share?card:undefined);
-        f.busy=false;if(!ok){f.msg='networkFail';break}
+        if(!ok&&f.share)await syncCards('list');
+        f.busy=false;if(!ok){f.msg=me.networkPending?'peerReconcile':'networkFail';break}
       }
       if(!f.edit){
+        const selectedRole=U.fid;
         me.remember=!!f.remember;me.about=f.cv.trim();localProfile(me.about);U.msg='';
+        // When joining from a challenge, resume that challenge after verification.
+        if(!f.fromHome)U.fid=selectedRole;
         if(!f.example&&apps.fellow?.example){
           delete apps.fellow;delete SEED.subs[sidOf('fellow')];
         }
       }
-      Object.assign(me,{registered:true,name:card.name,areas:[...card.areas],card,sharedUntil:f.share?Date.now()+864e5:0});
+      Object.assign(me,{registered:true,name:card.name,areas:[...card.areas],card});
       keepMe();
       if(f.edit){owner.join=null;break}
+      if(!f.fromHome&&U.rec===1&&U.fid&&!ranked().some(x=>x.c.id===U.fid&&x.s>0)){
+        Object.assign(U,{rec:0,jobQuery:'',filter:{}});
+      }
       f.cv=f.contact=f.email='';f.step='verify';return refreshProof(side,f,'check')
     }
     case 'sampleBusiness':f.email='team@example.org';f.contact='Alex Vega';break;

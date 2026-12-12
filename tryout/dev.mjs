@@ -2,7 +2,9 @@
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { verifier } from './api/verify.js';
-import network from './api/network.js';
+import { createNetwork } from './api/network.js';
+import { fileURLToPath } from 'node:url';
+const network=createNetwork({file:fileURLToPath(new URL('.tryout-network.json',import.meta.url))});
 import job from './api/job.js';
 import handler from './api/claude.js';
 const port = process.env.PORT || 18432;

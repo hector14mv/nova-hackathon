@@ -148,6 +148,130 @@ try{
   await q.click('#editCard');
   assert.equal(await q.inputValue('#join-github'),'demo-user');
   await q.click('[data-join=close]');
+  // Social requests, mutual conversations and sample persistence.
+  await q.click('#v-net');
+  assert.equal(await q.locator('.memberPanel').first().locator('.socialIcon[role=img]').count(),3);
+  assert.equal(await q.locator('[data-a=bookmark]').count(),0);
+  await q.click('#requestPeerdemo1');
+  await q.click('#cancelPeerdemo1');
+  await q.click('#people-discover');await q.click('#requestPeerdemo1');
+  await q.click('#simulatePeerdemo1');await q.click('#openPeerdemo1');
+  assert.equal(await q.isDisabled('#sendPeerdemo1'),true);
+  await q.fill('#peer-input','¿Nos vemos en Nova? <strong>hola</strong>');
+  await q.press('#peer-input','Enter');
+  assert.equal(await q.locator('#peer-log strong').count(),0);
+  assert.match(await q.innerText('#peer-log'),/Nova/);
+  await q.click('#people-requests');
+  await q.click('#declinePeerdemo8');await q.click('#acceptPeerdemo4');
+  await q.waitForSelector('#openPeerdemo4');
+  await q.reload();await q.click('#v-net');await q.click('#people-connected');
+  await q.waitForSelector('#openPeerdemo4');
+  await q.click('#openPeerdemo1');
+  assert.match(await q.innerText('#peer-log'),/Nova/);
+  await q.fill('#peer-query','Leo');
+  assert.equal(await q.locator('.peerList button').count(),1);
+  await q.setViewportSize({width:390,height:844});
+  for(const lang of ['en','es'])for(const theme of ['dark','light']){
+    await q.click('#backPeers');
+    if(await q.getAttribute('html','lang')!==lang)await q.click('[data-lang='+lang+']:visible');
+    if(await q.getAttribute('html','data-theme')!==theme)await q.click('.themeSwitch:visible');
+    for(const tab of ['discover','requests','connected','chats']){
+      await q.click('#people-'+tab);
+      assert.equal(await q.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+    }
+    await q.click('.peerList [data-v=demo1]');
+    assert.equal(await q.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+    assert.ok(await q.locator('[data-a=sendPeer]').evaluate(e=>e.getBoundingClientRect().bottom<=innerHeight));
+  }
+  await q.click('#peerOptions');await q.click('#disconnectPeerdemo1');await q.click('#disconnectPeerdemo1');
+  assert.equal(await q.locator('#openPeerdemo1').count(),0);
+  console.log('Passed requests, mock chat, persistence and mobile full-screen composer');
+
+  for(const [cv,field,expected] of [
+    ['Valeria Cruz\nFrontend engineer, React, APIs, Jest and TypeScript','eng',/Ingeniería/],
+    ['Alicia Gómez\nVentas B2B, Salesforce, CRM y prospección comercial','sales',/Ventas/]
+  ]){
+    const user=await open();
+    await user.click('#inme');await user.fill('#join-cv',cv);await user.click('[data-join=continue]');
+    assert.equal(await user.getAttribute('[data-key='+field+']','aria-pressed'),'true');
+    await user.click('[data-key=hMusic]');await user.click('[data-join=save]');await user.click('[data-join=close]');
+    assert.match(await user.locator('.listing .matchReasons').first().innerText(),expected);
+    assert.ok(await user.locator('.listing[data-v^=startup-]').count()>0);
+    await user.click('[data-a=scope][data-v="0"]');
+    assert.equal(await user.locator('.listing[data-v^=startup-]').count(),18);
+    await user.fill('#role-query','Labhouse');
+    assert.equal(await user.locator('.listing').count(),3);
+    await user.click('#fstartup-labhouse-product-data');
+    assert.match(await user.getAttribute('#me .sources a:first-child','href'),/^https:\/\/jobs.ashbyhq.com\/labhouse\//);
+    assert.doesNotMatch(await user.innerText('#me main'),/1\.000 instalaciones/);
+    await user.click('#me #exit');await user.click('#rst');
+    await Promise.all([user.waitForEvent('load'),user.click('#rst')]);
+    await user.goto(base+'#candidate');
+    assert.equal(await user.locator('.listing[data-v^=startup-]').count(),18);
+    await user.close();
+  }
+  console.log('Passed CV-driven job ranking, search and built-in catalogue after demo reset');
+
+  const startup=await open('#candidate');
+  await startup.click('#fstartup-pillar-graduate-sales-spain');
+  await apply(startup);
+  assert.match(await startup.innerText('#me main'),/Mármol Norte/);
+  await startup.click('#ex');await startup.waitForSelector('#removefile');
+  assert.match(await startup.inputValue('#m-gtmAudience'),/Mármol Norte/);
+  assert.match(await startup.inputValue('#m-built'),/cuatro obras/);
+  await startup.click('#submit');
+  await startup.setInputFiles('#up',{name:'pitch.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
+  await startup.click('#next');await startup.click('#sim');await startup.click('#next');
+  await startup.click('[data-a=openm]');
+  assert.match(await startup.innerText('#me .workFields'),/Mármol Norte/);
+  await startup.close();
+  console.log('Passed startup brief, customised sales sample, ZIP and video submission');
+
+  const mobile=await open('#candidate');
+  await mobile.setViewportSize({width:390,height:844});
+  const saved='[data-a=scope][data-v="2"]';
+  await mobile.click(saved);
+  await mobile.click('.emptySaved button');
+  await mobile.click('#list-save-bcn');
+  assert.equal(await mobile.locator('.feed.detail').count(),0);
+  assert.equal(await mobile.getAttribute('#list-save-bcn','aria-pressed'),'true');
+  await mobile.fill('#role-query','Labhouse');
+  await mobile.click('#fstartup-labhouse-product-data');
+  await mobile.click('#detail-save-startup-labhouse-product-data');
+  assert.equal(await mobile.getAttribute('#detail-save-startup-labhouse-product-data','aria-pressed'),'true');
+  await mobile.click('#me .backlist');await mobile.click(saved);
+  assert.equal(await mobile.locator('.listing').count(),2);
+  assert.equal(await mobile.locator('.listing').first().getAttribute('data-v'),'startup-labhouse-product-data');
+  assert.equal(await mobile.evaluate(()=>JSON.parse(localStorage.getItem('tryout-apps'))['startup-labhouse-product-data']),undefined);
+  await mobile.reload();await mobile.click(saved);
+  assert.equal(await mobile.locator('.listing').count(),2);
+  await mobile.click('#me #l-en');
+  assert.equal(await mobile.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+  await mobile.click('#fbcn');await mobile.click('#detail-save-bcn');
+  assert.equal(await mobile.locator('.listing').count(),1);
+  await mobile.click('#list-save-startup-labhouse-product-data');
+  await mobile.waitForSelector('.emptySaved');
+  await mobile.close();
+  console.log('Passed mobile save, detail, cross-filter persistence, reload and removal');
+
+  // A publication can reach the server even when the response is lost.
+  const interrupted=await open();
+  const mutations=[];
+  await interrupted.route('**/api/network',route=>{
+    const action=route.request().postDataJSON().action;
+    mutations.push(action);
+    if(action==='publish')return route.abort();
+    return route.fulfill({json:{cards:[],relations:{},until:action==='list'?Date.now()+864e5:0}});
+  });
+  await interrupted.click('#inme');await interrupted.click('[data-join=sampleCV]');
+  await interrupted.click('[data-join=continue]');await interrupted.click('[data-key=hFilm]');
+  await interrupted.check('[data-join-field=share]');await interrupted.click('[data-join=save]');
+  await interrupted.waitForSelector('#me [role=alert]');
+  await interrupted.uncheck('[data-join-field=share]');await interrupted.click('[data-join=save]');
+  await interrupted.waitForSelector('[data-join=close]');
+  assert.deepEqual(mutations,['publish','list','remove']);
+  await interrupted.close();
+
   const linkRole={...draft,type:'eng',kind:'software',format:'webLink',policy:'bothVideo',qs:[]};
   const r=await open('#company?draft='+encodeURIComponent(JSON.stringify(linkRole)));
   await publish(r);

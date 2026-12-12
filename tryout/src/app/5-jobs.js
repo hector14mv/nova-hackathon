@@ -16,16 +16,17 @@ const placeOf=c=>c.place||jobsInfo[sourceKey(c)]?.[0]||'';
 function safeSite(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
 }
-function jobDetails(c,match){
+function jobDetails(c,match,canSaveRole=false){
 
   const key=sourceKey(c),about=L(c.about)||L(employers[c.co]?.about),summary=L(c.summary)||L(jobsInfo[key]?.[1]),site=safeSite(c.site||employers[c.co]?.site);
   const link=(url,label)=>safeSite(url)?`<a href="${esc(safeSite(url))}" target="_blank" rel="noopener noreferrer">${t(label)} ↗</a>`:'';
   return `<section class="vacancy">
-    <div class="byline"><span class="initial">${esc(c.co[0])}</span>${esc(c.co)}<small>${t('demo')}</small></div>
+    <div class="byline"><span class="initial">${esc(c.co[0])}</span>${esc(c.co)}${canSaveRole?jobMarker(c,true):''}</div><small class="unofficial">${t('demo')}</small>
     <h2>${esc(L(c.role))}</h2><p class="hint">${esc(placeOf(c))}</p>
     ${match?.s?`<div class="why"><b>${t('reasons')}</b><div class="skills">${[...(match.ar&&!match.tags.includes(c.type)?[t(c.type)]:[]),...match.tags.map(tagL)].map(label=>`<span>✓ ${esc(label)}</span>`).join('')}</div></div>`:''}
     ${about?`<p>${esc(about)}</p>`:''}${summary?`<p>${esc(summary)}</p>`:''}
-    <div class="sources">${link(c.src,'seejob')}${link(site,'companySite')}${key==='bcn'?link('https://www.getprosper.ai/use-cases','sourceCase'):''}</div>
+    <div class="sources">${link(c.src,'seejob')}${link(site,key?.startsWith('startup-')?'startupCareers':'companySite')}${key==='bcn'?link('https://www.getprosper.ai/use-cases','sourceCase'):''}</div>
+    ${key?.startsWith('startup-')?`<p class="hint">${t('jobSnapshot')}</p>`:''}
   </section>`;
 }
 const careersURL='https://www.getprosper.ai/careers';

@@ -49,7 +49,7 @@ function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co);if(l&&U.app)
 function draw(){document.documentElement.lang=lang;const h=location.hash.slice(1),wide=innerWidth>=900;route=h=='both'&&wide?'both':h=='company'||h=='both'?'co':h=='candidate'?'me':'home';document.body.className=route;
 for(const p in P){const on=route==p||route=='both'&&p!='home',el=P[p];el.hidden=!on;if(!on){if(last[p])$$('audio,video',el).forEach(m=>m.pause());last[p]='';continue}const x=HTML[p]();if(x===last[p])continue;
 const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id,sel=a&&a.matches('textarea,input[type=text]')?[a.selectionStart,a.selectionEnd]:null,nt=$('#newtag',el)?.value,y=el.scrollTop;
-$$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;if(p==='co'){bindPlayer();filterJobs()}last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
+$$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;const log=$('#peer-log',el);if(log)log.scrollTop=log.scrollHeight;if(p==='co'){bindPlayer();filterJobs()}last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
 const key=p=='co'?[C.v,C.rid,C.sid,!!C.res,C.busy].join():p=='me'?[U.v,U.app,apps[U.app]?.step,apps[U.app]?.qi,U.fid,U.sid].join():'';if(views[p]&&views[p]!=key&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('main',el)?.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});views[p]=key||'h';
 const li=$('.people',el),se=$('.people [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-4}tick()}
 const go=h=>{sure=0;location.hash=h;
@@ -64,12 +64,16 @@ if(d.download){downloadWork(d.download,x);return}
 if(d.lang){lang=d.lang;try{localStorage.setItem('tryout-lang',lang)}catch{}draw()}else if(d.go)go(d.go);else if('rst'in d){if(sure)wipe();else{sure=1;draw()}}else if(d.view)A.view(d.view);
 else if(d.a=='copy')copy(files(shown(p))[d.v],x);else if(d.a=='down'){const m=files(shown(p))[d.v];save(/\.js$/.test(m.name)&&dl?m.name+'.txt':m.name,body(m))}else if(d.a)A[d.a](d.v,x)});
 async function copy(m,x){try{await navigator.clipboard.writeText(body(m));x.textContent=t('copied')}catch{getSelection().selectAllChildren(x.closest('.mat').querySelector('pre,.scroll'))}}
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='job-url'&&!C.loading){AC.fetchJob();return}if(e.key=='Enter'&&e.target.id=='newtag'){e.preventDefault();AU.addtag()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='peer-input'&&!e.shiftKey&&!e.isComposing){e.preventDefault();AU.sendPeer(U.peer);return}
+if(e.key==='Enter'&&e.target.id==='job-url'&&!C.loading){AC.fetchJob();return}if(e.key=='Enter'&&e.target.id=='newtag'){e.preventDefault();AU.addtag()}});
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
 if(d.joinField){const f=joinOwner(x.closest('.pane').id).join;if(!f)return;
  f[d.joinField]=x.type==='checkbox'?x.checked:x.value;
  if(d.joinField==='name')f.nameEdited=!!x.value.trim();
  if(d.joinField==='cv'){f.example=false;f.filename=''}return}
+if(x.id==='role-query'){U.jobQuery=x.value;U.fid=null;draw();return}
+if(x.id==='peer-query'){U.peerQuery=x.value;draw();return}
+if(x.id==='peer-input'){drafts.set(U.peer,x.value);$('[data-a=sendPeer]',P.me).disabled=!!U.sendingPeer||!x.value.trim();return}
 if(x.id==='person-query'){C.query=x.value;draw();return}
 if(x.id==='job-url'){C.url=x.value;if(C.loading||C.source||C.jobs){clearSource();C.jd='';C.jobs=null;draw()}return}
 if(x.id==='job-filter'){C.filter=x.value;filterJobs();return}

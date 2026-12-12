@@ -59,3 +59,6 @@ Claim each piece on the bus before starting it.
 7. Register with a CV, confirm the extracted display name, choose interests and hobbies, and preview the public card with optional X, LinkedIn and GitHub links. Compare suggested people by shared interests. Application history is private to the candidate and the receiving employer.
 8. Explore without verification, then verify the candidate before starting an application and the employer before publishing or reopening a challenge. Use the explicitly labelled local simulation for the hackathon.
 9. Compare an engineering submission with a GTM plan. Open the repository and live demo or inspect the target customer, outreach copy and success metric next to the uploaded plan.
+10. In People, browse matches, send a request, accept an incoming request and open a conversation from Connected people. Reload to see the same connections and chat. Sample profile social icons are illustrative.
+11. Browse the built-in startup job snapshots, open the original posting, and compare the custom Tryout exercises suggested for two different CVs. Reset the demo to confirm the starter catalogue remains available.
+12. Bookmark a challenge from the mobile list, open Saved after reloading, and remove it from the detail view. Bookmarks stay private to that browser.

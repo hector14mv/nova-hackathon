@@ -18,9 +18,17 @@ Two connected platforms in one page:
 
 Enter from the landing page to register. Candidate registration starts with a CV file, pasted text or an explicit sample. Confirm or edit the name suggested from the CV header. Choose areas and hobbies, then optionally add X, LinkedIn and GitHub usernames or profile links. The CV is parsed in the browser. Keeping its text across visits is opt-in. Attaching it to a particular submission saves a separate local snapshot.
 
-The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab ranks cards by shared interests and hobbies, with one additional point for overlap in both groups. It shows the reasons for the match and lets the user bookmark contacts. Self-reported cards are independent of identity checks. No application, decision, rating or CV is part of the directory.
+The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab ranks cards by shared interests and hobbies, with one additional point for overlap in both groups. It shows shared interests and lets members exchange connection requests. Only accepted connections can chat. Self-reported cards are independent of identity checks. No application, decision, rating or CV is part of the directory.
 
-For two-person demos, use two browser profiles on the same dev server. Publish one card, select an overlapping interest in the second profile and refresh People. Uncheck sharing and save to withdraw. The directory uses in-memory storage with a 24-hour lifetime. Restarting the process loses the directory. Separate serverless instances do not share it. The standalone artifact can show sample matches only.
+For a solo demo, accept a sample request or use **Simulate acceptance** on a sent request. Mock profile social icons are illustrative. Sample conversations and requests persist in browser storage until reset. Simulated replies are scripted.
+
+For a two-person demo, use separate browser profiles on the same dev server. Publish both cards, connect in People, accept under Requests, then message from Connected people. People refreshes every five seconds while open. Each browser holds a private bearer token. The dev server retains public cards, relationships and the last 100 messages per pair in the ignored local file `.tryout-network.json`. Editing a shared card renews its 24-hour lifetime. Withdrawal or expiry removes associated requests and conversations. The file is unencrypted, so use fictional data. Serverless instances only keep in-memory state. The standalone artifact supports sample contacts.
+
+## Startup catalogue and saved challenges
+
+The standalone build includes 18 additional job snapshots from nine startups, with original posting links, fictional exercises and bilingual submission materials. Availability may change. The companies have not commissioned these exercises. The catalogue survives a demo reset.
+
+After registration, **For you** prioritises selected fields, matching résumé keywords and time fit. Outside selected fields, two overlapping skills are required. The reasons are shown on the card. **All** supports company and role search plus filters. Bookmark from the list or detail view and open **Saved** to see the newest saves first. Saving does not start the timer. Saved IDs are private to the current browser and disappear on reset.
 
 ## Verification
 
