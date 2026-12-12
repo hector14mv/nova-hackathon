@@ -1,4 +1,5 @@
 // Run against the built HTML, with no external requests or access to a physical camera.
+import { createNetwork } from '../api/network.js';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -152,6 +153,24 @@ try{
   await q.click('#v-net');
   assert.equal(await q.locator('.memberPanel').first().locator('.socialIcon[role=img]').count(),3);
   assert.equal(await q.locator('[data-a=bookmark]').count(),0);
+  await q.click('#people-map');
+  assert.equal(await q.locator('.mapNode').count(),15);
+  await q.click('#node-demo1');
+  assert.match(await q.innerText('.mapCardHead'),/Leo Torres/);
+  assert.match(await q.innerText('.mapPeers'),/Sara Costa/);
+  await q.click('.mapPeers [data-v=demo7]');
+  assert.match(await q.innerText('.mapCardHead'),/Sara Costa/);
+  await q.click('#openPeerdemo7-profile');
+  await q.waitForSelector('#peer-input');
+  await q.click('#people-map');
+  await q.fill('#map-query','leon');
+  assert.match(await q.innerText('.mapCardHead'),/Alba León/);
+  await q.click('#mapClear');
+  await q.click('[data-a=mapTopics]');
+  assert.ok(await q.locator('.mapLayer .affinity').count());
+  await q.click('[data-a=mapZoom][data-v="1"]');
+  assert.match(await q.getAttribute('.mapLayer','style'),/1.2/);
+  await q.click('#people-discover');
   // Explore the directory, including punctuation and diacritics.
   await q.fill('#member-query','leon');
   assert.equal(await q.locator('.directoryRow').count(),1);
@@ -217,6 +236,98 @@ try{
   await q.click('#peerOptions');await q.click('#disconnectPeerdemo1');await q.click('#disconnectPeerdemo1');
   assert.equal(await q.locator('#openPeerdemo1').count(),0);
   console.log('Passed requests, mock chat, persistence and mobile full-screen composer');
+
+  // Three independent browser sessions and an isolated in-memory network.
+  const network=createNetwork();
+  const joinNetwork=async(name,visible)=>{
+    const page=await open();
+    await page.route('**/api/network',route=>{
+      const body=route.request().postDataJSON();
+      assert.doesNotMatch(JSON.stringify(body),/Vela CX|BigQuery/);
+      const response={writeHead(status){this.status=status},end(payload){this.body=payload}};
+      network({method:'POST',headers:{'content-type':'application/json'},body},response);
+      return route.fulfill({status:response.status,body:response.body,contentType:'application/json'});
+    });
+    await page.click('#inme');await page.click('[data-join=sampleCV]');await page.click('[data-join=continue]');
+    await page.fill('#join-name',name);await page.click('[data-key=hMusic]');
+    await page.check('[data-join-field=share]');
+    assert.equal(await page.isChecked('[data-join-field=mapVisible]'),false);
+    if(visible)await page.check('[data-join-field=mapVisible]');
+    await page.click('[data-join=save]');await page.click('[data-join=close]');await page.click('#v-net');
+    return page;
+  };
+  const ada=await joinNetwork('Ada Example',false);
+  const tom=await joinNetwork('Tom Example',true);
+  const kim=await joinNetwork('Kim Example',true);
+  async function connectTo(from,to,recipient){
+    await from.click('#people-discover');await from.click('#refreshPeople');
+    await from.fill('#member-query',recipient);
+    await from.click('.quickPeer [data-a=requestPeer]');
+    await to.click('#refreshPeople');await to.click('#people-requests');
+    await to.fill('#member-query','Tom Example');await to.click('.quickPeer [data-a=acceptPeer]');
+    await to.waitForSelector('#people-connected[aria-pressed=true]');
+  }
+  await connectTo(tom,ada,'Ada Example');await connectTo(tom,kim,'Kim Example');
+  await ada.click('#refreshPeople');await ada.click('#people-map');
+  await ada.waitForSelector('.mapLayer .indirect');
+  assert.equal(await ada.locator('.mapNode').count(),3);
+  assert.match(await ada.innerText('.mapCardHead'),/Kim Example/);
+  assert.match(await ada.innerText('.mapPeers'),/Tom Example/);
+  await kim.click('#editCard');await kim.uncheck('[data-join-field=mapVisible]');await kim.click('[data-join=save]');
+  await kim.waitForSelector('#people-map');
+  await ada.click('#refreshPeople');await ada.waitForSelector('.mapLayer .indirect',{state:'detached'});
+  assert.equal(await ada.locator('.mapLayer .direct').count(),1);
+  await Promise.all([ada.close(),tom.close(),kim.close()]);
+  console.log('Passed three-user network map, consent withdrawal and public card separation');
+
+  const portfolio=await open('#candidate');
+  await apply(portfolio);
+  await portfolio.click('#v-prof');
+  assert.equal(await portfolio.locator('#career-experience li').count(),2);
+  assert.match(await portfolio.innerText('#career-education'),/Universitat/);
+  assert.doesNotMatch(await portfolio.innerText('#career-bio'),/SQL|Vela CX/);
+  await portfolio.click('#career-bio button');
+  await portfolio.fill('#about','My personal bio.');
+  await portfolio.click('#saveCareer');
+  await portfolio.click('#openCV');
+  assert.match(await portfolio.inputValue('#resume-source'),/Vela CX/);
+  assert.doesNotMatch(await portfolio.inputValue('#resume-source'),/My personal bio/);
+  await portfolio.click('#closeCV');
+  await portfolio.check('#remember');
+  await portfolio.reload();
+  await portfolio.click('#v-prof');
+  assert.match(await portfolio.innerText('.careerBio'),/My personal bio/);
+  await portfolio.click('#career-experience button');
+  await portfolio.fill('#career-org-0','Corrected company');
+  await portfolio.click('#saveCareer');
+  assert.match(await portfolio.innerText('#career-experience'),/Corrected company/);
+  for(const width of [390,960,1280,1440]){
+    await portfolio.setViewportSize({width,height:820});
+    assert.equal(await portfolio.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+  }
+  await portfolio.uncheck('#remember');
+  assert.doesNotMatch(await portfolio.evaluate(()=>localStorage.getItem('tryout-me')),/Corrected company|Vela CX|My personal bio/);
+  await portfolio.click('#v-feed');
+  await portfolio.click('[data-a=scope][data-v="0"]');
+  await portfolio.fill('#role-query','Prosper');
+  await portfolio.click('.filterpanel summary');
+  await portfolio.selectOption('#filter-type','product');
+  await portfolio.click('[data-a=scope][data-v="1"]');
+  assert.equal(await portfolio.inputValue('#role-query'),'Prosper');
+  assert.equal(await portfolio.inputValue('#filter-type'),'product');
+  assert.ok(await portfolio.locator('.listing').count());
+  await portfolio.fill('#role-query','nothing-matches');
+  assert.equal(await portfolio.locator('.listing').count(),0);
+  await portfolio.click('#resetfilters');
+  assert.equal(await portfolio.inputValue('#role-query'),'');
+  await portfolio.click('[data-a=scope][data-v="0"]');
+  await portfolio.click('#fbcn');
+  await portfolio.click('[data-a=start]');
+  await portfolio.check('#attach');
+  assert.match(await portfolio.inputValue('#cv-body'),/Vela CX/);
+  assert.doesNotMatch(await portfolio.inputValue('#cv-body'),/My personal bio|Corrected company/);
+  await portfolio.close();
+  console.log('Passed map navigation, editable career sections, attachment separation and For You filters');
 
   for(const [cv,field,expected] of [
     ['Valeria Cruz\nFrontend engineer, React, APIs, Jest and TypeScript','eng',/Ingeniería/],

@@ -1,6 +1,15 @@
 // Candidate platform.
-const old=load('tryout-v3',{})?.me,me={id:'p'+Math.random().toString(36).slice(2,10),name:'Noa Prieto',about:b('Estudio Ingeniería de Telecomunicación en la UPC. En mis prácticas de análisis de datos en Vela CX clasifiqué 340 llamadas de soporte. Usé SQL para estudiar abandonos en agentes de voz con IA. Busco mi primer puesto de producto en Barcelona.','I study Telecommunications Engineering at UPC. During my data analytics internship at Vela CX I classified 340 support calls. I used SQL to study dropouts in AI voice agents. I am looking for my first product role in Barcelona.'),areas:['product','data'],tags:['sql','voice','analytics','ai'],hours:2,known:SROLES.map(c=>c.id),...(old&&Array.isArray(old.tags)&&Array.isArray(old.areas)?old:{}),...load('tryout-me',{})};
-const apps=load('tryout-apps',{}),keepMe=()=>{saveL('tryout-me',me.remember?me:{...me,about:''});saveL('tryout-apps',apps)};keepMe();
+const old=load('tryout-v3',{})?.me,me={id:'p'+Math.random().toString(36).slice(2,10),name:'Noa Prieto',areas:['product','data'],tags:['sql','voice','analytics','ai'],hours:2,known:SROLES.map(c=>c.id),...(old&&Array.isArray(old.tags)&&Array.isArray(old.areas)?old:{}),...load('tryout-me',{})};
+// Older profiles used the application document as the About field.
+me.cvText??=L(me.about);
+delete me.about;
+me.career??=parseResume(me.cvText);
+const apps=load('tryout-apps',{}),keepMe=()=>{
+  const {cvText,career,...account}=me;
+  saveL('tryout-me',me.remember?me:account);
+  saveL('tryout-apps',apps);
+};
+keepMe();
 const readingCV=new WeakSet();
 addEventListener('storage',e=>{
   if(e.key==='tryout-apps'&&e.newValue){
@@ -24,6 +33,8 @@ if(!window.claude && (apps.fellow?.example || !me.registered && me.name==='Noa P
   keepMe();
 }
 function localProfile(value){
+  me.cvText=value.trim();
+  me.career=parseResume(me.cvText);
   me.tags=Object.keys(WORDS).filter(k=>WORDS[k].test(value));
   me.areas=Object.keys(AREA).filter(k=>AREA[k].some(q=>me.tags.includes(q)));
   if(/product manager|producto|product owner/i.test(value))me.areas.push('product');
@@ -70,8 +81,7 @@ return top(t('timeline'))+`<div class="feed ${U.detail?'detail':''}"><div class=
 ${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${esc(c.co)}.`:`${t('rby')} ${date(s)}.`}</p>`:s.st==2?`${thread(s,c,'me')}<h3 style="margin-top:18px">${t('told')}</h3><blockquote>${esc(L(s.why))}</blockquote>`:`${thread(s,c,'me')}${demoNote(c)}<div class="form" style="margin-top:16px">${s.direct?`<p class="hint">${t('chatHint')}</p>`:s.acc||resumeOf(s)?'':`<p class="hint">${t('accp')}</p>`}${area('metxt','yourm',U.metxt||(s.direct||s.acc?'':t('accdef')),2)}<div>${btn('tell',s.direct||s.acc?'sendm':'acc','go')}</div></div>`}
 ${jobDetails(c)}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
 net:networkView,
-prof(){if(!me.registered)return cardSummary();return top(t('proh'),t('prop'))+cardSummary()+`<div class="two"><div class="sheet form"><div><label for="p-name">${t('name')}</label><input type="text" id="p-name" value="${esc(me.name)}"><p class="hint" style="margin-top:6px">${t('namep')}</p></div><div><label for="about">${t('about')}</label><textarea id="about" rows="5" placeholder="${t('aboutph')}">${esc(L(me.about))}</textarea></div><label class="consent"><input id="remember" type="checkbox" ${me.remember?'checked':''}>${t('rememberResume')}</label><div class="row"><label class="file">${t('upcv')}<input type="file" id="cvfile" accept=".pdf,.docx,.txt,.md"></label>${btn('local','scanCV','go')}${btn('readme',U.busy=='me'?'readingme':'readme','line','',U.busy)}</div><p class="hint">${t('cvHint')}</p>${msg(U)}${profileResult()}</div>
-<div class="sheet form"><div><span class="lab">${t('areas')}</span><div class="chips">${TYPES.map(k=>`<button id="ar${k}" data-a="area" data-v="${k}" ${press(me.areas.includes(k))}>${t(k)}</button>`).join('')}</div></div><div><span class="lab">${t('skills')}</span><div class="chips">${me.tags.map((k,i)=>`<span class="tag">${esc(tagL(k))}<button data-a="deltag" data-v="${i}" aria-label="${t('del')}: ${esc(tagL(k))}">×</button></span>`).join('')}</div><div class="q" style="margin:12px 0 0"><input type="text" id="newtag" aria-label="${t('newt')}" placeholder="${t('newt')}">${btn('addtag','addt')}</div></div><div><span class="lab">${t('myh')}</span>${opts([1,2,3],me.hours,'myh',n=>`${t('upto')} ${n} h`)}</div><div>${btn('gofeed','goFeed','go')}</div></div></div>`}};
+prof:professionalProfile};
 const steps=n=>`<ol class="steps">${['s1','s2','s3','s4'].map((k,i)=>`<li ${i==n?'aria-current="step"':''}>${i+1}. ${t(k)}</li>`).join('')}</ol>`;
 const FL=[0,
 (c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib"><p style="margin:0;font-weight:600">${t('tl')}</p><div class="clock" data-left></div><div style="height:22px"></div>${bibIn(c)}</div></div>`,
@@ -82,7 +92,7 @@ const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
 register(){beginRegistration('me',me.id)},
 editCard(){beginRegistration('me',me.id,false,'',true)},
-...socialActions,
+...socialActions,...careerActions,
 record:recordClip,
 async removefile(){
   const m=apps[U.app];if(!m.file||m.done||savingMedia.has(m))return;
@@ -104,15 +114,14 @@ toggleRole(id,button){
 },
 scope(v){goU({rec:+v,detail:false,fid:null})},resetfilters(){goU({filter:{},jobQuery:"",filtersOpen:false,fid:null})},
 view(v){goU({v,app:null,detail:false});if(v==='net'&&me.registered&&!window.claude)AU.refreshPeople()},
-pick(v){if(U.v==='prof'){U.rec=1;U.filter={}}if(!me.known.includes(v))me.known.push(v);keepMe();goU({v:'feed',fid:v,detail:true})},
+pick(v){if(U.v==='prof'){U.rec=1;U.filter={};U.jobQuery=''}if(!me.known.includes(v))me.known.push(v);keepMe();goU({v:'feed',fid:v,detail:true})},
 gofeed(){goU({v:'feed',app:null,fid:null,detail:false})},
 openm(v){goU({v:'mine',app:null,sid:v,detail:true})},
 area(v){const i=me.areas.indexOf(v);i<0?me.areas.push(v):me.areas.splice(i,1);U.fid=null;keepMe();draw()},deltag(v){me.tags.splice(+v,1);U.fid=null;keepMe();draw();$('#newtag',P.me).focus()},myh(v){me.hours=+v;U.fid=null;keepMe();draw()},
 addtag(){const i=$('#newtag',P.me),k=i.value.trim()&&canon(i.value.slice(0,30));i.value='';if(k&&!me.tags.includes(k))me.tags.push(k);U.fid=null;keepMe();draw();$('#newtag',P.me).focus()},
-local(){localProfile(L(me.about));draw();$('.recommend',P.me)?.scrollIntoView({block:'center'})},
-async readme(){const x=L(me.about).trim();if(x.length<15){U.msg='need1';draw();return}U.busy='me';U.msg='';draw();const v=await ask('profile',{about:x},me.hours);
-U.busy=0;if(x!==L(me.about).trim()){draw();return}U.fid=null;const tg=arr(v?.tags).map(s=>str(s,30)).filter(Boolean).map(canon);if(tg.length){me.tags=[...new Set(tg)].slice(0,8);const a=arr(v.areas).filter(k=>TYPES.includes(k));me.areas=a}
-else{localProfile(x)}keepMe();draw();$('.recommend',P.me)?.scrollIntoView({block:'center'})},
+async readme(){const x=me.cvText.trim();if(x.length<15){U.msg='need1';draw();return}U.busy='me';U.msg='';draw();const v=await ask('profile',{about:x},me.hours);
+U.busy=0;if(x!==me.cvText.trim()){draw();return}U.fid=null;const tg=arr(v?.tags).map(s=>str(s,30)).filter(Boolean).map(canon);if(tg.length){me.tags=[...new Set(tg)].slice(0,8);const a=arr(v.areas).filter(k=>TYPES.includes(k));me.areas=a}
+else{U.msg=why}keepMe();draw();$(tg.length?'.recommend':'.careerDoc',P.me)?.scrollIntoView({block:'center'})},
 async start(v){if(!await allowAction('me',me.id)||!['feed','mine'].includes(U.v)||U.join)return;if(!by(v)||all('subs')[sidOf(v)])return;if(by(v).off){goU({v:'feed',app:null});return}if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+windows[settings(c).deadline]*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
 async ex(){
   const c=by(U.app),m=apps[U.app],e=startupWork[U.app]||EXW[U.app]||EXW[c.type]||EXW.data;
@@ -127,7 +136,7 @@ if(!L(m.built).trim()||!validWork(c,m)||m.link&&!safeSite(m.link)){U.msg='missin
 if(!evidenceReady(c,m)){U.msg='reviewHint';draw();return}
 if(!await allowAction('me',me.id)||U.app!==id||m!==apps[id]||expired(m))return;
 if(m.attach&&(!m.cvName?.trim()||!m.cvText?.trim())){U.msg='cvRequired';draw();return}
-m.resume=m.attach?{name:m.cvName.trim(),cv:m.cvText.trim(),tags:[...new Set([...(m.cvText===L(me.about)?me.tags:[]),...Object.keys(WORDS).filter(k=>WORDS[k].test(m.cvText))])]}:null;
+m.resume=m.attach?{name:m.cvName.trim(),cv:m.cvText.trim(),tags:[...new Set([...(m.cvText===me.cvText?me.tags:[]),...Object.keys(WORDS).filter(k=>WORDS[k].test(m.cvText))])]}:null;
 // The first answer always requires a walkthrough, even for roles with no questions.
 m.qs=[b(...T.walkthrough),...c.qs];m.own=m.qs.length;
 if(!c.manual&&c.qs.length===1)m.qs.push(EXQ[1]);

@@ -83,6 +83,7 @@ function memberCard(card,shared=null){
           <div class="profileLinks">${socialIcons(card)}</div></div>
       </div>
     </div>
+    ${shared?peopleButton('locatePeer','mapOpen','graph','showOnMap',card.id):''}
     ${card.sample?`<p class="memberBio">${t('intro'+card.index)}</p>`:''}
     ${shared?interests(shared,'sharedTopics',true):''}
     ${interests(other,shared?.length?'peopleOther':'peopleTopics')}
@@ -136,17 +137,11 @@ function networkView(){
   const group=status=>allPeople.filter(x=>relation(x.person.id)?.status===status);
   const received=group('received'),sent=group('sent'),friends=group('connected');
   const tab=U.peopleTab||'discover';
-  const tabs=[['discover','peopleDiscover'],['requests','peopleRequests',received.length],['connected','peopleConnected',friends.length],['chats','peopleChats',unreadPeers()]];
-  const panel=tab==='chats'?peerChats(friends.map(x=>x.person)):directory(tab==='requests'?[...received,...sent]:tab==='connected'?friends:group(undefined),tab);
+  const tabs=[['discover','peopleDiscover'],['map','mapView'],['requests','peopleRequests',received.length],['connected','peopleConnected',friends.length],['chats','peopleChats',unreadPeers()]];
+  const panel=tab==='map'?peopleMap(allPeople):tab==='chats'?peerChats(friends.map(x=>x.person)):directory(tab==='requests'?[...received,...sent]:tab==='connected'?friends:group(undefined),tab);
   return `<header class="peopleTitle"><h1>${t('net')}</h1>
-    <div class="communityTools">${tabs.map(([id,label,n])=>`<button data-a="peopleTab" id="people-${id}" data-v="${id}" ${press(id===tab)}><span>${id==='connected'?`<span class="fullTab">${t(label)}</span><span class="shortTab">${t('shortContacts')}</span>`:t(label)}</span>${badge(n)}</button>`).join('')}</div>
+    <div class="communityTools">${tabs.map(([id,label,n])=>`<button data-a="peopleTab" id="people-${id}" data-v="${id}" ${press(id===tab)}>${id==='map'?icon('graph'):''}<span>${id==='connected'?`<span class="fullTab">${t(label)}</span><span class="shortTab">${t('shortContacts')}</span>`:t(label)}</span>${badge(n)}</button>`).join('')}</div>
     <div class="row">${peopleButton('refreshPeople','networkRefresh','refresh','compactIcon')}${peopleButton('editCard','changeCard','edit','line')}</div></header>
     ${U.peopleAlert||networkError?`<p class="note" role="status">${t(U.peopleAlert||'networkFail')}</p>`:''}
     <section class="peopleContent">${panel}</section>${tab==='chats'?'':`<p class="hint">${t('peopleNote')} ${t('directoryNotice')}</p>`}`;
-}
-
-function cardSummary(){
-  if(!me.registered)return top(t('profileEmpty'),'',btn('register','joinTryout','go'));
-  return `<div class="profileStrip">${memberCard(me.card)}<div class="form"><b>${t(me.networkPending?'peerReconcile':me.sharedUntil>Date.now()?'profileShared':'profilePrivate')}</b>
-    <p class="hint">${t('neverShow')}</p><div class="row">${btn('editCard','changeCard','line')}${statusControl('me',me.id)}</div></div></div>`;
 }

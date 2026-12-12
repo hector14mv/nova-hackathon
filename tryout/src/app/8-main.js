@@ -48,8 +48,8 @@ function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co);if(l&&U.app)
 }
 function draw(){document.documentElement.lang=lang;const h=location.hash.slice(1),wide=innerWidth>=900;route=h=='both'&&wide?'both':h=='company'||h=='both'?'co':h=='candidate'?'me':'home';document.body.className=route;
 for(const p in P){const on=route==p||route=='both'&&p!='home',el=P[p];el.hidden=!on;if(!on){if(last[p])$$('audio,video',el).forEach(m=>m.pause());last[p]='';continue}const x=HTML[p]();if(x===last[p])continue;
-const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id,sel=a&&a.matches('textarea,input[type=text]')?[a.selectionStart,a.selectionEnd]:null,nt=$('#newtag',el)?.value,y=el.scrollTop;
-$$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;const log=$('#peer-log',el);if(log)log.scrollTop=log.scrollHeight;if(p==='co'){bindPlayer();filterJobs()}last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
+const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id,sel=a&&a.matches('textarea,input[type=text]')?[a.selectionStart,a.selectionEnd]:null,nt=$('#newtag',el)?.value,y=el.scrollTop,jobs=$('.jobResults',el)?.scrollTop;
+$$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;const log=$('#peer-log',el);if(log)log.scrollTop=log.scrollHeight;if(p==='co'){bindPlayer();filterJobs()}last[p]=x;el.scrollTop=y;if(jobs&&$('.jobResults',el))$('.jobResults',el).scrollTop=jobs;if(nt&&$('#newtag',el))$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
 const key=p=='co'?[C.v,C.rid,C.sid,!!C.res,C.busy].join():p=='me'?[U.v,U.app,apps[U.app]?.step,apps[U.app]?.qi,U.fid,U.sid].join():'';if(views[p]&&views[p]!=key&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('main',el)?.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});views[p]=key||'h';
 const li=$('.people',el),se=$('.people [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-4}tick()}
 const go=h=>{sure=0;location.hash=h;
@@ -69,9 +69,11 @@ if(e.key==='Enter'&&e.target.id==='job-url'&&!C.loading){AC.fetchJob();return}if
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
 if(d.joinField){const f=joinOwner(x.closest('.pane').id).join;if(!f)return;
  f[d.joinField]=x.type==='checkbox'?x.checked:x.value;
+ if(d.joinField==='share'){if(!f.share)f.mapVisible=false;draw();return}
  if(d.joinField==='name')f.nameEdited=!!x.value.trim();
  if(d.joinField==='cv'){f.example=false;f.filename=''}return}
 if(x.id==='role-query'){U.jobQuery=x.value;U.fid=null;draw();return}
+if(x.id==='map-query'){U.mapQuery=x.value;U.mapPage=0;U.mapId=null;resetMapView();draw();return}
 if(x.id==='member-query'){U.memberQuery=x.value;U.memberId=null;draw();return}
 if(x.id==='peer-query'){U.peerQuery=x.value;draw();return}
 if(x.id==='peer-input'){drafts.set(U.peer,x.value);$('[data-a=sendPeer]',P.me).disabled=!!U.sendingPeer||!x.value.trim();return}
@@ -79,7 +81,11 @@ if(x.id==='person-query'){C.query=x.value;draw();return}
 if(x.id==='job-url'){C.url=x.value;if(C.loading||C.source||C.jobs){clearSource();C.jd='';C.jobs=null;draw()}return}
 if(x.id==='job-filter'){C.filter=x.value;filterJobs();return}
 if(x.id=='jd'){C.jd=x.value;if(C.loading){clearSource();draw()}if(C.ex!=null){C.ex=null;$('#ready',P.co)?.remove();$$('[data-a=exj]',P.co).forEach(q=>q.ariaPressed='false')}}
-else if(x.id=='about'){me.about=x.value;keepMe()}else if(x.id=='p-name'){me.name=x.value;keepMe()}
+else if(x.id==='resume-source'){U.cvDraft=x.value}
+else if(d.career){
+ const target=d.index===undefined?U.editCareer:U.editCareer.items[d.index];
+ target[d.career]=x.value;
+}
 else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
 else if(d.e){if(d.e==='q'||d.e==='look'){
   C.res[d.e==='q'?'qs':'look']=x.value.split(/\n/).map(v=>v.trim()).filter(Boolean);
@@ -96,18 +102,21 @@ else if(d.e){if(d.e==='q'||d.e==='look'){
 $('#poster',P.co).innerHTML=bibTop(C.res)}
 else if(d.m){apps[U.app][d.m]=x.value;keepMe()}
 else if('say'in d){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:x.value,s:0};keepMe();$('#next',P.me).disabled=expired(m)||savingMedia.has(m)||!answered(by(U.app),m,m.qi)}});
+document.addEventListener('toggle',e=>{
+ if(e.target.isConnected&&e.target.matches('.filterpanel'))U.filtersOpen=e.target.open;
+},true);
 document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){C.join=null;clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,query:'',reviewFilter:'',v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
 if(x.id==='person-status'){C.reviewFilter=x.value;draw();return}
 if(x.dataset.filter){
  const key=x.dataset.filter;U.filter??={};U.filtersOpen=true;U.fid=null;
- if(key==='city'){me.city=x.value;keepMe()}else U.filter[key]=x.type==='checkbox'?x.checked:x.value;
+ if(key==='city'){me.city=x.value;if(!me.city)U.filter.near=false;keepMe()}else U.filter[key]=x.type==='checkbox'?x.checked:x.value;
  if(key==='near'&&x.checked)U.filter.office='';
  if(key==='office'&&x.value)U.filter.near=false;
  draw();return
 }
-if(x.id==='remember'){me.remember=x.checked;keepMe();return}
+if(x.id==='remember'){me.remember=x.checked;keepMe();draw();return}
 if(x.id==='attach'){
-  const m=apps[U.app];m.attach=x.checked;m.cvText??=L(me.about);m.cvName??=me.name;keepMe();draw();return
+  const m=apps[U.app];m.attach=x.checked;m.cvText??=me.cvText;m.cvName??=me.name;keepMe();draw();return
 }
 if(!f)return;
 if(x.id==='join-cvfile'){U.join.example=false;await readRegistrationCV(f);return}
@@ -122,7 +131,7 @@ if(x.id==='draftfile'){
   try{if(f.size>50000)throw Error('Size');acceptDraft(JSON.parse(await f.text()))}
   catch{C.msg='invalidJSON';draw()}return
 }
-const S=x.id=='jdfile'?C:U;S.msg='';try{const s=await readFile(f);if(S==C){clearSource();C.jobs=null;C.url='';C.jd=s}else{me.about=s;localProfile(s)}}catch(err){console.warn('file',err?.message);S.msg='nofile'}draw();if(x.id==='cvfile'&&U.msg==='localCV')$('.recommend',P.me)?.scrollIntoView({block:'center'})});
+const S=x.id=='jdfile'?C:U;S.msg='';try{const s=await readFile(f);if(S==C){clearSource();C.jobs=null;C.url='';C.jd=s}else{U.cvDraft=s}}catch(err){console.warn('file',err?.message);S.msg='nofile'}draw()});
 addEventListener('hashchange',draw);addEventListener('resize',()=>{if(location.hash=='#both')draw()});
 addEventListener('storage',e=>{if(e.key==='tryout-theme'){setTheme(load('tryout-theme',''));draw()}if(e.key=='tryout-lang'&&e.newValue){lang=e.newValue;draw()}});
 const beat=setInterval(tick,250);

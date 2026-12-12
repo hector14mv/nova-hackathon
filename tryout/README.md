@@ -18,9 +18,15 @@ Two connected platforms in one page:
 
 Enter from the landing page to register. Candidate registration starts with a CV file, pasted text or an explicit sample. Confirm or edit the name suggested from the CV header. Choose areas and hobbies, then optionally add X, LinkedIn and GitHub usernames or profile links. The CV is parsed in the browser. Keeping its text across visits is opt-in. Attaching it to a particular submission saves a separate local snapshot.
 
+In **Profile**, review and edit the short bio, dated roles, education, skills and languages. The local parser looks for Spanish or English headings and readable text. Missing or unusual sections may need manual corrections. The About field never falls back to the full document. Editing these fields leaves the original résumé text intact. Opt in under **My résumé** to keep both the text and the extracted details across reloads. **All** and **For you** share search and filters. Saved challenges remain independent.
+
 The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab ranks cards by shared interests and hobbies, with one additional point for overlap in both groups. It shows shared interests and lets members exchange connection requests. Only accepted connections can chat. Self-reported cards are independent of identity checks. No application, decision, rating or CV is part of the directory.
 
 Search People by name, location, role or interest. On desktop the selected profile stays beside the results. On a phone, tap a name to open the full profile and use the back button to return to the same scroll position. Fictional profiles include an introductory note and a conversation topic. Their [generated portraits](src/people-art.md) are embedded in the build. Live profiles use initials and their opt-in public fields.
+
+Open **People → Map** or select **Show on map** on a profile. Hover over a person to highlight their neighbours, click to inspect mutual contacts, or follow a contact to open chat. Toggle shared interests to display affinities as dashed lines. Sample links are fictional and separate from the live network.
+
+To demonstrate a mutual connection, use three browser profiles on the same server. Connect A to B and B to C. Both B and C must opt into map visibility when publishing their cards for A to see the B–C connection. This permission defaults to off. The server returns only accepted pairs with at least one endpoint directly connected to the viewer. Withdrawing either permission hides that pair on the next refresh.
 
 For a solo demo, accept a sample request or use **Simulate acceptance** on a sent request. Mock profile social icons are illustrative. Sample conversations and requests persist in browser storage until reset. Simulated replies are scripted.
 

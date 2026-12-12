@@ -53,7 +53,7 @@ export function createNetwork({file,now=Date.now}={}){
           hobbies:choices(profile.hobbies),x:text(profile.x,15),linkedin:text(profile.linkedin,100),github:githubHandle(profile.github)};
         if(card.github===null||!card.name||!card.areas.length||!card.hobbies.length)return send(400);
         if(!people.has(id)&&people.size>=300)return send(429);
-        people.set(id,{card,until:now()+864e5});
+        people.set(id,{card,mapVisible:profile.mapVisible===true,until:now()+864e5});
       }else if(action!=='list'){
         if(!people.has(id)||!people.has(peer)||peer===id)return send(403);
         const key=pairKey(id,peer),edge=next.get(key);
@@ -85,7 +85,15 @@ export function createNetwork({file,now=Date.now}={}){
         relations[mine?edge.to:edge.from]={status:edge.connected?'connected':mine?'sent':'received',
           messages:edge.messages.map(({id:key,at,text,sender})=>({id:key,at,text,mine:sender===id}))};
       }
-      send(200,{cards:[...cards.values()].map(v=>v.card).filter(c=>c.id!==id),relations,until:cards.get(id)?.until||0});
+      // Show accepted, mutually opted-in edges one hop from a direct contact.
+      // Sorted pairs omit who initiated each connection.
+      const links=[];
+      for(const {from,to,connected} of edges.values()){
+        if(!connected||from===id||to===id)continue;
+        if(!cards.get(from)?.mapVisible||!cards.get(to)?.mapVisible)continue;
+        if(relations[from]?.status==='connected'||relations[to]?.status==='connected')links.push([from,to].sort());
+      }
+      send(200,{links,cards:[...cards.values()].map(v=>v.card).filter(c=>c.id!==id),relations,until:cards.get(id)?.until||0});
     }catch(error){send(error.code?503:400)}
   };
 }

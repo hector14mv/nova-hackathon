@@ -1,5 +1,64 @@
 // Every visible string, Spanish first.
 const T={
+mapView:['Mapa','Map'],
+mapConsent:['Mostrar una conexión a los contactos de cualquiera de los dos solo si ambos damos permiso.','Let either person’s contacts see our connection on the map only if we both opt in.'],
+mapSearch:['Buscar nombre, rol o interés','Search names, roles or interests'],
+mapDirect:['Tus contactos','Your connections'],
+mapSecond:['Otras conexiones','Other connections'],
+mapAffinity:['Intereses comunes','Shared interests'],
+mapMutual:['Contactos en común','Mutual connections'],
+mapSelected:['Selección','Selected'],
+mapTopicAction:['Mostrar intereses comunes','Show shared interests'],
+chooseCity:['Elige ciudad','Choose city'],
+mapOthers:['Conecta con','Connected to'],
+mapYou:['Tú','You'],
+mapPlus:['Acercar','Zoom in'],
+mapMinus:['Alejar','Zoom out'],
+mapFit:['Centrar mapa','Reset view'],
+mapDemo:['Red de ejemplo','Sample network'],
+mapLive:['Comunidad','Community'],
+mapExplain:['Los vínculos de esta red son ficticios.','These connections are fictional.'],
+mapLiveNote:['Solo verás conexiones entre terceros si ambos lo permiten y conoces a uno de ellos.','You only see links between others if both allow it and one is your contact.'],
+mapNoLink:['Sin contactos en común visibles.','No visible mutual connections.'],
+mapOpen:['Ver en el mapa','Show on map'],
+mapPan:['Arrastra para explorar','Drag to explore'],
+mapMore:['Más personas','More people'],
+mapPrevious:['Personas anteriores','Previous people'],
+
+careerTitle:['Titular profesional','Professional headline'],
+careerIntro:['Sobre mí','About me'],
+careerWork:['Experiencia','Experience'],
+careerStudy:['Formación','Education'],
+careerSkills:['Habilidades','Skills'],
+careerLang:['Idiomas','Languages'],
+careerEdit:['Editar','Edit'],
+careerSave:['Guardar cambios','Save changes'],
+careerCancel:['Cancelar','Cancel'],
+careerDegree:['Titulación','Degree'],
+careerOrg:['Empresa','Company'],
+careerSchool:['Centro','Institution'],
+careerRole:['Puesto','Role'],
+careerPeriod:['Periodo','Dates'],
+careerDetail:['Descripción','Description'],
+careerAdd:['Añadir entrada','Add entry'],
+careerComma:['Separa los elementos con comas.','Separate items with commas.'],
+careerDoc:['Mi CV','My résumé'],
+careerSource:['Ver o actualizar CV','View or update résumé'],
+careerUpload:['Subir CV','Upload résumé'],
+careerApply:['Actualizar perfil','Update profile'],
+careerNotice:['Al actualizar, sustituirás los datos profesionales y las sugerencias por los del nuevo CV. Tu tarjeta de People seguirá igual.','Updating replaces your career details and suggestions using this résumé. Your People card stays the same.'],
+careerOnce:['Solo en esta sesión','This session only'],
+careerKept:['Guardado en este navegador','Saved in this browser'],
+careerMissing:['Sube tu CV para completar el perfil.','Upload your résumé to fill out your profile.'],
+careerEmpty:['Añade tus datos o importa un CV.','Add your details or import a résumé.'],
+careerSession:['Para conservar estos cambios al recargar, activa el guardado en Mi CV.','To keep changes after reloading, enable saving in My résumé.'],
+careerPrivate:['Solo tú ves estas secciones. Tú eliges si adjuntas el CV al aplicar.','Only you see these sections. You choose whether to attach your résumé when applying.'],
+careerPreferences:['Mis preferencias','My preferences'],
+careerNetwork:['Mi tarjeta de People','My People card'],
+careerTags:['Temas para recomendarte retos','Topics for challenge matching'],
+careerAnalyze:['Ajustar recomendaciones con Claude','Refine matches with Claude'],
+careerReview:['Perfil actualizado. Revisa los datos extraídos.','Profile updated. Check the extracted details.'],
+
 shortContacts:['Contactos','Contacts'],
 peopleLookup:["Nombre, ciudad o interés", "Name, city or interest"],
 peopleBack:["Volver a la lista", "Back to people"],
@@ -108,12 +167,44 @@ verifyBeforeStart:['Verificarme para empezar','Verify to start'],
 verifyBeforePublish:['Verificar empresa para publicar','Verify company to publish'],
 gateLead:['El plazo solo empieza cuando aceptas el reto después de verificarte.','The clock only starts when you accept the challenge after verification.'],
 
-rememberResume:['Guardar el texto del CV en este navegador para futuras candidaturas','Keep résumé text in this browser for future applications'],
+rememberResume:['Guardar el CV y el perfil extraído en este navegador','Keep my résumé and extracted profile in this browser'],
 directoryNotice:['Las tarjetas son opcionales y sus datos los escribe cada persona. No acreditan una identidad.','Cards are optional and self-reported. They do not prove identity.'],
 pdfView:['Abrir PDF','Open PDF'],
 
 socialGH:['GitHub','GitHub'],socialX:['X','X'],socialLI:['LinkedIn','LinkedIn'],
-exampleResume:['Noa Prieto. Estudio Telecomunicaciones en Barcelona. Analicé 340 llamadas de soporte con SQL. Quiero trabajar en producto e IA.','Noa Prieto. I study Telecommunications in Barcelona. I analysed 340 support calls with SQL. I want to work in product and AI.'],
+exampleResume:[`Noa Prieto
+Analista de producto · Barcelona
+
+Perfil
+Estudio Telecomunicaciones en la UPC y me interesa cómo la IA puede mejorar la atención al cliente. Busco mi primer puesto en producto.
+
+Experiencia
+Analista de datos en prácticas | Vela CX | Feb 2026 – Jul 2026
+Clasifiqué 340 llamadas de soporte y usé SQL para identificar dónde se interrumpían las conversaciones con agentes de voz.
+Coordinadora de eventos | UPC Product Club | Sep 2024 – Ene 2026
+Organicé seis talleres sobre experimentos de producto para estudiantes de ingeniería.
+
+Formación
+Grado en Ingeniería de Telecomunicación | Universitat Politècnica de Catalunya | 2023 – 2027
+
+Habilidades: SQL, BigQuery, Excel, Figma
+Idiomas: Español nativo, Catalán nativo, Inglés C1`,`Noa Prieto
+Product Analyst · Barcelona
+
+Summary
+I study Telecommunications at UPC and explore how AI can improve customer support. I’m looking for my first product role.
+
+Experience
+Data Analyst Intern | Vela CX | Feb 2026 – Jul 2026
+I classified 340 support calls and used SQL to identify where conversations with voice agents broke down.
+Events Coordinator | UPC Product Club | Sep 2024 – Jan 2026
+I organised six workshops on product experiments for engineering students.
+
+Education
+BSc Telecommunications Engineering | Universitat Politècnica de Catalunya | 2023 – 2027
+
+Skills: SQL, BigQuery, Excel, Figma
+Languages: Native Spanish, Native Catalan, English C1`],
 
 startCV:["Empecemos por tu CV", "Start with your résumé"],
 cvLead:["Lo leemos en tu navegador para sugerirte áreas de interés y retos.", "We read it in your browser to suggest interests and challenges."],
@@ -246,7 +337,7 @@ hrTech:["Talento", "Talent"],
 techFirm:["Tecnología", "Technology"],
 consumer:["Consumo", "Consumer"],
 financeSector:["Finanzas", "Finance"],
-allOptions:["Todas las opciones", "Any"],
+allOptions:["Todas", "Any"],
 myCity:["Mi ciudad", "My city"],
 nearby:["Solo en mi ciudad", "Only in my city"],
 clearFilters:["Quitar filtros", "Clear filters"],
