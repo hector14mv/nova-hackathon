@@ -6,7 +6,13 @@ Two connected platforms in one page:
 - **Candidate** (`#candidate`): challenges that fit a profile, submission with video or written answers, replies, people who solved the same.
 - **Both side by side** (`#both`, from 900 px): for demos.
 
-A candidate is only a bib number until they accept to meet the company.
+## Walkthrough
+
+- In Company, select Product builder at Pedalea. Play a chapter for Irene, Omar or Júlia. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to Data analyst for Noa's example.
+- In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. A candidate may attach a name and a text snapshot of a résumé per application. Otherwise the interface shows a bib until acceptance. Written work and video may themselves identify a person.
+- On the web, use Both or two tabs of the same browser for the end-to-end demo. A phone and laptop do not share browser storage. The Noa inbox example is local only.
+- Fit notes for the three interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
+- Use fictional data only. Résumé snapshots and uploaded video stay local. Accepting an invitation shares the name in the submission. In a shared artifact, anyone with access may read the shared fields.
 
 ## The challenge
 
@@ -23,7 +29,8 @@ Prototype built at the Claude Community × Nova Hackathon, December 2026.
 | --- | --- |
 | `src/engine.js` | Prompts, validation of Claude's answers, dataset generator, code check, zip files |
 | `src/examples.js` | Four ready-made challenges that work without Claude. Three start from public postings at Karumi, Prosper AI and Shakers, read on 2026-12-12. These companies do not take part and every example is marked unofficial |
-| `src/page.html` | Page shell and styles |
+| `src/page.html`, `src/workspace.css` | Page shell and styles |
+| `src/interviews.json`, `src/app/5-levels.js` | Embedded demo MP3s and 25 Hz speech envelopes, keyed by bib, language and chapter |
 | `src/app/` | The interface, Spanish and English: text, sample data, shared store, company, candidate. `build.mjs` joins them in file name order |
 | `api/claude.js` | Calls the Claude API (`claude-opus-5-5`). Builds the prompts itself, so it is not an open proxy |
 | `build.mjs` | Puts everything in `public/index.html`. The same file works as a Claude artifact |

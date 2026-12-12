@@ -53,3 +53,26 @@ test('real companies are marked unofficial and never promised to reply, and thei
     for (const m of c.mats) assert.ok(!JSON.stringify(m).includes(c.co), 'the case must happen at an invented company');
   }
 });
+
+test('fit prompt bounds evidence and omits identity, raw CV and video fields', () => {
+  const request = { role: 'Designer', skills: ['SQL'], work: 'A prototype', name: 'PRIVATE', cv: 'PRIVATE', video: 'PRIVATE' };
+  const prompt = E.promptFor('fit', request, 'en');
+  assert.match(prompt, /A prototype/);
+  assert.match(prompt, /SQL/);
+  assert.doesNotMatch(prompt, /PRIVATE/);
+  assert.match(prompt, /Do not rank/);
+  assert.ok(E.promptFor('fit', {work:'x'.repeat(50000)}, 'es').length < 6000);
+});
+
+test('each sample answer has bilingual sound and a matching animation track', () => {
+  const clips = JSON.parse(readFileSync(new URL('../src/interviews.json', import.meta.url)));
+  const tracks = readFileSync(new URL('../src/app/5-levels.js', import.meta.url), 'utf8');
+  const levels = JSON.parse(tracks.slice(tracks.indexOf('{'), tracks.lastIndexOf('}')+1));
+  for (const n of ['07','12','19']) for (const lang of ['es','en']) for (let i=0;i<3;i++) {
+    const key = n+lang+i;
+    const mp3 = Buffer.from(clips[key], 'base64');
+    assert.equal(mp3.subarray(0,3).toString(), 'ID3');
+    assert.match(levels[key], /[1-9a-f]/);
+    assert.ok(Math.abs(levels[key].length / 25 - mp3.length / 6000) < .15);
+  }
+});

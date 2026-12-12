@@ -47,3 +47,8 @@ Claim each piece on the bus before starting it.
 - [ ] Env vars set
 - [ ] First deploy done
 - [ ] Public URL: _TBD_
+
+## Separate prototype walkthrough: Tryout
+
+1. On desktop choose a Pedalea role, switch between sample candidates, play their voiced interview answers, open the work and résumé, and compare the evidence to the role criteria. The reviewer decides who to contact.
+2. On mobile browse challenges and check submission status, attached résumé and replies. Start a challenge on desktop, optionally attach a local résumé snapshot, submit and continue the conversation. Use fictional data only. Browser storage does not sync across devices.
