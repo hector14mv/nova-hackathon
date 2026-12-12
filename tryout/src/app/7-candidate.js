@@ -43,7 +43,7 @@ function localProfile(value){
 function profileResult(){
   const matches=ranked().filter(x=>x.s>0);
   return `<div class="recommend" role="status"><b>${matches.length?matches.length+' '+t(matches.length===1?'cvOne':'cvCount'):t('cvNone')}</b>
-    ${matches.slice(0,3).map(({c,tags})=>`<button data-a="pick" data-v="${c.id}">${who(c)} · ${esc(placeOf(c))}<small>${esc(tags.map(tagL).join(', ')||t(c.type))}</small></button>`).join('')}</div>`;
+    ${matches.slice(0,3).map(({c,tags})=>`<button data-a="pick" data-v="${c.id}">${companyMark(c)}<span>${who(c)} · ${esc(placeOf(c))}<small>${esc(tags.map(tagL).join(', ')||t(c.type))}</small></span></button>`).join('')}</div>`;
 }
 const ranked=()=>roles().filter(c=>!c.off).map(c=>matchRole(c,me)).sort((a,z)=>z.s-a.s);
 const date=s=>new Date(s.at+(by(s.role)?.days||7)*DAY).toLocaleDateString(lang=='es'?'es-ES':'en-GB',{day:'numeric',month:'long'});
@@ -54,7 +54,7 @@ function listing(c,selected,submission,match){
   const title=L(c.role);
   const id=submission?.id||c.id;
   return `<button id="${submission?'m':'f'}${id}" data-a="${submission?'openm':'pick'}" data-v="${id}" ${press(selected)} class="listing">
-    <span class="byline"><span class="initial">${esc(c.co.slice(0,1))}</span>${esc(c.co)}${fresh?`<em>${t('fresh')}</em>`:''}${submission?icon('next'):''}</span>
+    <span class="byline">${companyMark(c)}${esc(c.co)}${fresh?`<em>${t('fresh')}</em>`:''}${submission?icon('next'):''}</span>
     <b>${esc(title)}</b>
     ${match?.s?`<small class="matchReasons">${icon('spark')}${esc([...(match.ar?[t(c.type)]:[]),...match.tags.map(tagL)].slice(0,3).join(' · '))}</small>`:''}
     ${!submission&&c.id==='bcn'?voiceArt:''}
@@ -112,9 +112,10 @@ toggleRole(id,button){
   const next=document.getElementById(button.id)||$('[data-a=scope][data-v="2"]',P.me);
   next?.focus({preventScroll:true});
 },
-scope(v){goU({rec:+v,detail:false,fid:null})},resetfilters(){goU({filter:{},jobQuery:"",filtersOpen:false,fid:null})},
+scope(v){refreshExplorer({rec:+v,detail:false,fid:null})},
+resetfilters(){refreshExplorer({filter:{},jobQuery:'',filtersOpen:true,fid:null})},
 view(v){goU({v,app:null,detail:false});if(v==='net'&&me.registered&&!window.claude)AU.refreshPeople()},
-pick(v){if(U.v==='prof'){U.rec=1;U.filter={};U.jobQuery=''}if(!me.known.includes(v))me.known.push(v);keepMe();goU({v:'feed',fid:v,detail:true})},
+pick(v){if(U.v==='prof'){U.rec=1;U.filter={};U.jobQuery=''}if(!me.known.includes(v))me.known.push(v);keepMe();refreshExplorer({v:'feed',fid:v,detail:true},true)},
 gofeed(){goU({v:'feed',app:null,fid:null,detail:false})},
 openm(v){goU({v:'mine',app:null,sid:v,detail:true})},
 area(v){const i=me.areas.indexOf(v);i<0?me.areas.push(v):me.areas.splice(i,1);U.fid=null;keepMe();draw()},deltag(v){me.tags.splice(+v,1);U.fid=null;keepMe();draw();$('#newtag',P.me).focus()},myh(v){me.hours=+v;U.fid=null;keepMe();draw()},

@@ -161,7 +161,7 @@ peopleUpdated:["La conexión ha cambiado. Actualiza para ver el estado actual.",
 peopleUnread:["Sin leer", "Unread"],
 peopleConsent:["Al retirar tu tarjeta o al caducar, se borrarán tus conexiones y chats con otros usuarios.", "Withdrawing your card or letting it expire deletes your connections and chats with other users."],
 jobSnapshot:["Oferta de referencia · Comprueba su vigencia en la web de la empresa.", "Sample posting · Check the company site for current availability."],
-jobQuery:["Buscar por empresa o puesto", "Search company or role"],
+jobQuery:["Buscar empresa o puesto", "Search company or role"],
 
 verifyBeforeStart:['Verificarme para empezar','Verify to start'],
 verifyBeforePublish:['Verificar empresa para publicar','Verify company to publish'],

@@ -58,6 +58,60 @@ async function apply(p){
   await p.waitForSelector('#m-built');
 }
 try{
+  const catalog=await open('#candidate');
+  const marks=await catalog.locator('.jobResults .listing').evaluateAll(async cards=>Promise.all(cards.map(async card=>{
+    const mark=card.querySelector('.companyMark');
+    if(mark instanceof HTMLImageElement){
+      await mark.decode();
+      if(!mark.src.startsWith('data:image/png;base64,')||!mark.naturalWidth)throw Error('Missing local logo');
+    }
+    const name=card.querySelector('.byline').textContent;
+    return {id:card.id,brand:mark?.dataset.brand,company:name.toLowerCase().replace(/[^a-z0-9]/g,'')};
+  })));
+  assert.ok(marks.length>=23);
+  assert.ok(new Set(marks.map(m=>m.brand)).size>=13);
+  for(const {id,brand,company} of marks){
+    assert.equal(brand,company,id);
+    await catalog.click('#'+id);
+    assert.equal(await catalog.getAttribute('#det .companyMark','data-brand'),brand);
+    assert.ok(await catalog.isVisible('#det .unofficial'));
+  }
+  await catalog.click('#scope-1');
+  for(const width of [1440,1024,885]){
+    await catalog.setViewportSize({width,height:768});
+    await catalog.locator('#me').evaluate(pane=>pane.scrollTop=pane.scrollHeight);
+    await catalog.waitForFunction(()=>{
+      const head=document.querySelector('.exploreHeader').getBoundingClientRect();
+      const card=document.querySelector('.jobRow').getBoundingClientRect();
+      return Math.abs(head.top)<1&&Math.abs(head.bottom-card.top)<1;
+    });
+    assert.ok(await catalog.isVisible('#filter-office'));
+    assert.equal(await catalog.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+    await catalog.click('#filter-toggle');
+    assert.equal(await catalog.isVisible('#filter-office'),false);
+    await catalog.click('#filter-toggle');
+    assert.equal(await catalog.isVisible('#filter-office'),true);
+  }
+  await catalog.click('#list-save-bcn');
+  await catalog.click('#scope-2');
+  assert.equal(await catalog.getAttribute('.listing .companyMark','data-brand'),'prosperai');
+  await catalog.click('#scope-0');
+  assert.ok(await catalog.isVisible('#filter-office'));
+  await catalog.close();
+  console.log('Passed pinned desktop controls, open filters and local logos for every listing and detail');
+
+  const importing=await open('#company');
+  const imported={src:'https://jobs.ashbyhq.com/pillar-srl/9705f7b3-5532-4b63-b095-2786e41deabf',role:'AI Engineer',place:'Barcelona'};
+  await importing.route('**/api/job',route=>route.fulfill({json:route.request().postDataJSON().url===imported.src
+    ?{...imported,co:'Pillar Srl',jd:'A demo vacancy for an engineer.'}:{jobs:[imported]}}));
+  await importing.click('#v-new');
+  await importing.fill('#job-url','https://jobs.ashbyhq.com/pillar-srl');
+  await importing.click('#fetchJob');
+  assert.equal(await importing.getAttribute('#job-0 .companyMark','data-brand'),'pillar');
+  await importing.click('#job-0');
+  assert.equal(await importing.getAttribute('.snapshot .companyMark','data-brand'),'pillar');
+  await importing.close();
+
   const p=await open('#both');
   const click=async selector=>p.locator(selector).first().click();
   assert.equal(await p.innerText('#co #v-home .badge'),'4');
@@ -65,6 +119,7 @@ try{
   await p.locator('[data-a=exj]').filter({hasText:'Prosper'}).click();
   await click('#ready');await publish(p);
   await click('[data-a=pick]:has(em)');
+  assert.equal(await p.getAttribute('#me #det .companyMark','data-brand'),'prosperai');
   assert.equal(await p.locator('#me .mat').count(),0);
   await apply(p);
   assert.ok(await p.locator('#me .mat').count());
@@ -109,7 +164,7 @@ try{
   assert.equal(q.url(),base+'#company');
   await publish(q);
   await q.goto(base+'#candidate');
-  await q.click('.filterpanel summary');
+  assert.equal(await q.locator('.filterpanel').evaluate(e=>e.open),true);
   for(const [key,value] of Object.entries({sector:'consumer',office:'Bilbao',kind:'campaign',type:'growth',city:'Bilbao'})){
     await q.selectOption('#filter-'+key,value);
   }
@@ -310,7 +365,7 @@ try{
   await portfolio.click('#v-feed');
   await portfolio.click('[data-a=scope][data-v="0"]');
   await portfolio.fill('#role-query','Prosper');
-  await portfolio.click('.filterpanel summary');
+  assert.ok(await portfolio.isVisible('#filter-type'));
   await portfolio.selectOption('#filter-type','product');
   await portfolio.click('[data-a=scope][data-v="1"]');
   assert.equal(await portfolio.inputValue('#role-query'),'Prosper');
@@ -319,6 +374,7 @@ try{
   await portfolio.fill('#role-query','nothing-matches');
   assert.equal(await portfolio.locator('.listing').count(),0);
   await portfolio.click('#resetfilters');
+  assert.ok(await portfolio.isVisible('#filter-type'));
   assert.equal(await portfolio.inputValue('#role-query'),'');
   await portfolio.click('[data-a=scope][data-v="0"]');
   await portfolio.click('#fbcn');

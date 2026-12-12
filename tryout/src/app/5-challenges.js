@@ -60,21 +60,24 @@ function discover(){
   const select=(key,label,keys,translate=t)=>`<label>${t(label)}<select id="filter-${key}" data-filter="${key}"><option value="">${t('allOptions')}</option>${optionsHTML(keys,filter[key],translate)}</select></label>`;
   const total=Object.values(filter).filter(Boolean).length;
   const controls=`<div class="discover">
-    <div class="tabswitch">${['allShort','suggested','savedJobs'].map((k,i)=>`<button data-a="scope" data-v="${i}" ${press((U.rec||0)===i)}>${t(k)}${i===2&&savedCount?`<span>${savedCount}</span>`:''}</button>`).join('')}</div>
-    ${saved?`<p class="hint">${t('savedLocal')}</p>`:`<input type="text" id="role-query" value="${esc(U.jobQuery||'')}" placeholder="${t('jobQuery')}" aria-label="${t('jobQuery')}"><details class="filterpanel" ${U.filtersOpen?'open':''}><summary>${icon('filters')}${t('filters')} ${total?'('+total+')':''}</summary>
+    <div class="tabswitch">${['allShort','suggested','savedJobs'].map((k,i)=>`<button id="scope-${i}" data-a="scope" data-v="${i}" ${press((U.rec||0)===i)}>${t(k)}${i===2&&savedCount?`<span>${savedCount}</span>`:''}</button>`).join('')}</div>
+    ${saved?`<p class="hint">${t('savedLocal')}</p>`:`<input type="text" id="role-query" value="${esc(U.jobQuery||'')}" placeholder="${t('jobQuery')}" aria-label="${t('jobQuery')}"><details class="filterpanel" ${U.filtersOpen!==false?'open':''}><summary id="filter-toggle">${icon('filters')}${t('filters')} ${total?'('+total+')':''}</summary>
     <div class="settings">${select('sector','industry',industries)}${select('office','office',offices,x=>x)}
     ${select('type','jobType',TYPES)}${select('kind','kindLabel',kinds)}
     ${offices.length?`<label>${t('myCity')}<select id="filter-city" data-filter="city"><option value="">${t('chooseCity')}</option>${optionsHTML(offices,city,x=>x)}</select></label>
     <label class="near"><input id="near" type="checkbox" data-filter="near" ${city?'':'disabled'} ${filter.near?'checked':''}>${t('nearby')}</label>`:''}
     ${btn('resetfilters','clearFilters','line')}</div></details>`}
-    ${saved?'':`<p class="grp">${matches.length} · ${t(rec?'suggested':'allJobs')}</p>`}</div>`;
+    ${saved?'':`<p class="grp" role="status">${matches.length} · ${t(rec?'suggested':'allJobs')}</p>`}</div>`;
   const item=matches.find(x=>x.c.id===U.fid)||matches[0],c=item?.c;
   U.fid=c?.id;
   const rows=matches.map(x=>`<div class="jobRow">${listing(x.c,x.c===c,null,rec?x:null)}${jobMarker(x.c)}</div>`).join('');
   const empty=saved?`<div class="emptySaved">${icon('bookmark')}<p>${t('emptySaved')}</p>${btn('scope','seeChallenges','line','0')}</div>`:`<p>${t(rec&&!total&&!U.jobQuery?.trim()?'nofits':'noResults')}</p>`;
-  return top(t('explore'),'',`<button class="line" data-view="prof">${t('cvRank')}</button>`)+
-    (U.saveError?`<p class="note" role="alert">${t('saveError')}</p>`:'')+
-    `<div class="feed explorer ${c&&U.detail?'detail':''}"><div class="list">${controls}<div class="jobResults">${rows||empty}</div></div>
+  return `<header class="exploreHeader">
+      ${top(t('explore'),'',`<button class="line" data-view="prof">${t('cvRank')}</button>`)}
+      ${U.saveError?`<p class="note" role="alert">${t('saveError')}</p>`:''}
+      ${controls}
+    </header>
+    <div class="feed explorer ${c&&U.detail?'detail':''}"><div class="list jobResults">${rows||empty}</div>
     ${c?previewChallenge(c,item):''}</div>`;
 }
 function previewChallenge(c,item){

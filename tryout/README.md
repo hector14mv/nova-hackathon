@@ -34,9 +34,9 @@ For a two-person demo, use separate browser profiles on the same dev server. Pub
 
 ## Startup catalogue and saved challenges
 
-The standalone build includes 18 additional job snapshots from nine startups, with original posting links, fictional exercises and bilingual submission materials. Availability may change. The companies have not commissioned these exercises. The catalogue survives a demo reset.
+The standalone build includes 18 additional job snapshots from nine startups, with original posting links, fictional exercises and bilingual submission materials. Availability may change. The companies have not commissioned these exercises. The catalogue survives a demo reset. All current postings have [bundled employer marks](src/logos/README.md), so the demo works offline. Imports reuse the matching company image when available. Unknown employers use an initial.
 
-After registration, **For you** prioritises selected fields, matching résumé keywords and time fit. Outside selected fields, two overlapping skills are required. The reasons are shown on the card. **All** supports company and role search plus filters. Bookmark from the list or detail view and open **Saved** to see the newest saves first. Saving does not start the timer. Saved IDs are private to the current browser and disappear on reset.
+After registration, **For you** prioritises selected fields, matching résumé keywords and time fit. Outside selected fields, two overlapping skills are required. The reasons are shown on the card. On desktop the Explore heading, search and tabs stay in view when scrolling. **All** and **For you** open with filters expanded. You can collapse the filters without losing your selections. Bookmark from the list or detail view and open **Saved** to see the newest saves first. Saving does not start the timer. Saved IDs are private to the current browser and disappear on reset.
 
 ## Verification
 

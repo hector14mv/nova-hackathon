@@ -3,10 +3,15 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 const read = f => readFileSync(new URL('src/' + f, import.meta.url), 'utf8');
 const inline = s => s.replace(/^import .*$/gm, '').replace(/^export /gm, '').replace(/<\/script/gi, '<\\/script');
 const people = readFileSync(new URL('src/people.jpg',import.meta.url)).toString('base64');
+const logoRoot = new URL('src/logos/',import.meta.url);
+const logos = Object.fromEntries(readdirSync(logoRoot).filter(f => /^[a-z0-9]+\.png$/.test(f)).sort().map(f =>
+  [f.slice(0,-4), 'data:image/png;base64,' + readFileSync(new URL(f,logoRoot)).toString('base64')]
+));
 const workspace = read('workspace.css').replace('/*PORTRAITS*/', () => `url("data:image/jpeg;base64,${people}")`);
 let page = read('page.html').replace('/*WORKSPACE*/', () => workspace).replace('/*VOICE*/', () => read('interviews.json'));
 const app = readdirSync(new URL('src/app/', import.meta.url)).filter(f => f.endsWith('.js')).sort().map(f => 'app/' + f);
 for (const [mark, fs] of [['/*ENGINE*/', ['engine.js']], ['/*EXAMPLES*/', ['examples.js']], ['/*APP*/', app]]) { if (page.split(mark).length !== 2) throw Error('missing ' + mark); page = page.replace(mark, () => fs.map(f => inline(read(f))).join('\n')); }
+page = page.replace('/*EMPLOYER_LOGOS*/{}', () => JSON.stringify(logos));
 mkdirSync(new URL('public/', import.meta.url), { recursive: true });
 writeFileSync(new URL('public/index.html', import.meta.url), page);
 console.log('public/index.html', page.length);
