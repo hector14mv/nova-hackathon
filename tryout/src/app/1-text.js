@@ -1,5 +1,24 @@
 // Every visible string, Spanish first.
 const T={
+// Local assistant handoff
+localAssistant:['MCP local','Local MCP'],
+mcpInclude:['Mostrar en mi MCP local','List in my local MCP'],
+mcpRemove:['Retirar de mi MCP','Remove from my MCP'],
+mcpPublic:['Los asistentes de este ordenador podrán encontrar la oferta y leer el problema público. Los archivos, la respuesta modelo y las candidaturas quedan fuera del listado.','Assistants on this computer can find the role and read the public problem. Files, reference answers and applications stay out of the listing.'],
+mcpReady:['Catálogo local actualizado.','Local catalogue updated.'],
+mcpRemoved:['Oferta retirada del catálogo local.','Opening removed from the local catalogue.'],
+mcpSync:['Actualizando catálogo…','Updating catalogue…'],
+mcpFailed:['No se pudo actualizar el catálogo MCP. Comprueba el servidor local y recarga.','Could not update the MCP catalogue. Check the local server and reload.'],
+mcpSource:['Desde tu asistente · MCP','From your assistant · MCP'],
+mcpFill:['Al empezar, solo se rellenarán los campos vacíos. Revisa tu trabajo y añade el vídeo antes de enviar.','Only empty fields will be filled when you start. Review your work and add a video before submitting.'],
+mcpKeep:['Ya tienes una entrega en curso. Se conserva tu trabajo y el plazo original.','You have work in progress. Your existing answers and deadline are preserved.'],
+mcpStart:['El plazo empieza cuando aceptas el reto. Necesitarás verificar tu perfil y adjuntar un vídeo.','The clock starts when you accept the challenge. You will need a verified profile and a video.'],
+mcpViewFields:['Revisar borrador','Review draft'],
+mcpDismiss:['Descartar','Discard'],
+mcpBegin:['Aceptar y usar borrador','Accept and use draft'],
+mcpLoading:['Abriendo borrador local…','Opening local draft…'],
+mcpInvalid:['No se pudo abrir el borrador. El enlace es de un solo uso y caduca a los 15 minutos. Pide otro a tu asistente.','Could not open this draft. Links work once and expire after 15 minutes. Ask your assistant for a new one.'],
+mcpMissing:['Este reto no está disponible en este navegador. Comprueba que siga abierto y usa el perfil que lo publicó.','This challenge is unavailable in this browser. Check that it is still open and use the browser profile that published it.'],
 // Sample submissions
 examplesToggle:['Ver ejemplos','Show examples'],
 case_reviewing:['En revisión','In review'],

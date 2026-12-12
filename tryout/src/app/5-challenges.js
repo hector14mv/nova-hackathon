@@ -1,16 +1,3 @@
-// Challenge settings and discovery share the same vocabulary.
-const industries=['healthTech','hrTech','techFirm','consumer','financeSector','other'];
-const kinds=['software','pitchSales','campaign','research','uxCase'];
-const formats=['allFormats','webLink','pdfFile','zipFile'];
-const policies=['bothVideo','cameraOnly','uploadOnly'];
-const windows={weekWindow:168,dayWindow:24,shortWindow:2};
-const choice=(value,options,fallback=options[0])=>options.includes(value)?value:fallback;
-function settings(c){
-  const kind=choice(c.kind,kinds,({eng:'software',sales:'pitchSales',growth:'campaign',design:'uxCase'})[c.type]||'research');
-  const sector=choice(c.sector,industries,c.co==='Prosper AI'?'healthTech':c.co==='Shakers'?'hrTech':'techFirm');
-  return {kind,sector,type:c.type,format:choice(c.format,formats),policy:choice(c.policy,policies),
-    deadline:choice(c.deadline,Object.keys(windows)),answers:c.answers==='videoReply'?'videoReply':'flexReply'};
-}
 const optionsHTML=(keys,selected,label=t)=>keys.map(k=>`<option value="${esc(k)}" ${selected===k?'selected':''}>${esc(label(k))}</option>`).join('');
 function editor(c){
   const config=settings(c);
@@ -54,6 +41,11 @@ function newDraft(data={}){
   const c={co:field('co')||C.ws,role:field('role'),title:field('title'),task:field('task'),place:field('place'),
     deliver:field('deliver'),resource:field('resource'),src:field('src'),site:field('site'),about:field('about'),
     type:choice(data.type,TYPES,'eng'),tags,look:lines('look'),qs:lines('qs'),hours:C.hours,days:C.days,mats:[],manual:true};
+  const criteria=lines('crit').filter(x=>x.trim()).slice(0,5).map(x=>x.slice(0,240));
+  if(criteria.length)c.crit=criteria;
+  if(field('modelAnswer').trim()||lines('keyPoints').length){
+    c.model={answer:field('modelAnswer'),keys:lines('keyPoints').slice(0,6),ok:0,edited:1};
+  }
   clearSource();C.jobs=null;C.url='';C.ex=null;C.jd='';
   goC({v:'new',res:{...c,...settings({...c,...data,type:c.type})},gw:0,ck:0});
 }
@@ -67,6 +59,8 @@ function jobMarker(c,detail=false){
     ${press(saved)} title="${label}" aria-label="${label} · ${esc(c.co)} · ${esc(L(c.role))}">${icon('bookmark')}${detail?`<span>${t(saved?'savedJob':'saveJob')}</span>`:''}</button>`;
 }
 function discover(){
+  if(U.mcpError)return top(t('explore'))+mcpNotice(U.mcpError)+
+    (U.mcpError==='mcpLoading'?'':btn('discardMcp','seeChallenges','line'));
   const open=ranked(),filter=U.filter||{},rec=U.rec===1,saved=U.rec===2;
   const bookmarks=arr(me.savedRoles),savedCount=open.filter(x=>bookmarks.includes(x.c.id)).length;
   const cities=c=>String(placeOf(c)).split(/\s*[/,·]\s*/).map(s=>s.trim()).filter(Boolean);
@@ -103,12 +97,12 @@ function discover(){
 }
 function previewChallenge(c,item){
   const done=all('subs')[sidOf(c.id)],cfg=settings(c),ready=me.registered&&proofFor('me',me.id)==='approved';
-  return `<div id="det">${backToList('feed')}${jobDetails(c,U.rec===1?item:null,true)}
+  return `<div id="det">${backToList('feed')}${mcpReview(c)}${jobDetails(c,U.rec===1?item:null,true)}
     <div class="bib"><div class="byline">${t(cfg.kind)} · ${t(cfg.sector)}</div>
     <h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p>
     <div class="facts"><div><b>${c.hours} h</b>${t('max')}</div><div><b>${t(cfg.deadline)}</b>${t('windowTitle')}</div></div></div>
     <div class="sheet form entry"><strong>${t(cfg.format)} · ${t('requiredClip')}</strong><p>${t(cfg.policy)} · ${t(cfg.answers)}</p>
     ${evidenceKeys(c).length?`<p class="hint">${t('reviewFields')} · ${evidenceKeys(c).map(t).join(' · ')}</p>`:''}
-    ${done?btn('openm','seemine','go',done.id):`<p class="hint">${t(ready?'unlock':'gateLead')}</p>${btn('start',!ready?'verifyBeforeStart':apps[c.id]?'cont':'start','go',c.id)}`}
+    ${done?btn('openm','seemine','go',done.id):`<p class="hint">${t(ready?'unlock':'gateLead')}</p>${btn('start',!ready?'verifyBeforeStart':stagedInput(c.id).length?'mcpBegin':apps[c.id]?'cont':'start','go',c.id)}`}
     ${c.src?`<small>${t('demop')}</small>`:''}</div></div>`;
 }

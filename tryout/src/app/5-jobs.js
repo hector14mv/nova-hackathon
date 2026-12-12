@@ -20,15 +20,6 @@ function companyMark(c){
   if(Object.hasOwn(companyLogos,key))return `<img class="companyMark" data-brand="${key}" src="${companyLogos[key]}" width="40" height="40" alt="">`;
   return c.co?`<span class="initial" aria-hidden="true">${esc(name.slice(0,1).toUpperCase())}</span>`:'';
 }
-const jobsInfo={
-  bcn:['Barcelona',b('Dirigir despliegues de agentes de IA, analizar conversaciones y acordar objetivos con clientes e ingeniería. Puesto presencial a jornada completa.','Own AI deployments, analyse conversations and agree targets with customers and engineering. Full-time, on-site.')],
-  fellow:['Barcelona / Madrid',b('Programa presencial de seis meses para estudiantes de último curso. Analizar llamadas y probar mejoras con un mentor.','Six-month on-site programme for final-year students. Analyse calls and test improvements with a mentor.')],
-  prosper:['Madrid',b('Gestionar el rendimiento de agentes conversacionales y priorizar mejoras para clientes sanitarios. Confirma la ubicación con la empresa.','Own voice agent performance and prioritise improvements for healthcare customers. Confirm location with the employer.')],
-  karumi:['Madrid / New York',b('Construir y evaluar agentes de voz capaces de responder en tiempo real durante una demostración.','Build and evaluate voice agents that respond in real time during demos.')],
-  shakers:['Madrid',b('Gestionar ventas B2B desde la primera conversación hasta el cierre y mantener previsiones comerciales.','Manage B2B deals from the first conversation through closing and maintain sales forecasts.')]
-};
-const sourceKey=c=>SROLES.find(r=>r.src&&r.src===c.src)?.id||JD.find(j=>j.c.src&&j.c.src===c.src)?.k;
-const placeOf=c=>c.place||jobsInfo[sourceKey(c)]?.[0]||'';
 function safeSite(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
 }

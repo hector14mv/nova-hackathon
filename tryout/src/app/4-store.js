@@ -24,7 +24,7 @@ async function push(k,id){const s=mine[k][id];if(!db||writing[k+id]||s?.loc||k==
 function put(k,id,patch){mine[k][id]=fix[k](id,{...all(k)[id],...patch});saveL(KEY,mine);push(k,id);draw()}
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue){mine=cleanAll(load(KEY,{}));draw()}});
 (async()=>{try{db=await window.claude?.use('db')??null}catch{}if(!db)return;for(const k of['roles','subs'])db.collection(k).onSnapshot(s=>{remote[k]={};for(const d of s.docs){const x=fix[k](d.id,d.data());if(x)remote[k][d.id]=x}draw()},e=>{console.warn('db',e?.code);db=null;draw()});for(const k in mine)for(const id in mine[k])push(k,id);draw()})();
-async function wipe(){if((me.sharedUntil||me.networkPending)&&!await syncCards('remove')){sure=2;draw();return}for(const k of[KEY,'tryout-portfolio','tryout-social','tryout-v3','tryout-apps','tryout-me','tryout-seen','tryout-employers','tryout-simulations'])try{localStorage.removeItem(k)}catch{}try{await idb('readwrite',s=>s.clear())}catch{}location.reload()}
+async function wipe(){if((me.sharedUntil||me.networkPending)&&!await syncCards('remove')){sure=2;draw();return}await syncListings(true);for(const k of[KEY,'tryout-portfolio','tryout-social','tryout-v3','tryout-apps','tryout-me','tryout-seen','tryout-employers','tryout-simulations'])try{localStorage.removeItem(k)}catch{}try{await idb('readwrite',s=>s.clear())}catch{}location.reload()}
 // Videos stay on the device: IndexedDB, so the other tab can play them too.
 const idb=(mode,operation)=>new Promise((resolve,reject)=>{
   const open=indexedDB.open('tryout',1);

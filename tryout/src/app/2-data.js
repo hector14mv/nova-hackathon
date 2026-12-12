@@ -1,3 +1,6 @@
+import { b } from '../engine.js';
+import { JD } from '../examples.js';
+import { startupRoles } from './1-startups.js';
 // Public roles, fictional exercises. Never attribute the scenario or results to the employer.
 const CO='Prosper AI';
 const ch={qs:[b('¿Ampliarías el piloto el lunes? Defiende tu decisión con dos cifras.','Would you expand the pilot on Monday? Defend your decision with two figures.')]};
@@ -25,7 +28,7 @@ cut:b('Pospondría la segunda sede hasta conocer la carga en hora punta.','I wou
 qa:[[ch.qs[0],b('El lunes solo incluiría seguimientos. Las ausencias bajan del catorce al once por ciento en conjunto, pero las primeras visitas empeoran.','On Monday I would only include follow-ups. Overall absences fall from fourteen to eleven percent, but first visits get worse.')],
 [b('¿Qué probarías primero?','What would you test first?'),b('Reservaría media hora para devolver llamadas y contaría cuántas quedan en cola al cerrar.','I would allow half an hour for callbacks and count how many are still waiting at closing time.')],
 [b('¿Qué te haría parar?','What would make you stop?'),b('Si la cola crece dos días seguidos, volvería al volumen anterior.','If the queue grows two days in a row, I would revert to the previous volume.')]]}];
-const SROLES=[
+export const SROLES=[
 {id:'bcn',co:CO,type:'product',role:'AI Product Manager',src:'https://jobs.ashbyhq.com/prosper-ai/d1f79995-3883-4e3f-8a85-fde5db2dc09e',
 title:b('¿Escalamos las llamadas de recordatorio?','Should we expand reminder calls?'),
 task:b('Una clínica ficticia ha probado un agente de voz para recordar citas. El lunes decide si lo lleva a otra sede. Compara los grupos del piloto y explica qué harías con la carga de recepción.','A fictional clinic tested a voice agent for appointment reminders. On Monday it decides whether to add another site. Compare the pilot groups and address the workload at reception.'),

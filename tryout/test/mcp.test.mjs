@@ -12,7 +12,7 @@ test('local MCP produces an editable draft and rejects non-HTTPS sources', async
   await client.connect(transport);
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(x => x.name).sort(), ['create_challenge_draft','import_jobs']);
+  assert.deepEqual(tools.map(x => x.name).sort(), ['apply_to_challenge','create_challenge_draft','get_challenge','import_jobs','list_challenges']);
   const draft = {
     co:'Example', role:'Growth lead', title:'El reto & la métrica', task:'Choose a campaign goal.',
     place:'Madrid', deliver:'Media plan', type:'growth', kind:'campaign', sector:'consumer',

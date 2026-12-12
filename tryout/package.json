@@ -10,7 +10,8 @@
     "dev": "node build.mjs && node dev.mjs",
     "test": "node --test test/*.test.mjs",
     "mcp": "node mcp.mjs",
-    "test:browser": "npm run build && node test/browser.mjs"
+    "mcp:config": "node scripts/mcp-config.mjs",
+    "test:browser": "npm run build && node test/browser.mjs && node test/mcp.browser.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

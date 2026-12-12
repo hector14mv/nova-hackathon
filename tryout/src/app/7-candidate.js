@@ -14,7 +14,7 @@ const readingCV=new WeakSet();
 addEventListener('storage',e=>{
   if(e.key==='tryout-apps'&&e.newValue){
     const changed=load('tryout-apps',{});
-    for(const [id,m] of Object.entries(changed))if(m?.done)apps[id]=m;
+    for(const [id,m] of Object.entries(changed))if(m?.done||U.app!==id)apps[id]=m;
     draw();
   }
 });
@@ -94,6 +94,7 @@ const AU={
 register(){beginRegistration('me',me.id)},
 editCard(){beginRegistration('me',me.id,false,'',true)},
 ...socialActions,...careerActions,...portfolioActions,...caseActions,
+discardMcp(){U.assistant=null;U.mcpError='';draw()},
 record:recordClip,
 async removefile(){
   const m=apps[U.app];if(!m.file||m.done||savingMedia.has(m))return;
@@ -124,7 +125,14 @@ addtag(){const i=$('#newtag',P.me),k=i.value.trim()&&canon(i.value.slice(0,30));
 async readme(){const x=me.cvText.trim();if(x.length<15){U.msg='need1';draw();return}U.busy='me';U.msg='';draw();const v=await ask('profile',{about:x},me.hours);
 U.busy=0;if(x!==me.cvText.trim()){draw();return}U.fid=null;const tg=arr(v?.tags).map(s=>str(s,30)).filter(Boolean).map(canon);if(tg.length){me.tags=[...new Set(tg)].slice(0,8);const a=arr(v.areas).filter(k=>TYPES.includes(k));me.areas=a}
 else{U.msg=why}keepMe();draw();$(tg.length?'.recommend':'.careerDoc',P.me)?.scrollIntoView({block:'center'})},
-async start(v){if(!await allowAction('me',me.id)||!['feed','mine'].includes(U.v)||U.join)return;if(!by(v)||all('subs')[sidOf(v)])return;if(by(v).off){goU({v:'feed',app:null});return}if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+windows[settings(c).deadline]*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
+async start(v){if(!await allowAction('me',me.id)||!['feed','mine'].includes(U.v)||U.join)return;if(!by(v)||all('subs')[sidOf(v)])return;if(by(v).off){goU({v:'feed',app:null});return}
+if(U.assistant?.id===v){
+  // The handoff can sit open while the candidate edits a draft in another tab.
+  const latest=load('tryout-apps',{})[v];
+  if(latest?.done){U.assistant=null;goU({v:'mine',app:null});return}
+  if(latest)apps[v]=latest;
+}
+if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+windows[settings(c).deadline]*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});applyStagedInput(v,apps[v]);if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
 async ex(){
   const c=by(U.app),m=apps[U.app],e=startupWork[U.app]||EXW[U.app]||EXW[c.type]||EXW.data;
   exampleEvidence(c,m);Object.assign(m,{built:e[0],cut:e[1]});U.msg='';keepMe();draw();

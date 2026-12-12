@@ -139,6 +139,7 @@ document.addEventListener('toggle',e=>{
  if(e.target.isConnected&&e.target.matches('.filterpanel'))U.filtersOpen=e.target.open;
 },true);
 document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){C.join=null;clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,query:'',reviewFilter:'',v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
+if(x.id==='list-mcp'&&C.res){if(x.checked)mcpOptIn.add(C.res);else mcpOptIn.delete(C.res);return}
 if(x.id==='person-status'){C.reviewFilter=x.value;draw();return}
 if(x.id==='rank-job'){C.rid=x.value;C.cmp=0;if(C.rk)C.rk.more=0;draw();return}
 if(x.id==='rank-sort'){C.rk.sort=x.value;draw();return}
@@ -167,16 +168,12 @@ if(x.id==='draftfile'){
   catch{C.msg='invalidJSON';draw()}return
 }
 const S=x.id=='jdfile'?C:U;S.msg='';try{const s=await readFile(f);if(S==C){clearSource();C.jobs=null;C.url='';C.jd=s}else{U.cvDraft=s}}catch(err){console.warn('file',err?.message);S.msg='nofile'}draw()});
-addEventListener('hashchange',draw);addEventListener('resize',()=>{if(location.hash=='#both')draw()});
+addEventListener('hashchange',()=>{resolveMcpLink();draw()});addEventListener('resize',()=>{if(location.hash=='#both')draw()});
 addEventListener('storage',e=>{if(e.key==='tryout-theme'){setTheme(load('tryout-theme',''));draw()}if(e.key=='tryout-lang'&&e.newValue){lang=e.newValue;draw()}});
 const beat=setInterval(tick,250);
-if(location.hash.startsWith('#company?draft=')){
-  const draft=location.hash.slice('#company?draft='.length);
-  history.replaceState(null,'','#company');
-  try{if(draft.length>40000)throw Error('Size');acceptDraft(JSON.parse(decodeURIComponent(draft)))}
-  catch{goC({v:'new',msg:'invalidJSON'})}
-}
+resolveMcpLink();
 draw();
+syncListings();
 configReady.then(async()=>{
   if(['live','sandbox'].includes(proofMode)){
     await Promise.all([['me',me.id],['co',C.ws]].filter(([side,id])=>registered(side,id)).map(([side,id])=>verification(side,id,'check')));

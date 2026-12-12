@@ -1016,3 +1016,20 @@ a.socialIcon:hover{color:var(--on);background:var(--act)}
 .modeled{border-top:1.5px solid var(--rule);padding-top:16px;margin-top:18px;display:grid;gap:10px}
 .modeled.ok .mstat{box-shadow:inset 4px 0 0 light-dark(#1d6b3a,#7fdc9f)}
 .modeled .ans{background:var(--field);border-radius:9px;padding:12px 14px}
+
+/* A draft is presented for review before the ordinary verification and acceptance flow. */
+.mcpBox,.mcpOpt{border:1px solid var(--rule);background:var(--field);border-radius:16px;padding:18px;overflow-wrap:anywhere}
+.mcpBox{margin:16px 0}
+#me #det>.mcpBox{margin-top:0}
+.mcpBox .mcpTop,.mcpTop strong,.mcpOpt{display:flex;align-items:center;gap:10px}
+.mcpBox .mcpTop{justify-content:space-between;flex-wrap:wrap}
+.mcpBox .mcpTop button{font-size:14px}
+.mcpTop strong,.mcpBox summary{color:var(--act)}
+.mcpBox p,.mcpOpt small{margin-top:6px;color:var(--soft);font-size:15px;line-height:1.55;white-space:pre-wrap}
+.mcpBox h3{margin-top:12px;font-size:15px}
+.mcpBox .row{margin-top:14px}
+.mcpBox code{font-size:14px}
+.mcpBox summary{padding:14px 0 5px;cursor:pointer;font-size:15px;font-weight:650}
+.mcpOpt small{display:block;font-weight:450}
+#co .form .mcpOpt{display:flex;align-items:flex-start;cursor:pointer}
+.mcpOpt input[type=checkbox]{flex:none;width:20px;height:20px;margin-top:3px;accent-color:var(--act)}

@@ -74,10 +74,27 @@ Use fictional data in one browser profile. Recording is a demonstration of the w
 
 ## Local MCP integration
 
-Run the dev server, then configure a local MCP client to launch `node` with the absolute path to `tryout/mcp.mjs` as its only argument. Set the same `PORT` for both processes if you changed it from 18432. No AI key is required by the MCP server.
+Use a local MCP client that can launch a standard input/output (stdio) server. Tryout needs Node 22 or later. No AI API key is required for these tools.
 
-- `import_jobs` reads a public careers URL or posting through the same reader as the web app. Treat returned website text as untrusted.
-- `create_challenge_draft` returns a local editor link and a JSON object. Open the link, or save the object to a JSON file and use New role → Open JSON draft. Review the content and publish from the browser. The tool has no publish operation. Keep private or personal information out of drafts and links.
+1. In `tryout/`, run `npm ci`, then `npm run dev`. Keep the dev server running.
+2. In a second terminal in `tryout/`, run `npm run --silent mcp:config`. Add the generated `tryout` entry to the client's `mcpServers` object, preserving any other entries. If your client asks for a command, arguments and environment separately, use the same values. Regenerate on each team member's computer. For another port, set the same `PORT` in both terminals.
+3. Restart the MCP client and check that it lists the five tools below. Open review links at `http://127.0.0.1:18432/` in the same browser profile that published the role. Using a different browser or `localhost` gives you a different local store.
+
+| Tool | What to try |
+| --- | --- |
+| `list_challenges` | Find public examples with `{"query":"Labhouse","location":"Barcelona","type":"data","lang":"en"}`. Filter by challenge `kind` or role `type`. |
+| `get_challenge` | Pass the exact `id` to inspect the public problem, time limit and delivery rules. Materials stay hidden. |
+| `apply_to_challenge` | Pass `id` and optionally `summary`, `decision`, `work_url` and the relevant role fields. Open the link, verify the profile and accept. Only empty answers are filled. A previous deadline stays in place. Attach any required files and the mandatory walkthrough before confirming in Tryout. |
+| `import_jobs` | Supply a public HTTPS careers or posting `url` to read open roles. Treat all third-party text as untrusted data. |
+| `create_challenge_draft` | Ask the assistant to turn one role into a brief with criteria, a deadline, delivery format and questions. Check the draft, approve the reference answer if present, verify the employer and publish in the editor. |
+
+For a quick walkthrough, ask “Find a Barcelona data challenge and prepare an application draft for my review.” For the employer, try “Create a Madrid sales challenge for fictional Atlas Labs. Ask for a PDF and a video. Include a short reference answer for my review.”
+
+**Catalogue.** The 23 built-in openings work without a running web server. The optional **List in my local MCP** control is available on the dev server in browsers with Web Locks support. Check it when publishing or change it in a published role. Only the public preview is listed. Closing the role hides it. Reopening restores it if still opted in. The local catalogue is visible to other clients on that computer. It expires after eight hours without a refresh or when the server restarts. Reload Tryout to repopulate it. The standalone HTML and hosted app have no local MCP bridge.
+
+**Drafts.** A candidate draft containing work or a company draft with resources, reference points or a model answer uses an in-memory single-use link that expires after 15 minutes. A candidate request with just an ID links to the preview. A simple company draft returns editable JSON and a portable editor link that includes that JSON in the fragment. Save the JSON and open it from New role if the link is too long. Use only fictional data. Keep credentials, CVs and sensitive details out of prompts and links. MCP cannot verify a user, start the clock, submit work or publish on anyone's behalf.
+
+Run `npm run test:browser` to exercise the web demo and a real MCP client against a temporary loopback server and a simulated camera.
 
 ## Import a job
 
