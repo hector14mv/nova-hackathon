@@ -53,8 +53,9 @@ Promise.all([
   init(data);
 });
 
-function init(data) {
-  D = data; P = D.people;
+// Data only, no DOM: also used by tests/app_logic.test.mjs.
+function loadGraph(data) {
+  D = data; P = D.people; cache.clear();
   ADJ = P.map(() => []);
   for (const [a, b, s, k, lab, ctx, last, trust, why] of D.edges) {
     const base = { s, k, lab, ctx, last, trust, why };
@@ -62,6 +63,9 @@ function init(data) {
   }
   EMP = {};
   P.forEach((p, i) => p.cur.forEach((c) => (EMP[c] = EMP[c] || []).push(i)));
+}
+function init(data) {
+  loadGraph(data);
 
   $("#people-list").innerHTML = P.map((p) => `<option value="${esc(p.name)} · ${esc(p.role)} · ${esc(p.city)} (${p.id})">`).join("");
   const [hId, hCo] = location.hash.slice(1).split(":");

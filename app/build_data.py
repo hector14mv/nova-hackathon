@@ -1,5 +1,5 @@
 """Builds data.json for the Real Connections app from the organisers' data kit.
-Run:  python3 app/build_data.py /path/to/kit_hackathon_networking
+Run:  python3 app/build_data.py /path/to/kit_hackathon_networking [out.json]
 Default kit path: data/kit_hackathon_networking (gitignored). data.json embeds the dataset: never commit it.
 Standard library only.
 """
@@ -192,6 +192,7 @@ for i, p in enumerate(people):
 
 out = dict(people=people, companies=companies, edges=edges, sim=sim,
            meta=dict(n=len(people), declared=len(REL), inferred=len(inferred), built="2026-12-12"))
-(HERE / "data.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "data.json"
+OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(f"people={len(people)} declared={len(REL)} inferred={len(inferred)} companies={len(companies)}")
-print(f"data.json = {(HERE / 'data.json').stat().st_size // 1024} KB")
+print(f"{OUT.name} = {OUT.stat().st_size // 1024} KB")
