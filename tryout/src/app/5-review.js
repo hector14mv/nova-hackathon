@@ -163,7 +163,7 @@ function desk(){
         <select id="person-status" aria-label="${t('filters')}">${optionsHTML(['allPeople','top70','starred','unanswered','inTouch','closedReview','hasCV','unrated','strongReview'],C.reviewFilter)}</select>
       </div>
       <div class="people">${list.map(x=>`<button id="s${x.id}" data-a="sel" data-v="${x.id}" ${press(x===s)}>
-        ${portrait(x)}<span><b>${esc(displayName(x))}</b><i class="pts">${x.star?'★ ':''}${scoreOf(x).total}<small>/100</small></i><small>${esc(L(sampleOf(x)?.title||x.head))}</small>
+        ${portrait(x)}<span><b>${esc(displayName(x))}</b><i class="pts">${x.star?'★ ':''}${tenth(scoreOf(x).total)}<small>/10</small></i><small>${esc(L(sampleOf(x)?.title||x.head))}</small>
         <em>${news('co',x)?t('wrote'):x.direct?t('directChat'):x.st?t('st'+x.st):dueT(dueIn(x,c))}</em></span>
       </button>`).join('')}</div>
     </aside>
@@ -178,7 +178,7 @@ function review(s,c){
   const interview=tab!=='interview'?'':`<div class="interview">${stage(s)}${workAccess(s)}
     <div class="chap">${s.qa.map((q,i)=>`<button id="c${i}" data-a="cur" data-v="${i}" aria-current="${i===C.cur}"><span>${i===C.cur?icon('play'):i+1}</span>${esc(L(q[0]))}</button>`).join('')}</div></div>`;
   return `<section class="review">
-    <div class="identity">${portrait(s)}<div><h1>${esc(displayName(s))}</h1><p>${esc(L(sampleOf(s)?.title||c.role))}${resumeOf(s)||s.acc?' · '+t('bibn')+' '+esc(s.n):''}</p><p class="idscore"><b>${scoreOf(s).total}/100</b> · #${rankOf(s).rank} ${t('of')} ${subsOf(c.id).length}<button id="idstar" data-a="star" data-v="${esc(s.id)}" ${press(s.star)}>${s.star?'★ '+t('shortlisted'):'☆ '+t('shortlist')}</button></p></div>
+    <div class="identity">${portrait(s)}<div><h1>${esc(displayName(s))}</h1><p>${esc(L(sampleOf(s)?.title||c.role))}${resumeOf(s)||s.acc?' · '+t('bibn')+' '+esc(s.n):''}</p><p class="idscore"><b>${tenth(scoreOf(s).total)}/10</b> · #${rankOf(s).rank} ${t('of')} ${subsOf(c.id).length}<button id="idstar" data-a="star" data-v="${esc(s.id)}" ${press(s.star)}>${s.star?'★ '+t('shortlisted'):'☆ '+t('shortlist')}</button></p></div>
       ${choosing?`<div class="actions">${decide(s,c)}</div>`:''}</div>
     <div class="reviewtabs">${tabs.map(k=>`<button data-a="section" id="section-${k}" data-v="${k}" ${press(k===tab)}>${t(k)}</button>`).join('')}</div>
     <div class="reviewbody">

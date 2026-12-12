@@ -11,9 +11,9 @@ function scoreOf(s){
 }
 // Ranked list of one role: best total first, earlier submission wins a tie.
 function board(rid){
-  // equal totals share a rank, as in 1, 2, 2, 4
+  // every rank is unique: on equal totals the earlier submission goes first
   const l=subsOf(rid).map(s=>({s,sc:scoreOf(s)})).sort((a,z)=>z.sc.total-a.sc.total||a.s.at-z.s.at);
-  return l.map((x,i)=>({...x,rank:l.findIndex(y=>y.sc.total===x.sc.total)+1}));
+  return l.map((x,i)=>({...x,rank:i+1}));
 }
 const rankOf=s=>board(s.role).find(x=>x.s.id===s.id);
 const finished=s=>s.qa.length>0&&s.qa.every((q,i)=>L(q[1]).trim()||s.vids[i]);
@@ -29,7 +29,9 @@ async function scoreSub(id){
 // Pieces of interface
 const srcMark=sc=>`<span class="src-${sc.k}">${sc.k==='ai'?'✦ '+t('byClaude'):sc.k==='demo'?'◆ '+t('byDemo'):'≈ '+t('byLocal')}</span>`;
 const pbar=(p,max=10)=>`<span class="pbar" aria-hidden="true"><i style="width:${Math.round(p/max*100)}%"></i></span>`;
-const totalChip=sc=>`<b class="total"><span>${scoreTen(sc.total)}</span><small>/10</small></b>`;
+// One score out of 10 everywhere, with one decimal so close submissions do not look tied (8.4, 8.2).
+const tenth=total=>{const v=Math.max(1,Math.min(10,(+total||0)/10)),x=v===10?'10':v.toFixed(1);return lang=='es'?x.replace('.',','):x};
+const totalChip=sc=>`<b class="total"><span>${tenth(sc.total)}</span><small>/10</small></b>`;
 // What the person missed: Claude's own line, or else the criteria that scored under 5
 function missedOf(sc,c){
   if(L(sc.miss))return L(sc.miss);
@@ -53,9 +55,9 @@ function scorePanel(s,c){
 function feedback(s){
   const c=by(s.role),sc=scoreOf(s),b=board(s.role),me=b.find(x=>x.s.id===s.id),n=b.length,top=Math.max(1,Math.ceil(me.rank/n*100));
   const mi=b.indexOf(me),near=b.map((x,i)=>({...x,i})).filter(x=>x.i<5||Math.abs(x.i-mi)<=1);
-  const row=x=>`<li ${x.s.id===s.id?'class="you" aria-current="true"':''}><span class="rk">${x.rank}</span><span>${x.s.id===s.id?`▶ <b>${t('you')}</b> · `:''}${t('bibn')} ${esc(x.s.n)}</span><b>${scoreTen(x.sc.total)}/10</b></li>`;
+  const row=x=>`<li ${x.s.id===s.id?'class="you" aria-current="true"':''}><span class="rk">${x.rank}</span><span>${x.s.id===s.id?`▶ <b>${t('you')}</b> · `:''}${t('bibn')} ${esc(x.s.n)}</span><b>${tenth(x.sc.total)}/10</b></li>`;
   return `<div class="feedback" id="feedback"><div class="scorehead"><div><h2>${t('fbH')}</h2><p class="hint">${srcMark(sc)}</p></div>${totalChip(sc)}</div>
-    <p class="place"><b>${t('rankN').replace('{r}',me.rank).replace('{n}',n)}</b>${n>4?` · ${t('topPct').replace('{p}',top)}`:''}</p>
+    <p class="place"><b>${t('rankN').replace('{r}',me.rank).replace('{n}',n)}</b>${n>4&&top<=50?` · ${t('topPct').replace('{p}',top)}`:''}</p>
     ${missLine(sc,c)}
     ${L(sc.tip)?`<div class="tip"><h3>${t('tipH')}</h3><p>${esc(L(sc.tip))}</p></div>`:''}
     ${scoring.has(s.id)?`<p class="hint" role="status">${t('scoring')}</p>`:''}
@@ -72,16 +74,20 @@ function rankView(){
   const R=C.rk||={star:0,more:0},all=board(c.id),list=all.filter(x=>!R.star||x.s.star),shown=R.more?list:list.slice(0,20);
   const ai=all.filter(x=>x.sc.k==='ai').length,est=all.filter(x=>x.sc.k==='local').length,busy=all.some(x=>scoring.has(x.s.id));
   const name=s=>s.acc?esc(displayName(s)):`${t('bibn')} ${esc(s.n)}`;
-  const row=x=>`<li class="${x.s.star?'starred':''}"><span class="rk">${x.rank}</span>
-    <div class="who"><b>${name(x.s)}</b><small>${esc(L(x.s.head))}</small>${missLine(x.sc,c)}<small class="flags">${srcMark(x.sc)}${finished(x.s)?'':' · '+t('noVideo')}${x.s.st?' · '+t('st'+x.s.st):''}</small></div>
+  const medal=r=>r<=3?' r'+r:'';
+  const row=x=>`<li class="${x.s.star?'starred':''}${medal(x.rank)}"><span class="rk">${x.rank}</span>
+    <div class="who"><b>${name(x.s)}</b><small>${esc(L(x.s.head))}</small>${missLine(x.sc,c)}${(f=>f.length?`<small class="flags">${f.join(' · ')}</small>`:'')([x.sc.k==='demo'?'':srcMark(x.sc),finished(x.s)?'':t('noVideo'),x.s.st?t('st'+x.s.st):''].filter(Boolean))}</div>
     ${totalChip(x.sc)}
     <div class="row"><button id="star${esc(x.s.id)}" data-a="star" data-v="${esc(x.s.id)}" ${press(x.s.star)} aria-label="${t('shortlist')}: ${t('bibn')} ${esc(x.s.n)}">${x.s.star?'★':'☆'}<span>${t(x.s.star?'shortlisted':'shortlist')}</span></button>
     <button id="exp${esc(x.s.id)}" class="line" data-a="exp" data-v="${esc(x.s.id)}" aria-expanded="${!!C.exp?.[x.s.id]}">${C.exp?.[x.s.id]?'▴':'▾'} ${t('whyPts')}</button>
-    <button id="open${esc(x.s.id)}" class="line" data-a="openrank" data-v="${esc(x.s.id)}">${t('openSub')}</button></div>
+    <button id="open${esc(x.s.id)}" class="go" data-a="openrank" data-v="${esc(x.s.id)}">${t('openSub')}</button></div>
     ${C.exp?.[x.s.id]?`<div class="rowwhy">${criteriaList(x.sc,c)}</div>`:''}</li>`;
+  const podium=R.star||all.length<3?'':`<h2 class="podiumh">${t('podiumH')}</h2><ol class="podium" aria-label="${t('podiumH')}">${all.slice(0,3).map((x,i)=>`<li class="p${i+1}${medal(x.rank)}"><span class="medal" aria-hidden="true">${x.rank}</span>
+    <button class="pbib" data-a="openrank" data-v="${esc(x.s.id)}" aria-label="${t('openSub')}: ${name(x.s)}, ${t('rankN').replace('{r}',x.rank).replace('{n}',all.length)}">${name(x.s)}</button>${totalChip(x.sc)}
+    ${i===0?`<small class="leader">${t('leader')}</small>`:`<small>${esc(L(x.s.head))}</small>`}<span class="step" aria-hidden="true"></span></li>`).join('')}</ol>`;
   return top(t('rankS'),t('rankP').replace('{n}',all.length),`<div class="row">${est?btn('scoreall',busy?'scoring':'scoreall','go','',busy):''}</div>`)+
   `<div class="rankbar"><label for="rank-job">${t('roles')}</label><select id="rank-job">${rolesHere.map(r=>`<option value="${esc(r.id)}" ${r.id===c.id?'selected':''}>${esc(L(r.role))} · ${subsOf(r.id).length}</option>`).join('')}</select>
     <button id="rkstar" data-a="rkstar" ${press(R.star)}>${R.star?'★':'☆'} ${t('onlyStar')}</button></div>
   <p class="hint">${t('blindNote')}${ai?'':' '+t('demoScores')}</p>${msg(C)}
-  ${list.length?`<ol class="ranking simple">${shown.map(row).join('')}</ol>${list.length>shown.length?`<div class="row" style="justify-content:center;margin-top:16px">${btn('rkmore','showAll','line')}</div>`:''}`:`<p class="note">${t('noResults')}</p>`}`;
+  ${podium}${list.length?`<ol class="ranking simple">${shown.map(row).join('')}</ol>${list.length>shown.length?`<div class="row" style="justify-content:center;margin-top:16px">${btn('rkmore','showAll','line')}</div>`:''}`:`<p class="note">${t('noResults')}</p>`}`;
 }
