@@ -311,7 +311,9 @@
 .ranking>li{display:grid;grid-template-columns:44px minmax(180px,1.3fr) minmax(260px,2fr) 92px auto;gap:18px;align-items:center;padding:14px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--paper)}
 .ranking>li.starred{border-color:#edcd7d;box-shadow:inset 4px 0 #ffcf54}
 .rk{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--field);font-weight:800;font-variant-numeric:tabular-nums}
-.ranking>li:nth-child(-n+3) .rk{background:var(--bib);color:var(--bibink)}
+.ranking>li.r1 .rk,.podium .r1 .medal{background:var(--bib);color:var(--bibink)}
+.ranking>li.r2 .rk,.podium .r2 .medal{background:light-dark(#dde3ee,#4a5265);color:var(--ink)}
+.ranking>li.r3 .rk,.podium .r3 .medal{background:light-dark(#f2d3b3,#5c4632);color:var(--ink)}
 .who b,.who small{display:block}
 .who small{color:var(--soft);font-weight:500;margin-top:3px}
 .who .flags{font-size:12px}
@@ -391,3 +393,10 @@
 .whybox summary{cursor:pointer;font-weight:700;min-height:32px}
 @container(max-width:700px){.ranking.simple>li{grid-template-columns:40px minmax(0,1fr) auto}}
 .who .missed b{display:inline}
+
+/* Podium above the leaderboard: 2nd, 1st, 3rd */
+.podiumh{margin:20px 0 10px;font-size:20px}
+.podium li{padding-top:14px;gap:2px}
+.podium .p1{order:2}.podium .p2{order:1}.podium .p3{order:3}
+.podium .pbib{background:none;box-shadow:none;padding:0 8px;min-height:44px;font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.podium .pbib:hover{text-decoration-thickness:2px}
