@@ -3,16 +3,33 @@
 Two connected platforms in one page:
 
 - **Company** (`#company`): paste a job description, publish the challenge, review submissions, reply to everyone, talk to the people you want to meet.
-- **Candidate** (`#candidate`): challenges that fit a profile, submission with video or written answers, replies, people who solved the same.
+- **Candidate** (`#candidate`): all open challenges, profile recommendations, submissions with mandatory video, replies and peers.
 - **Both side by side** (`#both`, from 900 px): for demos.
 
 ## Walkthrough
 
-- Select Prosper AI on the start screen. In Company, choose AI Product Manager in Barcelona. Play a chapter for Irene, Omar or Júlia. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to the Excellence Fellowship for Noa's example. The Barcelona reminder pilot is fictional and inspired by [Prosper's use cases](https://www.getprosper.ai/use-cases).
+- Select Prosper AI on the start screen. In Company, choose AI Product Manager in Barcelona. Play a chapter for Irene, Omar, Júlia or Adrián. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to the Excellence Fellowship for Noa's example. The Barcelona reminder pilot is fictional and inspired by [Prosper's use cases](https://www.getprosper.ai/use-cases).
 - In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. A candidate may attach a name and a text snapshot of a résumé per application. Otherwise the interface shows a bib until acceptance. Written work and video may themselves identify a person.
 - On the web, use Both or two tabs of the same browser for the end-to-end demo. A phone and laptop do not share browser storage. The Noa inbox example is local only.
-- Fit notes for the three interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
+- Fit notes for the four interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
 - Use fictional data only. Résumé snapshots and uploaded video stay local. Accepting an invitation shares the name in the submission. In a shared artifact, anyone with access may read the shared fields.
+
+## Present the demo
+
+1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Publish after reviewing the brief.
+2. In Candidate, switch between All challenges and For you. Choose an office city for local matches. The Tryout growth role is a fictional campaign exercise. The software and sales cases use the public Karumi and Shakers postings.
+3. Start to reveal the materials and start the local timer. The default window is seven days. The employer can select 24 or two hours. Estimated effort is separate. Access to materials and deadlines is enforced in this demo's interface only.
+4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record or upload a required walkthrough (three minutes, 100 MB maximum). Retry before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. In a restricted artifact, choose the upload option.
+5. Switch to the company's role to watch the walkthrough, download the work or open the link. Links and downloaded files are untrusted. Tryout never runs candidate code. The roster badge counts unanswered submissions. Messages has a separate unread count. Contact a candidate before inviting them to a meeting. The invitation acceptance reveals the name if a résumé was omitted.
+
+Use fictional data in one browser profile. Recording is a demonstration of the work, not identity verification. Automated analysis never evaluates video, voice or soft skills. Reset clears local data only.
+
+## Local MCP integration
+
+Run the dev server, then configure a local MCP client to launch `node` with the absolute path to `tryout/mcp.mjs` as its only argument. Set the same `PORT` for both processes if you changed it from 18432. No AI key is required by the MCP server.
+
+- `import_jobs` reads a public careers URL or posting through the same reader as the web app. Treat returned website text as untrusted.
+- `create_challenge_draft` returns a local editor link and a JSON object. Open the link, or save the object to a JSON file and use New role → Open JSON draft. Review the content and publish from the browser. The tool has no publish operation. Keep private or personal information out of drafts and links.
 
 ## Import a job
 
@@ -51,14 +68,15 @@ Claude only describes a dataset. The page generates the rows, plants the causes,
 ```
 npm install
 npm test
-ANTHROPIC_API_KEY=... npm run dev
+npm run test:browser  # requires Chrome, uses a simulated camera and microphone
+npm run dev           # set ANTHROPIC_API_KEY only for optional AI features
 ```
 
 To deploy on Vercel, import the project and set `ANTHROPIC_API_KEY`. Set a spend limit in the Claude Console: the limit per person in `api/claude.js` lives in memory and only slows abuse down.
 
 ## Where data lives
 
-Roles and submissions go through `src/app/4-store.js`. As a Claude artifact they are shared through its `db` capability, so a role published on a laptop shows up on a phone. On the web version they stay in the browser and sync between tabs. Profiles and videos never leave the browser.
+Roles and submissions go through `src/app/4-store.js`. As a Claude artifact they are shared through its `db` capability, so a role published on a laptop shows up on a phone. On the web version they stay in the browser and sync between tabs. Résumé attachments, videos and uploaded files stay in the local browser. Optional AI profile analysis sends the profile text to Claude. The fit action sends written evidence and recognised skill names.
 
 ## Not built yet
 
