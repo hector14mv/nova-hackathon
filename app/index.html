@@ -23,6 +23,9 @@
     <input id="who" list="people-list" autocomplete="off" placeholder="Search a person…">
     <datalist id="people-list"></datalist>
     <button id="who-random" class="ghost" title="Pick someone with a weak network" aria-label="Random person with a weak network">🎲</button>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="lang-en" data-lang="en">EN</button><button id="lang-es" data-lang="es">ES</button>
+    </div>
     <span class="demos"><span class="muted small">Demo:</span>
   </div>
 </header>
@@ -193,6 +196,7 @@
 
 <div id="tip" class="tip" hidden></div>
 <footer>Synthetic data from the Nova hackathon kit (200 people, 415 relationships, 655 companies). Names and companies are invented. · Claude Community × Nova · Madrid, Dec 2026</footer>
+<script src="i18n_ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

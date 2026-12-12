@@ -15,8 +15,21 @@ Design references: graph mockup and "First Rung" idea demo (Claude design canvas
 
 ```bash
 python3 app/build_data.py /path/to/kit_hackathon_networking   # writes app/data.json (gitignored: it embeds the dataset)
+python3 app/translate_data.py                                  # optional: writes app/i18n_en.json (English for the kit text)
 cd app && python3 -m http.server 8000                          # http://localhost:8000
 ```
+
+### English / Spanish
+
+The header has an **EN / ES** switch (English by default, remembered in the browser). Logic always runs on the
+kit's Spanish values; only what is shown changes.
+
+- UI text: written in English; `i18n_ui.js` holds the Spanish version.
+- Kit text: `i18n_seed.json` (committed) translates the questionnaire options, sectors and current roles by hand.
+  `python3 app/translate_data.py` adds every free-text answer, company and job title with Claude
+  (`claude-haiku-5-5`, needs `ANTHROPIC_API_KEY`, about 3,000 strings, re-runnable) and writes `app/i18n_en.json`
+  (gitignored like `data.json`). Without it, free-text answers stay in Spanish in EN mode.
+- Message drafts follow the switch: English templates, and Claude writes in English in EN mode.
 
 Without an API key, messages come from templates. With `ANTHROPIC_API_KEY` set in Vercel, `api/write.js` drafts them with Claude Haiku (`claude-haiku-5-5`).
 

@@ -279,3 +279,10 @@ button.primary { background: #6a4cf0; border-color: #6a4cf0; }
 .msgbox { white-space: pre-line; background: #12162a; border-left: 3px solid var(--amber); border-radius: 0 8px 8px 0; padding: .7rem .9rem; font-size: .92rem; margin: .5rem 0; }
 .msgbox.plain { border-left-color: var(--line); }
 @media (max-width: 1000px) { .swapgrid, .student { grid-template-columns: 1fr; } }
+
+
+/* EN / ES switch */
+.lang { display: inline-flex; border: 1px solid #2a3058; border-radius: 10px; overflow: hidden; margin-left: .4rem; }
+.lang button { min-height: 40px; min-width: 44px; padding: 0 10px; border: 0; background: transparent; color: #9aa0c3; font: inherit; font-weight: 600; cursor: pointer; }
+.lang button.on { background: #231c55; color: #fff; }
+.lang button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
