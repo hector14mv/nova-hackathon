@@ -60,16 +60,29 @@ test("chain strength is the product of the tie strengths", () => {
 
 test("hidden ties only count when switched on", () => {
   ctx.__a = id("R001"); ctx.__e = id("R005");
-  assert.equal(run("pathTo(bestFrom(__a, false), __e)"), null);
+  const off = run("pathTo(bestFrom(__a, false), __e)");
+  assert.ok(off.edges.every((e) => e.k !== "i"), "no hidden tie used when switched off");
+  assert.deepEqual(ids(off.nodes), ["R001", "R006", "R005"]);
   const p = run("pathTo(bestFrom(__a, true), __e)");
   assert.deepEqual(ids(p.nodes), ["R001", "R005"]);
   assert.equal(p.edges[0].k, "i");
+  assert.ok(p.q > off.q);
 });
 
 test("reach grows with hidden ties", () => {
   ctx.__a = id("R001");
   const off = run("reachStats(__a, false).people.length"), on = run("reachStats(__a, true).people.length");
   assert.ok(on > off, `${off} -> ${on}`);
+});
+
+test("event circles: members, shared circle and match reason", () => {
+  assert.equal(run("CIRCLES['Salud en Valencia'].length"), 3);
+  ctx.__a = id("R001"); ctx.__e = id("R005"); ctx.__b = id("R002");
+  assert.equal(run("sharedEv(__a, __e).join()"), "Salud en Valencia");
+  assert.equal(run("sharedEv(__a, __b).length"), 0);
+  run("LANG = 'es'");
+  const why = run("matchScore(__a, __e, false).why.map((w) => w[0]).join('|')");
+  assert.match(why, /Same event circle · Salud en Valencia/);
 });
 
 test("q2 rounds half up so 0.55 x 0.90 shows as 0.50", () => {

@@ -190,7 +190,28 @@ for i, p in enumerate(people):
     cands.sort(reverse=True)
     p["twins"] = [[j, round(st, 3), round(min(tg, 1), 3)] for _, j, st, tg in cands[:6]]
 
-out = dict(people=people, companies=companies, edges=edges, sim=sim,
+# ---------- event circles: "met at sector events" ties name a sector + city, e.g. "Tecnología en Barcelona" ----------
+EVENT_TYPE = "Se conocieron en eventos o comunidades del sector"
+ev = collections.defaultdict(set)
+for r in REL:
+    if r["tipo_relacion"] == EVENT_TYPE and r["contexto"]:
+        ev[idx[r["persona_a"]]].add(r["contexto"])
+        ev[idx[r["persona_b"]]].add(r["contexto"])
+for i, p in enumerate(people):
+    p["ev"] = sorted(ev[i])
+# per circle: years the ties started (relaciones.desde) and how many ties
+circles = {}
+for r in REL:
+    if r["tipo_relacion"] == EVENT_TYPE and r["contexto"]:
+        c = circles.setdefault(r["contexto"], {"ties": 0, "years": [], "met": []})
+        c["ties"] += 1
+        c["met"].append([idx[r["persona_a"]], idx[r["persona_b"]], int(r["desde"]) if r["desde"].isdigit() else 0])
+        if r["desde"].isdigit():
+            c["years"].append(int(r["desde"]))
+circles = {k: {"ties": v["ties"], "from": min(v["years"], default=None), "to": max(v["years"], default=None),
+               "met": sorted(v["met"], key=lambda m: -m[2])} for k, v in circles.items()}  # met: [a, b, year], newest first
+
+out = dict(people=people, companies=companies, edges=edges, sim=sim, circles=circles,
            meta=dict(n=len(people), declared=len(REL), inferred=len(inferred), built="2026-12-12"))
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "data.json"
 OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

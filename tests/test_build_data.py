@@ -31,10 +31,10 @@ class BuildDataTest(unittest.TestCase):
         return None
 
     def test_shape(self):
-        self.assertEqual(self.d["meta"]["n"], 5)
-        self.assertEqual(self.d["meta"]["declared"], 3)
+        self.assertEqual(self.d["meta"]["n"], 6)
+        self.assertEqual(self.d["meta"]["declared"], 5)
         self.assertEqual(set(self.d["companies"]), {"E001", "E002", "E003"})
-        self.assertEqual(len(self.d["sim"]), 5)
+        self.assertEqual(len(self.d["sim"]), 6)
 
     def test_people_fields(self):
         ana = self.d["people"][0]
@@ -70,6 +70,18 @@ class BuildDataTest(unittest.TestCase):
 
     def test_no_tie_without_overlap_or_declaration(self):
         self.assertIsNone(self.edge("R002", "R005"))
+
+    def test_event_circles(self):
+        ev = {p["id"]: p["ev"] for p in self.d["people"]}
+        self.assertEqual(ev["R001"], ["Salud en Valencia"])
+        self.assertEqual(ev["R005"], ["Salud en Valencia"])
+        self.assertEqual(ev["R006"], ["Salud en Valencia"])
+        self.assertEqual(ev["R002"], [], "friends-in-the-city ties are not event circles")
+        c = self.d["circles"]["Salud en Valencia"]
+        self.assertEqual((c["ties"], c["from"], c["to"]), (2, 2023, 2023))
+        ids = self.ids
+        self.assertEqual({frozenset(m[:2]) for m in c["met"]},
+                         {frozenset({ids.index("R001"), ids.index("R006")}), frozenset({ids.index("R005"), ids.index("R006")})})
 
 
 if __name__ == "__main__":

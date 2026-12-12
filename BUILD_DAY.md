@@ -19,7 +19,7 @@ Three minutes, numbered beats. Every feature must appear in a beat or it is not 
 2. Your network (30 s): Daniela's ego graph, 7 contacts, toggle hidden ex-colleague ties.
 3. Warmest path (40 s): Derporis → via Raúl 0.55 × 0.90 = 0.50 beats direct 0.45. Explain "shortest is not warmest".
 4. The intro (40 s): live Claude draft to Raúl + forwardable blurb with one gap only Daniela can fill.
-5. Bigger than you think (20 s): reach 16 → 20 with one hidden tie; 57 of 86 ex-colleague pairs never declared.
+5. Bigger than you think (20 s): reach 16 → 20 with one hidden tie; 57 of 86 ex-colleague pairs never declared. Switch to Hannah B. (R181): her "Technology in Barcelona" event circle shows 6 people she has not met yet, and the path card names it as common ground.
 6. Business + ask (30 s): who pays, why now, next steps.
 
 ## 3. Timebox
