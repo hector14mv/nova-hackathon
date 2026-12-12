@@ -6,7 +6,29 @@ async function ask(kind,input,hours=2,on){const q={kind,input,lang,hours},c=new 
 function canSave(){return dl||!window.claude}
 async function save(name,data){if(dl){try{await dl.save({filename:name,data})}catch(e){console.warn('save',e?.code);if(e?.code!='declined'){C.msg=U.msg='nosave';draw()}}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const zipName=(c,k)=>`${slug(L(c.title))}${k}.zip`,shown=p=>p=='co'?(C.v=='new'?C.res:by(C.rid)):by(U.app||U.fid);
-const P={home:$('#home'),co:$('#co'),me:$('#me')},HTML={home:()=>`<div class="doors"><div class="half a"><h2>${t('pco')}</h2><p>${t('lco')}</p><button id="inco" class="go" data-go="company">${t('inco')}</button></div><div class="half b"><h2>${t('pme')}</h2><p>${t('lme')}</p><button id="inme" class="white" data-go="candidate">${t('inme')}</button></div><div class="bib"><div class="logo">Tryout</div><h1>${t('lh')}</h1></div><div class="under"><button id="both" data-go="both">${t('both')}</button><button data-lang="${lang=='es'?'en':'es'}" id="lg">${lang=='es'?'English':'Español'}</button><button id="rst" data-rst>${t(sure?'rst2':'rst')}</button></div></div>`,co:()=>coHtml(),me:()=>meHtml()};
+const startPage=()=>`
+  <div class="doors">
+    <div class="sky">${clouds.repeat(4)}${skyline}</div>
+    <header>
+      <button id="rst" data-rst><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg>${t(sure?'rst2':'rst')}</button>
+      <button data-lang="${lang=='es'?'en':'es'}" id="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>${lang=='es'?'English':'Español'}</button>
+    </header>
+    <main>
+      <div class="title">${wordmark}</div>
+      <h1>${t('lh')}</h1>
+      <div class="choose">
+        ${[['co','company',office],['me','candidate',player]].map(([k,route,icon])=>`
+          <section class="half">
+            ${icon}
+            <h2>${t('p'+k)}</h2>
+            <p>${t('l'+k)}</p>
+            <button id="in${k}" data-go="${route}">${t('in'+k)}<svg aria-hidden="true" viewBox="0 0 12 10"><path fill="currentColor" d="M0 4h8V2H6V0h2v2h2v2h2v2h-2v2H8v2H6V8h2V6H0Z"/></svg></button>
+          </section>`).join('')}
+      </div>
+      <button id="both" data-go="both"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>${t('both')}</button>
+    </main>
+  </div>`;
+const P={home:$('#home'),co:$('#co'),me:$('#me')},HTML={home:startPage,co:()=>coHtml(),me:()=>meHtml()};
 let sure=0,route='home';const last={},views={};
 function up(p){P[p].scrollTo(0,0)}
 function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co),pr=$('#prog',P.co);if(l&&U.app)l.textContent=left(apps[U.app]);if(e)e.textContent=Math.floor((Date.now()-C.t0)/1e3);
