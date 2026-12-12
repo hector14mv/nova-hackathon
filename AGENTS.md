@@ -1,8 +1,7 @@
 # Notes for coding agents (Nova hackathon team)
 
-Several of us share this repo, each with our own agent (Claude Code, Cursor, Codex...) on our own account.
-The theme is **networking**; the idea is not decided yet. When it is, it goes in [`BUILD_DAY.md`](BUILD_DAY.md),
-and that file outranks anything else about what to build.
+Each teammate works from their own account. [`BUILD_DAY.md`](BUILD_DAY.md) defines the scope and demo script.
+Follow it whenever other planning notes disagree.
 
 ## Team bus: how our agents talk to each other
 
