@@ -8,7 +8,7 @@ function beginRegistration(side,id,fromHome=false,state='',edit=false){
   const submitted=me.registered?me.card:null;
   owner.join={step,id,fromHome,edit,company:business?id:'',locked:business&&!fromHome,
     cv:me.registered?L(me.about):'',name:submitted?.name||'',headline:submitted?.headline||'',
-    x:submitted?.x||'',linkedin:submitted?.linkedin||'',areas:[...(submitted?.areas||[])],
+    github:submitted?.github||'',x:submitted?.x||'',linkedin:submitted?.linkedin||'',areas:[...(submitted?.areas||[])],
     hobbies:[...(submitted?.hobbies||[])],share:me.sharedUntil>Date.now(),
     state:state||proofFor(side,id),returnLabel:fromHome?'goDashboard':business&&C.res?'switchEdit':!business&&U.v==='feed'?'openRole':'gateBack'};
   draw();up(side);
@@ -39,7 +39,7 @@ function interestsStep(f){
     ${joinField(f,'name','screenName','',64)}${joinField(f,'headline','headline',t('headHint'))}
     ${chips(TYPES,'areas','workTopics')}${chips(hobbies,'hobbies','funTopics')}
     <div><h3>${t('socialLinks')}</h3><p class="hint">${t('socialHint')}</p></div>
-    <div class="settings">${joinField(f,'x','socialX','@…',160)}${joinField(f,'linkedin','socialLI','linkedin.com/in/…',200)}</div>
+    <div class="settings networks">${joinField(f,'x','socialX','@…',160)}${joinField(f,'linkedin','socialLI','linkedin.com/in/…',200)}${joinField(f,'github','socialGH','github.com/…',160)}</div>
     <label class="consent"><input type="checkbox" data-join-field="share" ${f.share?'checked':''}>${t('shareCard')}</label>
     <p class="hint">${t('neverShow')}</p>${msg(f)}
     ${joinButton('save',f.edit?'saveProfile':'finishProfile','go',f.busy)}
@@ -78,9 +78,10 @@ async function joinAction(side,d){
   switch(d.join){
     case 'close':owner.join=null;break;
     case 'sampleCV':
-      f.cv=L(apps.fellow?.resume?.cv)||t('exampleResume');f.name='Noa Prieto';f.example=true;f.filename='';break;
+      f.cv=t('exampleResume');f.nameEdited=false;f.example=true;f.filename='';break;
     case 'continue':
       if(f.cv.trim().length<20){f.msg='cvMin';break}
+      if(!f.nameEdited)f.name=cvDisplayName(f.cv);
       f.step='interests';
       if(!f.areas.length)f.areas=Object.keys(AREA).filter(k=>AREA[k].some(tag=>WORDS[tag]?.test(f.cv)));
       if(/product manager|producto|product owner/i.test(f.cv)&&!f.areas.includes('product'))f.areas.push('product');
@@ -93,7 +94,7 @@ async function joinAction(side,d){
     case 'save':{
       const card=publicCard(f);
       if(!card.name||!card.areas.length||!card.hobbies.length){f.msg='profileMissing';break}
-      if(card.x===null||card.linkedin===null){f.msg='invalidSocial';break}
+      if(card.x===null||card.linkedin===null||card.github===null){f.msg='invalidSocial';break}
       if(f.share||me.sharedUntil>Date.now()){
         f.busy=true;draw();
         const ok=await syncCards(f.share?'publish':'remove',f.share?card:undefined);

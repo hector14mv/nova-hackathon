@@ -12,6 +12,7 @@ let onlineCards=[],networkError=false;
 const normHandle=(kind,value)=>{
   let v=String(value||'').trim();
   if(!v)return '';
+  if(kind==='github')return githubHandle(v);
   if(kind==='x'){
     v=v.replace(/^(https?:\/\/)?(www\.)?(x\.com|twitter\.com)\//i,'').replace(/^@/,'').replace(/\/?([?#].*)?$/,'');
     return /^[a-z0-9_]{1,15}$/i.test(v)?v:null;
@@ -22,7 +23,7 @@ const normHandle=(kind,value)=>{
 function publicCard(data){
   return {name:String(data.name||'').trim().slice(0,64),headline:String(data.headline||'').trim().slice(0,100),
     areas:TYPES.filter(k=>arr(data.areas).includes(k)),hobbies:hobbies.filter(k=>arr(data.hobbies).includes(k)),
-    x:normHandle('x',data.x),linkedin:normHandle('linkedin',data.linkedin)};
+    github:githubHandle(data.github),x:normHandle('x',data.x),linkedin:normHandle('linkedin',data.linkedin)};
 }
 function connections(card){
   return [...onlineCards,...community].map(person=>{
@@ -42,10 +43,11 @@ async function syncCards(action,profile){
   }catch{networkError=true;return false}
 }
 function socialIcons(card){
-  const paths={x:'M3 3h5l13 18h-5z M3 21l7.5-8M14 10l7-7',linkedin:'M5 10v10M5 5h.01M10 10v10m0-5a5 5 0 0 1 10 0v5'};
-  return ['x','linkedin'].map(k=>{
+  const paths={github:'M9 22v-3c-3.5 1-4-1.5-4-1.5-.5-1.5-1.5-2-1.5-2M15 22v-3.5c0-1-.3-1.7-.9-2.2 3.2-.4 6.4-1.6 6.4-7a5.3 5.3 0 0 0-1.4-3.7c.2-.5.5-1.8-.1-3.6 0 0-1.4-.4-4.1 1.4a15 15 0 0 0-5.8 0C6.4 1.6 5 2 5 2c-.6 1.8-.3 3.1-.1 3.6a5.3 5.3 0 0 0-1.4 3.7c0 5.4 3.2 6.6 6.4 7-.6.5-.9 1.2-.9 2.2V22',x:'M3 3h5l13 18h-5z M3 21l7.5-8M14 10l7-7',linkedin:'M5 10v10M5 5h.01M10 10v10m0-5a5 5 0 0 1 10 0v5'};
+  return ['x','linkedin','github'].map(k=>{
     const h=normHandle(k,card[k]);if(!h)return '';
-    const label=k==='x'?'X':'LinkedIn',base=k==='x'?'https://x.com/':'https://www.linkedin.com/in/';
+    const label={x:'X',linkedin:'LinkedIn',github:'GitHub'}[k];
+    const base={x:'https://x.com/',linkedin:'https://www.linkedin.com/in/',github:'https://github.com/'}[k];
     return `<a class="socialIcon" aria-label="${label} · ${esc(h)}" title="${label} · ${esc(h)}" href="${base}${encodeURIComponent(h)}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg></a>`;
   }).join('');
 }

@@ -16,7 +16,7 @@ Two connected platforms in one page:
 
 ## Registration and people
 
-Enter from the landing page to register. Candidate registration starts with a CV file, pasted text or an explicit sample. Confirm the suggested areas, choose hobbies, and optionally add X and LinkedIn usernames or profile links. The CV is parsed in the browser. Keeping its text across visits is opt-in. Attaching it to a particular submission saves a separate local snapshot.
+Enter from the landing page to register. Candidate registration starts with a CV file, pasted text or an explicit sample. Confirm or edit the name suggested from the CV header. Choose areas and hobbies, then optionally add X, LinkedIn and GitHub usernames or profile links. The CV is parsed in the browser. Keeping its text across visits is opt-in. Attaching it to a particular submission saves a separate local snapshot.
 
 The public card is opt-in and editable under Profile. It contains only the display name, short description, professional interests, hobbies and optional social links. The People tab ranks cards by shared interests and hobbies, with one additional point for overlap in both groups. It shows the reasons for the match and lets the user bookmark contacts. Self-reported cards are independent of identity checks. No application, decision, rating or CV is part of the directory.
 

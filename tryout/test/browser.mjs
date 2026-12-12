@@ -42,6 +42,8 @@ async function apply(p){
   await p.click('#me [data-join=save]');
   await p.waitForSelector('#me [role=alert]');
   await p.fill('#join-x','@fake_handle');
+  assert.equal(await p.inputValue('#join-name'),'Noa Prieto');
+  await p.fill('#join-github','https://github.com/demo-user');
   await p.fill('#join-linkedin','https://www.linkedin.com/in/demo-example/');
   await p.click('#me [data-join=save]');
   await p.click('#me [data-join=close]');
@@ -141,7 +143,11 @@ try{
   assert.match(await q.innerText('.memberGrid'),/Música/);
   await q.click('#v-prof');
   assert.equal(await q.getAttribute('.socialIcon:first-child','href'),'https://x.com/fake_handle');
-  assert.equal(await q.getAttribute('.socialIcon:last-child','href'),'https://www.linkedin.com/in/demo-example');
+  assert.equal(await q.getAttribute('.socialIcon:nth-child(2)','href'),'https://www.linkedin.com/in/demo-example');
+  assert.equal(await q.getAttribute('.socialIcon:last-child','href'),'https://github.com/demo-user');
+  await q.click('#editCard');
+  assert.equal(await q.inputValue('#join-github'),'demo-user');
+  await q.click('[data-join=close]');
   const linkRole={...draft,type:'eng',kind:'software',format:'webLink',policy:'bothVideo',qs:[]};
   const r=await open('#company?draft='+encodeURIComponent(JSON.stringify(linkRole)));
   await publish(r);
@@ -193,9 +199,13 @@ try{
   await sandbox.goto(base);
   await sandbox.click('#inme');
   assert.equal(await sandbox.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
-  await sandbox.setInputFiles('#join-cvfile',{name:'cv.txt',mimeType:'text/plain',buffer:Buffer.from('SQL product manager RESUME_PRIVATE')});
+  await sandbox.setInputFiles('#join-cvfile',{name:'cv.txt',mimeType:'text/plain',buffer:Buffer.from('Ángela Ruiz Martín\nSQL product manager RESUME_PRIVATE')});
   await sandbox.click('[data-join=continue]');
+  assert.equal(await sandbox.inputValue('#join-name'),'Ángela Ruiz Martín');
   await sandbox.fill('#join-name','Example Person');
+  await sandbox.click('[data-join=back]');
+  await sandbox.click('[data-join=continue]');
+  assert.equal(await sandbox.inputValue('#join-name'),'Example Person');
   await sandbox.click('[data-key=hTravel]');
   await sandbox.click('[data-join=save]');
   await sandbox.waitForSelector('[data-join=start]');

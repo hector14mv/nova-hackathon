@@ -8,7 +8,7 @@ rememberResume:['Guardar el texto del CV en este navegador para futuras candidat
 directoryNotice:['Las tarjetas son opcionales y sus datos los escribe cada persona. No acreditan una identidad.','Cards are optional and self-reported. They do not prove identity.'],
 pdfView:['Abrir PDF','Open PDF'],
 
-socialX:['X','X'],socialLI:['LinkedIn','LinkedIn'],
+socialGH:['GitHub','GitHub'],socialX:['X','X'],socialLI:['LinkedIn','LinkedIn'],
 exampleResume:['Noa Prieto. Estudio Telecomunicaciones en Barcelona. Analicé 340 llamadas de soporte con SQL. Quiero trabajar en producto e IA.','Noa Prieto. I study Telecommunications in Barcelona. I analysed 340 support calls with SQL. I want to work in product and AI.'],
 
 startCV:["Empecemos por tu CV", "Start with your résumé"],
@@ -46,7 +46,7 @@ socialHint:["Puedes poner solo tu usuario o pegar el enlace a tu perfil.", "Ente
 shareCard:["Mostrar mi tarjeta a otras personas de la demo durante 24 horas", "Show my card to other people in the demo for 24 hours"],
 neverShow:["Tu CV, tus candidaturas y sus resultados quedan fuera de esta tarjeta.", "Your résumé, applications and results stay off this card."],
 profileMissing:["Añade tu nombre, un área profesional y una afición.", "Add your name, a professional interest and a hobby."],
-invalidSocial:["Revisa el usuario de X o LinkedIn. Usa un perfil personal.", "Check your X or LinkedIn handle. Use a personal profile."],
+invalidSocial:["Revisa el usuario de X, LinkedIn o GitHub. Usa un perfil personal.", "Check your X, LinkedIn or GitHub handle. Use a personal profile."],
 createCompany:["Crea el perfil de empresa", "Create a company profile"],
 companyLead:["Prepara los retos con tu equipo. Para publicarlos tendrás que verificar la empresa.", "Prepare challenges with your team. Verify your company before publishing them."],
 legalCompany:["Razón social", "Legal company name"],

@@ -64,12 +64,13 @@ test('partial configuration and cross-site actions fail closed',async()=>{
 });
 test('network shares only approved fields and honors withdrawal',async()=>{
   const token=randomUUID(),reader=randomUUID();
-  const profile={name:'Ada',areas:['data'],hobbies:['hArt'],x:'sample',cv:'PRIVATE',applications:['PRIVATE'],marks:['PRIVATE'],verified:true};
+  const profile={name:'Ada',areas:['data'],hobbies:['hArt'],x:'sample',github:'@demo-user',cv:'PRIVATE',applications:['PRIVATE'],marks:['PRIVATE'],verified:true};
   await post(network,{token,action:'publish',profile});
   const list=async token=>(await post(network,{token,action:'list'})).data.cards;
   assert.equal((await list(token)).length,0);
   const [card]=await list(reader);
   assert.equal(card.name,'Ada');
+  assert.equal(card.github,'demo-user');
   assert.doesNotMatch(JSON.stringify(card),/PRIVATE|verified/);
   await post(network,{token:reader,action:'remove'});
   assert.equal((await list(reader)).length,1);

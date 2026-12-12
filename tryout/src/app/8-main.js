@@ -68,6 +68,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='job-u
 document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
 if(d.joinField){const f=joinOwner(x.closest('.pane').id).join;if(!f)return;
  f[d.joinField]=x.type==='checkbox'?x.checked:x.value;
+ if(d.joinField==='name')f.nameEdited=!!x.value.trim();
  if(d.joinField==='cv'){f.example=false;f.filename=''}return}
 if(x.id==='person-query'){C.query=x.value;draw();return}
 if(x.id==='job-url'){C.url=x.value;if(C.loading||C.source||C.jobs){clearSource();C.jd='';C.jobs=null;draw()}return}

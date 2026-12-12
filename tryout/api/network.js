@@ -1,5 +1,6 @@
 // Ephemeral, opt-in networking for a single demo server. Store public fields only.
 import { createHash } from 'node:crypto';
+import { githubHandle } from '../src/app/3-profile.js';
 const cards=new Map();
 const text=(x,len)=>typeof x==='string'?x.trim().slice(0,len):'';
 const choices=x=>Array.isArray(x)?[...new Set(x.filter(k=>typeof k==='string'&&/^[a-zA-Z]{2,24}$/.test(k)))].slice(0,20):[];
@@ -15,8 +16,8 @@ export default function network(req,res){
     if(action==='remove')cards.delete(id);
     if(action==='publish'){
       const card={id,name:text(profile.name,64),headline:text(profile.headline,100),areas:choices(profile.areas),
-        hobbies:choices(profile.hobbies),x:text(profile.x,15),linkedin:text(profile.linkedin,100)};
-      if(!card.name||!card.areas.length||!card.hobbies.length)return send(400,{});
+        hobbies:choices(profile.hobbies),x:text(profile.x,15),linkedin:text(profile.linkedin,100),github:githubHandle(profile.github)};
+      if(card.github===null||!card.name||!card.areas.length||!card.hobbies.length)return send(400,{});
       if(!cards.has(id)&&cards.size>=300)return send(429,{});
       cards.set(id,{card,until:Date.now()+864e5});
     }

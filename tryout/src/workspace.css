@@ -356,3 +356,8 @@
 .signup .form .cvDrop{padding:16px 8px}
 .signup .form textarea{min-height:84px}
 }
+.signup .networks{grid-template-columns:repeat(3,minmax(0,1fr))}
+.memberTop .row{gap:6px}
+@container(max-width:900px){
+.signup .networks{grid-template-columns:1fr}
+}
