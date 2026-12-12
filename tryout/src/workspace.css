@@ -334,6 +334,10 @@
 .crit div b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .crit div small{color:var(--soft);font-weight:600}
 .crit p{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.crit p.check{margin:0 0 8px}
+.crit .quote{margin:8px 0 0;padding:6px 0 6px 12px;border-left:3px solid currentColor;font-size:14px;font-style:italic;overflow-wrap:anywhere}
+.crit .quote small{display:block;font-style:normal;font-weight:650;font-size:13px;color:var(--soft)}
+.crit p.noq{font-style:italic}
 .tip{padding:14px 16px;border-radius:14px;background:light-dark(#fff4d3,#3a3320);border:1px solid #edcd7d}
 .tip h3{margin:0 0 4px;font-size:15px}.tip p{margin:0}
 .place{margin:0;font-size:17px}
