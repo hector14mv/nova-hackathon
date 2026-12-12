@@ -26,6 +26,22 @@ function editor(c){
     <strong>${t('requiredClip')}</strong>${lines('q','questionList',c.qs.map(L).join('\n'))}
     ${select('answers','extraPolicy',['flexReply','videoReply'])}`;
 }
+// The model answer: Claude drafts it, the company edits and approves it. Candidates never see it.
+const modelStatus=c=>{const m=c.model;return C.mw&&C.res==c?t('mDrafting'):!modelOf(c)?t('mNone'):m.ok?t('mApproved'):m.edited?t('mEdited'):t(m.draft==='ai'?'mByClaude':m.draft==='local'?'mByLocal':'mPrepared')};
+function modelEditor(c){
+  const m=c.model||{},busy=C.mw&&C.res==c;
+  return `<div class="modeled ${m.ok?'ok':''}" id="modeled"><h2>${t('modelEd')}</h2><p class="hint">🔒 ${t('modelEdP')}</p>
+    <p class="note mstat" id="mstat" role="status">${modelStatus(c)}</p>
+    <label>${t('mAnswer')}<textarea id="e-manswer" data-e="manswer" rows="10" maxlength="3000" ${busy?'disabled':''}>${esc(L(m.answer))}</textarea></label>
+    <label>${t('mKeys')}<textarea id="e-mkeys" data-e="mkeys" rows="5" maxlength="1800" ${busy?'disabled':''}>${esc((m.keys||[]).map(L).join('\n'))}</textarea></label><p class="hint">${t('mKeysHint')}</p>
+    <div class="row">${btn('mok','mok','go','',busy||m.ok||!modelOf(c))}${btn('mdraft',modelOf(c)?'mredraft':'mdraft','line','',busy)}</div></div>`;
+}
+async function doModel(c){
+  C.mw=1;draw();
+  const v=cleanModel(await ask('model',{challenge:JSON.stringify(compact(c,lang)),facts:factsText(c,lang).join('\n')||'None.'},c.hours));
+  c.model=v||(modelOf(c)?c.model:draftModel(c));if(!v&&C.res==c)C.msg='modelLocal';
+  C.mw=0;draw();
+}
 function newDraft(data={}){
   const field=k=>typeof data[k]==='string'?data[k].slice(0,2000):'';
   const lines=k=>arr(data[k]).filter(x=>typeof x==='string').slice(0,10).map(x=>x.slice(0,400));

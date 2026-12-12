@@ -400,3 +400,24 @@
 .podium .p1{order:2}.podium .p2{order:1}.podium .p3{order:3}
 .podium .pbib{background:none;box-shadow:none;padding:0 8px;min-height:44px;font-weight:800;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .podium .pbib:hover{text-decoration-thickness:2px}
+/* Model answer: the company's own answer, next to each submission, and which key points it covers */
+.modelcmp{margin:16px 0;border-top:1.5px solid var(--rule);padding-top:14px}
+.modelcmp>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.cmp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+.cmp2>div{background:var(--field);border-radius:9px;padding:12px 14px;min-width:0}
+.cmp2>div.model{background:var(--paper);box-shadow:inset 0 0 0 2px var(--act)}
+.cmp2 h3{font-size:15px;margin:0 0 4px}
+.ans{white-space:pre-line;font-size:14px;line-height:1.5;max-height:340px;overflow-y:auto;overflow-wrap:anywhere}
+.keysh{font-size:15px;margin:16px 0 8px}
+.keys{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.keys li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;font-size:14px}
+.keys .km{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-weight:800;font-size:14px}
+.keys .hit .km{background:light-dark(#1d6b3a,#7fdc9f);color:light-dark(#fff,#0c2416)}
+.keys .miss .km{background:none;box-shadow:inset 0 0 0 2px light-dark(#b4232a,#ff8a8f);color:light-dark(#b4232a,#ff8a8f)}
+.keys .hit b{color:light-dark(#1d6b3a,#7fdc9f)}.keys .miss b{color:light-dark(#b4232a,#ff8a8f)}
+.keys .quote{margin:6px 0 0;padding:4px 0 4px 10px;border-left:3px solid currentColor;font-size:14px;font-style:italic;background:none;border-radius:0}
+.keys .quote small{display:block;font-style:normal;font-weight:650;font-size:13px;color:var(--soft)}
+.keyn{font-weight:650}
+.modeled{border-top:1.5px solid var(--rule);padding-top:16px;margin-top:18px;display:grid;gap:10px}
+.modeled.ok .mstat{box-shadow:inset 4px 0 0 light-dark(#1d6b3a,#7fdc9f)}
+.modeled .ans{background:var(--field);border-radius:9px;padding:12px 14px}
