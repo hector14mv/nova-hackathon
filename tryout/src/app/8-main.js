@@ -116,14 +116,18 @@ else if(d.career){
  target[d.career]=x.value;
 }
 else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
+else if(d.e==='manswer'||d.e==='mkeys'){const m=C.res.model||{};C.res.model={...m,[d.e==='manswer'?'answer':'keys']:d.e==='manswer'?x.value:x.value.split(/\n/).map(v=>v.trim()).filter(Boolean).slice(0,6),ok:0,edited:1};const st=$('#mstat',P.co);if(st)st.textContent=modelStatus(C.res);const ok=$('#mok',P.co);if(ok)ok.disabled=!modelOf(C.res);$('#modeled',P.co)?.classList.remove('ok')}
 else if(d.e){if(d.e==='q'||d.e==='look'){
   C.res[d.e==='q'?'qs':'look']=x.value.split(/\n/).map(v=>v.trim()).filter(Boolean);
   if(d.e==='look')delete C.res.guide;
-}else{
+}else if(d.e==='crit'){const l=x.value.split(/\n/).map(v=>v.trim()).filter(Boolean).slice(0,5);if(l.length)C.res.crit=l;else delete C.res.crit}
+else{
   C.res[d.e]=x.value;
   if(d.e==='type'){
     C.res.kind=settings({type:x.value}).kind;
     $('#e-kind',P.co).value=C.res.kind;
+    const k=$('#e-crit',P.co);
+    if(k&&!C.res.crit)k.value=critOf(C.res).map(L).join('\n');
   }
   if(d.e==='type'||d.e==='kind')$('#reviewChecklist',P.co).innerHTML=checklist(C.res);
   if(d.e==='co')for(const el of $$('#pub,#pubBottom',P.co))el.textContent=t(publishLabel(C.res));
@@ -136,6 +140,8 @@ document.addEventListener('toggle',e=>{
 },true);
 document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){C.join=null;clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,query:'',reviewFilter:'',v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
 if(x.id==='person-status'){C.reviewFilter=x.value;draw();return}
+if(x.id==='rank-job'){C.rid=x.value;C.cmp=0;if(C.rk)C.rk.more=0;draw();return}
+if(x.id==='rank-sort'){C.rk.sort=x.value;draw();return}
 if(x.dataset.filter){
  const key=x.dataset.filter;U.filter??={};U.filtersOpen=true;
  if(key==='city'){me.city=x.value;if(!me.city)U.filter.near=false;keepMe()}else U.filter[key]=x.type==='checkbox'?x.checked:x.value;

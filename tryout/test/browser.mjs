@@ -113,12 +113,62 @@ try{
   assert.equal(await importing.getAttribute('.snapshot .companyMark','data-brand'),'pillar');
   await importing.close();
 
+  const board=await open('#company');
+  assert.equal(await board.locator('.people button').count(),100);
+  assert.ok(await board.isVisible('.studio #play'),'a demo interview opens on first entry');
+  await board.selectOption('#person-status','hasCV');
+  assert.equal(await board.locator('.people button').count(),4);
+  await board.click('#v-rank');
+  assert.equal(await board.inputValue('#rank-job'),'bcn');
+  for(const width of [390,1020,1280,1440]){
+    await board.setViewportSize({width,height:900});
+    const wrapped=await board.locator('#co .nav span,#co .nav .badge').evaluateAll(nodes=>
+      nodes.filter(el=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1||
+        (el.matches('span')&&el.offsetHeight>parseFloat(getComputedStyle(el).lineHeight)+2)).map(el=>el.innerText));
+    assert.deepEqual(wrapped,[],'company navigation at '+width);
+    assert.ok(await board.locator('#co').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
+  assert.equal(await board.locator('.podium > li').count(),3);
+  assert.equal(await board.locator('.ranking > li').count(),20);
+  await board.click('#rkmore');
+  assert.equal(await board.locator('.ranking > li').count(),100);
+  assert.doesNotMatch(await board.innerText('.ranking'),/Soler|Vallès|Vallés|Benali|Ferrer/);
+  const first=await board.locator('.ranking [data-a=star]').first().getAttribute('data-v');
+  await board.click('#star'+first);
+  await board.reload();
+  await board.click('#v-rank');
+  await board.click('#rkstar');
+  assert.equal(await board.locator('.ranking > li').count(),1);
+  await board.click('#exp'+first);
+  assert.equal(await board.locator('.rowwhy .crit li').count(),5);
+  await board.click('#open'+first);
+  assert.equal(await board.getAttribute('#section-rating','aria-pressed'),'true');
+  assert.ok(await board.isVisible('.modelcmp .model'));
+  assert.equal(await board.getAttribute('#idstar','aria-pressed'),'true');
+  await board.close();
+  console.log('Passed 100-entry leaderboard, interview selection, blind shortlist persistence, rubric and model review');
+
   const p=await open('#both');
   const click=async selector=>p.locator(selector).first().click();
-  assert.equal(await p.innerText('#co #v-home .badge'),'4');
+  assert.equal(await p.innerText('#co #v-home .badge'),'100');
   await click('#co #v-new');
   await p.locator('[data-a=exj]').filter({hasText:'Prosper'}).click();
-  await click('#ready');await publish(p);
+  await click('#ready');
+  assert.match(await p.inputValue('#e-manswer'),/insurance|seguro/);
+  await click('#pub');
+  assert.equal(await p.locator('#co #mok').isEnabled(),true,'publishing waits for the model answer to be approved');
+  await click('#mok');
+  const prepared=await p.inputValue('#e-manswer');
+  const keys=await p.inputValue('#e-mkeys');
+  await p.fill('#e-manswer','');await p.fill('#e-mkeys','');
+  await click('#pub');
+  assert.equal(await p.locator('#co [data-join=sampleBusiness]').count(),0,'clearing a reference cannot skip model approval');
+  await p.fill('#e-mkeys',keys);
+  await p.fill('#e-manswer',prepared+' PRIVATE REFERENCE');
+  await click('#pubBottom');
+  assert.ok(await p.isEnabled('#mok'),'editing the model requires fresh approval');
+  assert.equal(await p.locator('#co [data-join=sampleBusiness]').count(),0);
+  await click('#mok');await publish(p);
   await click('[data-a=pick]:has(em)');
   assert.equal(await p.getAttribute('#me #det .companyMark','data-brand'),'prosperai');
   assert.equal(await p.locator('#me .mat').count(),0);
@@ -135,7 +185,16 @@ try{
   await p.waitForTimeout(1200);
   await click('#capture-stop');
   await p.waitForSelector('#next:enabled');
-  for(const s of ['#next','#sim','#next','#sim','#next','[data-a=openm]','[data-a=subs]'])await click(s);
+  for(const s of ['#next','#sim','#next','#sim','#next'])await click(s);
+  await p.waitForSelector('#me .myscore');
+  assert.ok(await p.isVisible('#me .projectEntry'));
+  await click('[data-a=openm]');
+  assert.equal(await p.locator('#me #feedback .crit li').count(),5);
+  assert.doesNotMatch(await p.textContent('#me'),/PRIVATE REFERENCE/);
+  await click('[data-a=subs]');
+  await click('#co #section-rating');
+  assert.match(await p.innerText('#co .modelcmp .model'),/PRIVATE REFERENCE/);
+  await click('#co #section-interview');
   assert.ok(await p.locator('#co video').evaluate(async el=>{await el.play();return el.videoWidth>0}));
   const bytes=await p.locator('#co video').evaluate(async el=>Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer())));
   await click('#section-project');
@@ -163,6 +222,13 @@ try{
   const q=await open('#company?draft='+encodeURIComponent(JSON.stringify(draft)));
   assert.equal(await q.inputValue('#e-role'),draft.role);
   assert.equal(q.url(),base+'#company');
+  const criteria=await q.inputValue('#e-crit');
+  await q.selectOption('#e-type','eng');
+  assert.notEqual(await q.inputValue('#e-crit'),criteria);
+  assert.equal(await q.inputValue('#e-kind'),'software');
+  await q.selectOption('#e-type','growth');
+  assert.equal(await q.inputValue('#e-crit'),criteria);
+  assert.equal(await q.inputValue('#e-kind'),'campaign');
   await publish(q);
   await q.goto(base+'#candidate');
   assert.equal(await q.locator('.filterpanel').evaluate(e=>e.open),true);
@@ -412,6 +478,14 @@ try{
   console.log('Passed CV-driven job ranking, search and built-in catalogue after demo reset');
 
   const startup=await open('#candidate');
+  let scored;
+  await startup.route('**/api/claude',route=>{
+    const {kind,input}=route.request().postDataJSON();
+    if(kind!=='score')return route.fallback();
+    scored=input;
+    const scores=input.criteria.map(()=>({quote:'Mármol Norte',points:7,why:'A concrete customer.'}));
+    return route.fulfill({json:{scores,tip:'PRIVATE FEEDBACK'}});
+  });
   await startup.click('#fstartup-pillar-graduate-sales-spain');
   await apply(startup);
   assert.match(await startup.innerText('#me main'),/Mármol Norte/);
@@ -421,9 +495,15 @@ try{
   await startup.click('#submit');
   await startup.setInputFiles('#up',{name:'pitch.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
   await startup.click('#next');await startup.click('#sim');await startup.click('#next');
+  await startup.waitForSelector('.myscore .src-ai');
+  assert.deepEqual(Object.keys(scored).sort(),['criteria','role','task','work']);
+  assert.match(scored.work,/Mármol Norte/);
+  assert.doesNotMatch(JSON.stringify(scored),/Noa Prieto|fake_handle|demo-user|\.webm|\.zip/);
   await startup.waitForSelector('.projectEntry');
   await startup.click('[data-a=openm]');
   assert.match(await startup.innerText('#me .workFields'),/Mármol Norte/);
+  assert.match(await startup.innerText('#feedback'),/PRIVATE FEEDBACK/);
+  assert.equal(await startup.innerText('#feedback .total span'),'7,0');
   await checkPortfolio(startup);
   await startup.close();
   console.log('Passed startup brief, customised sales sample, ZIP and video submission');

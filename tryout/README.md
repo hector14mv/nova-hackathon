@@ -3,12 +3,13 @@
 Two connected platforms in one page:
 
 - **Company** (`#company`): paste a job description, publish the challenge, review submissions, reply to everyone, talk to the people you want to meet.
-- **Candidate** (`#candidate`): all open challenges, profile recommendations, submissions with mandatory video, replies and peers.
+- **Candidate** (`#candidate`): all open challenges, profile recommendations, submissions with mandatory video, feedback, a private portfolio and peers.
 - **Both side by side** (`#both`, from 900 px): for demos.
 
 ## Walkthrough
 
-- Select Prosper AI on the start screen. In Company, choose AI Product Manager in Barcelona. Play a chapter for Irene, Omar, Júlia or Adrián. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to the Excellence Fellowship for Noa's example. The Barcelona reminder pilot is fictional and inspired by [Prosper's use cases](https://www.getprosper.ai/use-cases).
+- Select Prosper AI on the start screen. In Company, choose AI Product Manager in Barcelona. The 100 fictional submissions include four recorded examples and 96 text fixtures for scoring. Filter by **With résumé** to see those four. Play a chapter for Irene, Omar, Júlia or Adrián. Their portraits are animated to synthetic speech. Switch between work, résumé and manual review. Change the role to the Excellence Fellowship for Noa's example. The Barcelona reminder pilot is fictional and inspired by [Prosper's use cases](https://www.getprosper.ai/use-cases).
+- In Ranking, review the top three and expand a score to check the evidence. Shortlist a submission, filter to your list and open the review to compare the work with the company model answer. The leaderboard uses bib numbers before an invitation is accepted. A résumé or sample interview can identify someone in the full review.
 - In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. A candidate may attach a name and a text snapshot of a résumé per application. Otherwise the interface shows a bib until acceptance. Written work and video may themselves identify a person.
 - On the web, use Both or two tabs of the same browser for the end-to-end demo. A phone and laptop do not share browser storage. The Noa inbox example is local only.
 - Fit notes for the four interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
@@ -57,7 +58,7 @@ Registration creates a browser profile. Guests can browse and companies can prep
 
 ## Present the demo
 
-1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief, complete the employer registration and simulate approval before publishing.
+1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief and approve the model answer on prepared examples. Complete employer registration and simulate verification before publishing.
 2. In Candidate, switch between All challenges and For you. Choose an office city for local matches. The Tryout growth role is a fictional campaign exercise. The software and sales cases use the public Karumi and Shakers postings.
 3. Complete the candidate profile and simulate approval. Start to reveal the materials and start the local timer. The default window is seven days. The employer can select 24 or two hours. Estimated effort is separate. Access to materials and deadlines is enforced in this demo's interface only.
 4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record or upload a required walkthrough (three minutes, 100 MB maximum). Retry before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. In a restricted artifact, choose the upload option.
@@ -123,3 +124,35 @@ Roles and submissions go through `src/app/4-store.js`. As a Claude artifact they
 ## Not built yet
 
 Authenticated accounts and permissions. Anyone who can open the artifact can read the shared data, marking guides included, and anyone who can edit it can act as any company. Do not use it with real candidates.
+
+## Scoring criteria
+
+By default, each challenge has five checkable criteria, written as "Name: what is checked". Each type of job
+(sales, engineering, marketing, data, design, product, other) has its own 5 in `src/app/3-crit.js`, and the company
+can replace them with up to five criteria in the editor. Each criterion scores 0 to 10. Tryout stores the average on a
+100-point scale and shows a score from 1 to 10 with one decimal place. Each AI score needs a supporting quote from the work.
+A missing or invalid quote scores zero. An offline estimate is labelled separately.
+
+Submitting triggers a scoring request for the brief, criteria, optional reference answer and written work, including
+the role-specific answers. The payload omits profile fields, CV, attachments, recordings, messages and portfolio.
+Use fictional examples. Written answers can contain identifying information. Scores are advisory. The employer decides.
+
+## Model answers
+
+Every challenge can carry the company's own **model answer**: what the company would hand in, plus 3 to 5 key points
+a strong answer covers. The editor, role page, review and company ZIP include it. The candidate UI and candidate ZIP omit it.
+This is a display distinction in a shared prototype. The browser has access to the underlying data. Keep confidential
+answer keys out of this demo. Production use would require authenticated, server-side storage and scoring.
+
+- **Creating a challenge**: when Claude writes the challenge, it also drafts the model answer from the brief. The company edits
+  it and presses "Approve model answer"; publishing waits for that approval. The prepared examples come with a model answer
+  ready to approve. Without Claude, the draft starts from the marking guide. A manual draft can omit a model.
+  After drafting or editing a model, approve it before publishing.
+- **Scoring**: Claude gets the model answer as the reference for each criterion and says which key points the work covers,
+  each with a quote from the work (no quote, no point). Scores stay out of 10 with a "Missed:" line. The candidate's feedback
+  never quotes the model answer.
+- **Offline estimate**: a key point counts as covered when one or two sentences of the work share a third of its
+  distinctive words and at least one of its figures. Coverage makes up 40% of each criterion's estimate.
+- **Review**: the company sees the candidate's answer next to the model answer, and each key point marked ✓ covered or ✗ missed.
+
+The ten prepared model answers live in `src/app/2-models.js`.

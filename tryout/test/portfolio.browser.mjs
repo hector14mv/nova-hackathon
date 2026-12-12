@@ -26,7 +26,7 @@ export async function checkPortfolio(p){
   await p.click('#saveProject');
   assert.equal(await p.innerText('.folioDetail .projectPage h2'),title);
   assert.deepEqual(await p.evaluate(()=>[localStorage['tryout-v5'],localStorage['tryout-apps']]),original);
-  assert.doesNotMatch(await p.evaluate(()=>localStorage['tryout-portfolio']),/Vela CX|\.zip|\.webm|msgs|vids/);
+  assert.doesNotMatch(await p.evaluate(()=>localStorage['tryout-portfolio']),/Vela CX|\.zip|\.webm|msgs|vids|PRIVATE FEEDBACK/);
   await p.click('.folioManage [data-a=openm]');
   assert.ok(await p.isVisible('.projectEntry[data-a=viewProject]'));
   assert.doesNotMatch(await p.innerText('.work'),/SELECTED WORK/);
@@ -48,7 +48,7 @@ export async function checkPortfolio(p){
   const printable=await p.innerText('body');
   assert.match(printable,/Demo signature/);
   assert.match(printable,/SELECTED WORK/);
-  assert.doesNotMatch(printable,/EXCLUDED WORK|Unselected case|Noa Prieto|Prosper AI|Pillar/);
+  assert.doesNotMatch(printable,/PRIVATE FEEDBACK|EXCLUDED WORK|Unselected case|Noa Prieto|Prosper AI|Pillar/);
   // A hidden candidate pane must never be shown when printing another workspace.
   await p.evaluate(()=>location.hash='company');
   await p.waitForSelector('#co .shell');
@@ -61,7 +61,7 @@ export async function checkPortfolio(p){
   assert.match(output,/Q4 &lt;i&gt;launch&lt;\/i&gt; &amp; sales/);
   assert.match(output,/https:\/\/example\.org\/my-demo/);
   assert.match(output,/SELECTED WORK/);
-  assert.doesNotMatch(output,/EXCLUDED WORK|Unselected case|Vela CX|Noa Prieto|Prosper AI|tryout-apps|\.webm|\.zip|<script|startup-pillar/);
+  assert.doesNotMatch(output,/PRIVATE FEEDBACK|EXCLUDED WORK|Unselected case|Vela CX|Noa Prieto|Prosper AI|tryout-apps|\.webm|\.zip|<script|startup-pillar/);
   await p.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}}));
   await p.click('#copyPortfolio');
   const copied=await p.evaluate(()=>window.copied);

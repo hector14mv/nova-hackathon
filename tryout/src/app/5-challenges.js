@@ -22,8 +22,29 @@ function editor(c){
     ${select('format','formatLabel',formats)}${select('policy','videoPolicy',policies)}
     </div><div id="reviewChecklist">${checklist(c)}</div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
     ${lines('look','reviewKeys',c.look.map(L).join('\n'))}
+    <label>${t('scoreCrit')}<textarea id="e-crit" data-e="crit" rows="5" maxlength="1500">${esc(critOf(c).map(L).join('\n'))}</textarea></label><p class="hint">${t('critHint')}</p>
     <strong>${t('requiredClip')}</strong>${lines('q','questionList',c.qs.map(L).join('\n'))}
     ${select('answers','extraPolicy',['flexReply','videoReply'])}`;
+}
+// The model answer: Claude drafts it, the company edits and approves it. Candidates never see it.
+const modelStatus=c=>{const m=c.model;return C.mw===c?t('mDrafting'):!modelOf(c)?t('mNone'):m.ok?t('mApproved'):m.edited?t('mEdited'):t(m.draft==='ai'?'mByClaude':m.draft==='local'?'mByLocal':'mPrepared')};
+function modelEditor(c){
+  const m=c.model||{},busy=C.mw===c;
+  return `<div class="modeled ${m.ok?'ok':''}" id="modeled"><h2>${t('modelEd')}</h2><p class="hint">🔒 ${t('modelEdP')}</p>
+    <p class="note mstat" id="mstat" role="status">${modelStatus(c)}</p>
+    <label>${t('mAnswer')}<textarea id="e-manswer" data-e="manswer" rows="10" maxlength="3000" ${busy?'disabled':''}>${esc(L(m.answer))}</textarea></label>
+    <label>${t('mKeys')}<textarea id="e-mkeys" data-e="mkeys" rows="5" maxlength="1800" ${busy?'disabled':''}>${esc((m.keys||[]).map(L).join('\n'))}</textarea></label><p class="hint">${t('mKeysHint')}</p>
+    <div class="row">${btn('mok','mok','go','',busy||m.ok||!modelOf(c))}${btn('mdraft',modelOf(c)?'mredraft':'mdraft','line','',busy)}</div></div>`;
+}
+async function doModel(c){
+  C.mw=c;draw();
+  const v=cleanModel(await ask('model',{challenge:JSON.stringify(compact(c,lang)),facts:factsText(c,lang).join('\n')||'None.'},c.hours));
+  if(C.mw!==c)return;
+  C.mw=0;
+  if(C.res!==c)return;
+  c.model=v||(modelOf(c)?c.model:draftModel(c));
+  if(!v)C.msg='modelLocal';
+  draw();
 }
 function newDraft(data={}){
   const field=k=>typeof data[k]==='string'?data[k].slice(0,2000):'';
