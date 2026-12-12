@@ -2,7 +2,7 @@
 const portfolioKey='tryout-portfolio';
 const portfolioProjects=()=>readProjects(load(portfolioKey,null),me.id);
 const projectRow=sid=>portfolioProjects().find(row=>row.sid===sid);
-const projectSources=()=>mySubs().filter(s=>by(s.role));
+const projectSources=()=>candidateHistory().filter(s=>by(s.role));
 const portfolioIcon=(action,key,glyph,cls='',value='',disabled=false)=>
   `<button type="button" class="${cls}" id="${action}${esc(value)}" data-a="${action}" data-v="${esc(value)}" ${disabled?'disabled':''}>${icon(glyph)}${t(key)}</button>`;
 
@@ -20,7 +20,7 @@ function projectTile({sid,project:p}){
   return `<article class="projectTile">
     <button class="projectMain" data-a="viewProject" data-v="${esc(sid)}">
       ${projectArt(p.kind,p.color)}
-      <span class="projectCaption"><small>${t(p.kind)}</small><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span>
+      <span class="projectCaption"><small>${t(p.kind)}${caseFromId(sid)?' · '+t('sampleLabel'):''}</small><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span>
     </button>
     <div class="projectTools">${portfolioIcon('editProject','folioEdit','edit','folioText',sid)}
       ${portfolioIcon('exportProject','folioExportOne','exportFile','folioText',sid)}</div>
@@ -29,8 +29,8 @@ function projectTile({sid,project:p}){
 
 function sourceTile(s){
   const c=by(s.role);
-  return `<button id="addProject${esc(s.id)}" class="folioSource" data-a="addProject" data-v="${esc(s.id)}" aria-label="${t('folioAdd')} · ${who(c)}">
-    ${companyMark(c)}<span><small>${esc(c.co)}${apps[s.role]?.example?' · '+t('sampleLabel'):''}</small>
+  return `<button id="addProject${esc(s.id)}" class="folioSource" ${s.preview?'data-sample':''} data-a="addProject" data-v="${esc(s.id)}" aria-label="${t('folioAdd')} · ${who(c)}">
+    ${companyMark(c)}<span><small>${esc(c.co)}${s.preview||apps[s.role]?.example?' · '+t('sampleLabel'):''}</small>
     <b>${esc(L(c.role))}</b></span>${icon('new')}</button>`;
 }
 const folioMessage=()=>U.folio?.notice?`<p class="folioNotice" role="status">${icon('check')}${t(U.folio.notice)}</p>`:'';
@@ -38,24 +38,26 @@ const folioBack=()=>portfolioIcon('portfolioHome','folioBack','back','folioText 
 function portfolioGallery(rows){
   const ids=new Set(rows.map(r=>r.sid));
   const sources=projectSources().filter(s=>!ids.has(s.id));
-  const first=sources[0];
+  const first=sources[0],cases=sources.filter(s=>s.preview);
+  const suggestions=!rows.length&&cases.length>0;
+  const available=suggestions?sources.filter(s=>!s.preview):sources;
   return `<div class="folioHead">
       <div><div class="folioHeading"><h1 tabindex="-1" class="folioTitle">${t('folioTitle')}</h1><span>${icon('lock')}${t('folioPrivate')}</span></div>
         <p>${t('folioPrivacy')}</p></div>
-      ${rows.length?portfolioIcon('exportProject','folioExport','exportFile','go'):''}
+      <div class="caseActions">${caseOptions()}${rows.length?portfolioIcon('exportProject','folioExport','exportFile','go'):''}</div>
     </div>
     ${folioMessage()}
     <div class="portfolioLayout">
       <div class="projectCollection">
         ${rows.length?`<h2>${t('folioCollection')} <span>${rows.length}</span></h2>
           <div class="projectGrid">${rows.map(projectTile).join('')}</div>`:
-          `<section class="folioEmpty">${projectArt('folder','lilac')}
+          suggestions?`<h2>${t('caseGallery')}</h2><p class="caseIntro">${t('caseIntro')}</p><div class="projectGrid">${cases.map(sampleProjectTile).join('')}</div>`:`<section class="folioEmpty">${projectArt('folder','lilac')}
             <div><h2>${t('folioIntro')}</h2><p>${t(first?'folioStart':'folioEmpty')}</p>
             ${sources.length>1?btn('pickProjectSource','folioPickSource','go'):first?`<button class="go" data-a="addProject" data-v="${esc(first.id)}" id="createFirstProject">${icon('new')}${t('folioAdd')}</button>`:btn('gofeed','seeChallenges','go')}</div></section>`}
       </div>
       <aside class="folioSources">
-        <h2>${t('folioReady')} <span>${sources.length}</span></h2>
-        ${sources.length?`<div>${sources.map(sourceTile).join('')}</div>`:`<p>${t(rows.length?'folioAllAdded':'folioEmpty')}</p>${rows.length?btn('gofeed','seeChallenges','line'):''}`}
+        <h2>${t('folioReady')} <span>${available.length}</span></h2>
+        ${available.length?`<div>${available.map(sourceTile).join('')}</div>`:`<p>${t(rows.length?'folioAllAdded':'folioEmpty')}</p>${rows.length?btn('gofeed','seeChallenges','line'):''}`}
         <div class="folioHint">${icon('lock')}<p>${t('folioExclusion')}</p></div>
       </aside>
     </div>`;
@@ -201,10 +203,11 @@ function newPortfolioProject(sid){
   const c=by(s.role),app=apps[s.role];
   const draft=draftProject({
     kind:settings(c).kind,
-    title:app?.example?L(s.head):L(c.title),
-    summary:L(app?.built)||L(s.built),
+    title:s.preview||app?.example?L(s.head):L(c.title),
+    summary:s.preview?L(s.built):L(app?.built)||L(s.built),
     decision:L(s.cut)||s.fields?.codeChoice||s.fields?.gtmMetric
   });
+  if(s.preview)draft.learning=L(s.preview.lesson);
   portfolioPage({mode:'editing',sid,draft,original:null,returnTo:U.app||U.v==='mine'?'submission':'gallery'});
 }
 function validProjectDraft(state){

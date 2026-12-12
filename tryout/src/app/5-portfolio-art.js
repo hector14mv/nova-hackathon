@@ -36,7 +36,7 @@ const projectDrawings={
     <path d="M6 115 18 51q1-8 9-8h160q8 0 6 8l-11 56q-1 8-10 8Z" fill="#4a68e9"/>
     <path d="M102 57v41m-20-20h40" stroke="#fff" stroke-width="8"/></g>`
 };
-function projectArt(kind,color){
+export function projectArt(kind,color){
   const sparks=`<path d="M74 44h22m-11-11v22m257 53h18m-9-9v18" stroke-width="4"/>
     <path d="M111 115h6m215-78h5" stroke-width="6"/>`;
   return `<div class="projectArt" aria-hidden="true" style="background-color:${coverColor[color]}">

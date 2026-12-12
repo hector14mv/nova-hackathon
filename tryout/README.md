@@ -15,6 +15,12 @@ Two connected platforms in one page:
 - Fit notes for the four interviews are scripted and labelled. The AI button requests evidence and an interview question from Claude based on the role, recognized skill labels and written work. No automated hiring decision is made. Without a key, local skill matching and prepared notes remain available.
 - Use fictional data only. Résumé snapshots and uploaded video stay local. Accepting an invitation shares the name in the submission. In a shared artifact, anyone with access may read the shared fields.
 
+## Completed examples
+
+The local demo profile starts with five finished cases in **Submissions**. **Show examples** is also available in **Portfolio**. Candidates who register with their own CV start with these examples off. Switching them on or off does not change application records, published jobs, hiring counts or saved projects. Each example includes a narrated clip with a transcript, a ZIP, a decision, a lesson and fictional feedback. The original opening stays available. A case becomes a saved project only after the candidate explicitly saves a copy.
+
+The sample text and data are in `src/app/3-completed.js`. The ten clips under `src/case-media` use the original portfolio artwork and local synthetic voices. The checked-in files work offline. To regenerate them on macOS, install Chrome and FFmpeg with ffprobe, enable the Mónica and Samantha voices, and run `node scripts/render-cases.mjs` before rebuilding.
+
 ## Registration and people
 
 Enter from the landing page to register. Candidate registration starts with a CV file, pasted text or an explicit sample. Confirm or edit the name suggested from the CV header. Choose areas and hobbies, then optionally add X, LinkedIn and GitHub usernames or profile links. The CV is parsed in the browser. Keeping its text across visits is opt-in. Attaching it to a particular submission saves a separate local snapshot.

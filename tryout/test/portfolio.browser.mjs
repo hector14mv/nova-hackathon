@@ -31,7 +31,7 @@ export async function checkPortfolio(p){
   assert.ok(await p.isVisible('.projectEntry[data-a=viewProject]'));
   assert.doesNotMatch(await p.innerText('.work'),/SELECTED WORK/);
   await p.click('#v-portfolio');
-  await p.click('.folioSource');
+  await p.click('.folioSource:not([data-sample])');
   await p.fill('#project-title','Unselected case');
   await p.fill('#project-summary','EXCLUDED WORK');
   await p.click('#saveProject');
@@ -82,7 +82,8 @@ export async function checkPortfolio(p){
   await p.click('#confirmRemoval');await p.click('#cancelRemoval');
   await p.click('#confirmRemoval');await p.click('[data-a=removeProject]');
   assert.equal(await p.locator('.projectTile').count(),1);
-  assert.equal(await p.locator('.folioSource').count(),1);
+  assert.equal(await p.locator('.folioSource:not([data-sample])').count(),1);
+  assert.equal(await p.locator('.folioSource[data-sample]').count(),5);
   assert.deepEqual(await p.evaluate(()=>[localStorage['tryout-v5'],localStorage['tryout-apps']]),original);
   await p.click('#v-net');
   assert.doesNotMatch(await p.innerText('#me main'),/SELECTED WORK|EXCLUDED WORK/);

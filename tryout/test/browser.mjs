@@ -477,6 +477,38 @@ try{
   }
   console.log('Passed CV-driven job ranking, search and built-in catalogue after demo reset');
 
+  const cases=await open('#candidate');
+  await cases.click('#v-mine');
+  const originals=await cases.evaluate(()=>[localStorage['tryout-v5'],localStorage['tryout-apps']]);
+  assert.equal(await cases.locator('.sampleListing').count(),5);
+  for(const lang of ['es','en']){
+    await cases.click('#me #l-'+lang);
+    for(const entry of await cases.locator('.sampleListing').all()){
+      await entry.click();
+      const video=cases.locator('.caseVideo video');
+      assert.ok(await video.evaluate(async el=>{await el.play();el.pause();return el.videoWidth>0&&el.duration>8}));
+      assert.equal(await cases.locator('.caseTranscript p').count(),3);
+    }
+  }
+  const [sampleZip]=await Promise.all([cases.waitForEvent('download'),cases.click('[data-a=sampleDownload]')]);
+  assert.equal(sampleZip.suggestedFilename(),'tryout-discovery.zip');
+  assert.match(readFileSync(await sampleZip.path(),'utf8'),/call-plan.md/);
+  await cases.click('#v-portfolio');
+  assert.equal(await cases.locator('.sampleTile').count(),5);
+  assert.equal(await cases.locator('#exportProject').count(),0);
+  await cases.locator('.sampleTile [data-a=sampleUse]').first().click();
+  assert.match(await cases.inputValue('#project-summary'),/29%/);
+  await cases.click('#saveProject');
+  assert.deepEqual(await cases.evaluate(()=>[localStorage['tryout-v5'],localStorage['tryout-apps']]),originals);
+  await cases.click('#v-feed');await cases.click('#fstartup-labhouse-product-data');
+  assert.ok(await cases.isVisible('#me [data-a=start]'),'a sample never blocks the real challenge');
+  await cases.click('#v-mine');await cases.click('#toggleCases');await cases.reload();await cases.click('#v-mine');
+  assert.equal(await cases.locator('.sampleListing').count(),0);
+  await cases.click('#v-portfolio');
+  assert.equal(await cases.locator('.projectTile').count(),1,'manually saved work remains available');
+  await cases.close();
+  console.log('Passed five isolated sample submissions, ten narrated clips, ZIP, opt-out and portfolio reuse');
+
   const startup=await open('#candidate');
   let scored;
   await startup.route('**/api/claude',route=>{

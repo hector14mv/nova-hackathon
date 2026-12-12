@@ -1,5 +1,16 @@
 // Every visible string, Spanish first.
 const T={
+// Sample submissions
+examplesToggle:['Ver ejemplos','Show examples'],
+case_reviewing:['En revisión','In review'],
+case_interview:['Entrevista','Interview'],
+case_reviewed:['Evaluado','Reviewed'],
+case_closed:['Proceso cerrado','Closed'],
+caseDownload:['Descargar entrega · ZIP','Download work · ZIP'],
+caseTranscript:['Transcripción · Voz sintética','Transcript · Synthetic voice'],
+caseView:['Ver entrega','View work'],
+caseGallery:['Proyectos de ejemplo','Sample projects'],
+caseIntro:['Explora las entregas y guarda las que quieras editar.','Explore sample submissions and save the ones you want to edit.'],
 // Private portfolio
 portfolioNav:['Portfolio','Portfolio'],
 folioTitle:['Mi portfolio','My portfolio'],

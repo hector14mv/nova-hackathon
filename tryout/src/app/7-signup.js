@@ -109,6 +109,7 @@ async function joinAction(side,d){
         me.remember=!!f.remember;localProfile(f.cv);U.msg='';
         // When joining from a challenge, resume that challenge after verification.
         if(!f.fromHome)U.fid=selectedRole;
+        me.showCases=!!f.example;
         if(!f.example&&apps.fellow?.example){
           delete apps.fellow;delete SEED.subs[sidOf('fellow')];
         }

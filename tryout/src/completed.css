@@ -1,0 +1,43 @@
+/* Completed challenge examples in the candidate workspace. */
+#me .caseActions,#me .caseSwitch,.sampleSheet .caseTop,.caseMeta,.caseFeedback>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.portfolio .folioHead>.caseActions{flex:0 1 auto;min-width:0;justify-content:flex-end}
+#me .caseSwitch{font-size:14px;gap:9px;min-height:44px;padding-inline:14px}
+.caseSwitch i{width:30px;height:18px;border-radius:20px;position:relative;background:var(--soft);flex:none}
+.caseSwitch i:before{content:"";position:absolute;inset:3px auto auto 3px;width:12px;height:12px;border-radius:50%;background:white}
+.caseSwitch[aria-checked=true] i{background:var(--act)}
+.caseSwitch[aria-checked=true] i:before{left:15px}
+.caseIntro{color:var(--soft);margin:-4px 0 18px;font-size:15px}
+#me .sampleListing .byline .ic{margin-left:auto}
+#me .sampleListing .byline em{background:var(--field);color:var(--soft);font-size:11px;padding:3px 7px;font-style:normal;border-radius:6px}
+#me .sampleListing[aria-pressed=true] .byline em{background:var(--paper)}
+.sampleSheet .caseTop,.caseMeta,.caseFeedback>div{justify-content:space-between}
+#me .caseMeta small{font-size:13px;font-weight:550;margin:0}
+#me .caseMeta{margin-top:7px;gap:5px}
+.sampleSheet .byline small{color:var(--soft);font-weight:500;display:block;font-size:14px;line-height:1.45}
+#me .sampleSheet h2{margin:19px 0 4px;font-size:clamp(23px,2.2cqw,31px);letter-spacing:-.04em}
+#me .sampleSheet .hint{font-size:14px}
+.caseStatus{border-radius:8px;font-size:13px;font-weight:700;background:var(--field);padding:6px 10px}
+.caseStatus.interview{background:#cdf6e7;color:#055944}
+.caseStatus.reviewing{background:#ffedc5;color:#694207}
+.sampleSheet .caseActions{margin:17px 0}
+#me .sampleSheet .projectEntry{background:var(--act);color:var(--on);border:0}
+.caseVideo{overflow:hidden;border:1px solid var(--rule);border-radius:15px;background:#17254e}
+.caseVideo video{display:block;width:100%;aspect-ratio:16/9}
+.caseTranscript,.caseBrief{margin:6px 0 12px;color:var(--soft);font-size:14px}
+.caseTranscript summary,.caseBrief summary{padding:12px 0;cursor:pointer;font-weight:650}
+.caseTranscript p+p,.caseBrief p{margin:6px 0}
+.caseFeedback{background:var(--field);padding:16px 19px;border-radius:14px}
+.caseFeedback b{font-size:22px;letter-spacing:-.03em}
+.caseFeedback b small{font-size:14px}
+.caseFeedback p,.caseBody p{margin:6px 0 0;font-size:16px}
+.caseBody h3{margin:19px 0 0;font-size:16px}
+.caseBrief{margin-top:20px;border-top:1px solid var(--rule)}
+@container(max-width:540px){
+ #me .sampleSheet{padding:15px}
+ #me .sampleSheet .caseActions{gap:7px}
+ #me .sampleSheet .caseActions button{font-size:14px;flex:1;padding-inline:10px}
+ #me .caseActions{gap:8px}
+ #me .caseSwitch{font-size:13px;padding-inline:10px}
+ .sampleSheet .caseTop{gap:9px}
+}
+@media print{.caseSwitch{display:none!important}}
