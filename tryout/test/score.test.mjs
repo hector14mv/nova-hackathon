@@ -31,6 +31,13 @@ test('localScore is deterministic, bilingual, quotes the work and rewards eviden
   assert.equal(E.localScore(crit, '').total, 0);
 });
 
+test('people see one score from 1 to 10, and Claude says what was missed', () => {
+  assert.equal(E.scoreTen(0), 1); assert.equal(E.scoreTen(43), 4); assert.equal(E.scoreTen(88), 9); assert.equal(E.scoreTen(100), 10);
+  const v = E.cleanScore({ scores: [{ points: 6, why: 'a', quote: 'q' }], missed: 'No test with a stop rule.' }, 1);
+  assert.equal(v.miss, 'No test with a stop rule.');
+  assert.ok(E.promptFor('score', { role: 'PM', task: 'T', criteria: ['a'], work: 'W' }, 'en').includes('"missed"'));
+});
+
 test('the score prompt asks for exact quotes and ignores length', () => {
   const p = E.promptFor('score', { role: 'PM', task: 'T', criteria: ['a: b'], work: 'W' }, 'en');
   assert.ok(p.includes('"quote"')); assert.ok(/length/.test(p)); assert.ok(/give 0 points/.test(p));
