@@ -24,7 +24,11 @@ try{
   assert.equal(await p.innerText('#co #v-home .badge'),'100');
   await click('#co #v-new');
   await p.locator('[data-a=exj]').filter({hasText:'Prosper'}).click();
-  await click('#ready');await click('#pub');
+  await click('#ready');
+  assert.match(await p.inputValue('#e-manswer'),/insurance|seguro/);
+  await click('#pub');
+  assert.equal(await p.locator('#co #mok').isEnabled(),true,'publishing waits for the model answer to be approved');
+  await click('#mok');await click('#pub');
   await click('[data-a=pick]:has(em)');
   assert.equal(await p.locator('#me .mat').count(),0);
   await click('[data-a=start]');

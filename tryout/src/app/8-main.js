@@ -67,6 +67,7 @@ if(x.id==='job-filter'){C.filter=x.value;filterJobs();return}
 if(x.id=='jd'){C.jd=x.value;if(C.loading){clearSource();draw()}if(C.ex!=null){C.ex=null;$('#ready',P.co)?.remove();$$('[data-a=exj]',P.co).forEach(q=>q.ariaPressed='false')}}
 else if(x.id=='about'){me.about=x.value;keepMe()}else if(x.id=='p-name'){me.name=x.value;keepMe()}
 else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
+else if(d.e==='manswer'||d.e==='mkeys'){const m=C.res.model||{};C.res.model={...m,[d.e==='manswer'?'answer':'keys']:d.e==='manswer'?x.value:x.value.split(/\n/).map(v=>v.trim()).filter(Boolean).slice(0,6),ok:0,edited:1};const st=$('#mstat',P.co);if(st)st.textContent=modelStatus(C.res);const ok=$('#mok',P.co);if(ok)ok.disabled=!modelOf(C.res);$('#modeled',P.co)?.classList.remove('ok')}
 else if(d.e){if(d.e==='q'||d.e==='look'){
   C.res[d.e==='q'?'qs':'look']=x.value.split(/\n/).map(v=>v.trim()).filter(Boolean);
   if(d.e==='look')delete C.res.guide;

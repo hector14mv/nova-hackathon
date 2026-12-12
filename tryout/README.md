@@ -89,3 +89,20 @@ Every challenge is scored on 5 checkable criteria, written as "Name: what is che
 can rewrite them per challenge in the editor ("Scoring criteria"). Each criterion scores 0 to 10 and the total is the
 average out of 100. No quote, no points: Claude must copy the exact words from the work that prove each criterion,
 and a criterion whose quote is missing or not found in the work scores 0. The offline estimate follows the same rule.
+
+## Model answers
+
+Every challenge can carry the company's own **model answer**: what the company would hand in, plus 3 to 5 key points
+a strong answer covers. Only the company sees it (role editor, role page, review and the company zip). Candidates never do.
+
+- **Creating a challenge**: when Claude writes the challenge, it also drafts the model answer from the brief. The company edits
+  it and presses "Approve model answer"; publishing waits for that approval. The prepared examples come with a model answer
+  ready to approve. Without Claude, the draft starts from the marking guide.
+- **Scoring**: Claude gets the model answer as the reference for each criterion and says which key points the work covers,
+  each with a quote from the work (no quote, no point). Scores stay out of 10 with a "Missed:" line. The candidate's feedback
+  never quotes the model answer.
+- **Offline estimate**: a key point counts as covered when one or two sentences of the work share a third of its
+  distinctive words and at least one of its figures. Coverage makes up 40% of each criterion's estimate.
+- **Review**: the company sees the candidate's answer next to the model answer, and each key point marked ✓ covered or ✗ missed.
+
+Model answers for all the demo challenges live in `src/app/2-models.js`.
