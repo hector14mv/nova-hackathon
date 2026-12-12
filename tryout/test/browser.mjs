@@ -499,6 +499,12 @@ try{
   await cases.locator('.sampleTile [data-a=sampleUse]').first().click();
   assert.match(await cases.inputValue('#project-summary'),/29%/);
   await cases.click('#saveProject');
+  assert.match(await cases.innerText('.folioDetail .projectPage small'),/Demo/);
+  await cases.click('.folioManage [data-a=exportProject]');
+  const [sampleHtml]=await Promise.all([cases.waitForEvent('download'),cases.click('#savePortfolioHTML')]);
+  const paper=readFileSync(await sampleHtml.path(),'utf8');
+  assert.match(paper,/ · Demo<\/small>/);
+  assert.doesNotMatch(paper,/example-activation|startup-labhouse|activation-es|<video/);
   assert.deepEqual(await cases.evaluate(()=>[localStorage['tryout-v5'],localStorage['tryout-apps']]),originals);
   await cases.click('#v-feed');await cases.click('#fstartup-labhouse-product-data');
   assert.ok(await cases.isVisible('#me [data-a=start]'),'a sample never blocks the real challenge');

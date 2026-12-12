@@ -16,11 +16,13 @@ function portfolioPage(screen={}){
   $('#me .folioTitle')?.focus({preventScroll:true});
 }
 
+const sampleProject=sid=>!!caseFromId(sid)||(sid===sidOf('fellow')&&!!apps.fellow?.example);
+const projectLabel=p=>t(p.kind)+(p.sample?' · '+t('sampleLabel'):'');
 function projectTile({sid,project:p}){
   return `<article class="projectTile">
     <button class="projectMain" data-a="viewProject" data-v="${esc(sid)}">
       ${projectArt(p.kind,p.color)}
-      <span class="projectCaption"><small>${t(p.kind)}${caseFromId(sid)?' · '+t('sampleLabel'):''}</small><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span>
+      <span class="projectCaption"><small>${t(p.kind)}${sampleProject(sid)?' · '+t('sampleLabel'):''}</small><b>${esc(p.title)}</b><span>${esc(p.summary)}</span></span>
     </button>
     <div class="projectTools">${portfolioIcon('editProject','folioEdit','edit','folioText',sid)}
       ${portfolioIcon('exportProject','folioExportOne','exportFile','folioText',sid)}</div>
@@ -69,7 +71,7 @@ function projectPage(p){
   const url=projectLink(p.link);
   return `<article class="projectPage">
     ${projectArt(p.kind,p.color)}
-    <div class="projectBody"><small>${t(p.kind)}</small><h2>${esc(p.title)}</h2>
+    <div class="projectBody"><small>${projectLabel(p)}</small><h2>${esc(p.title)}</h2>
       ${copy('folioSummary',p.summary)}${copy('folioDecision',p.decision)}${copy('folioLearning',p.learning)}
       ${url?`<section><h3>${t('folioLink')}</h3><a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(url)} ↗</a></section>`:''}
     </div></article>`;
@@ -113,7 +115,7 @@ function portfolioDetail(state,row){
   const original=projectSources().find(s=>s.id===row.sid);
   return `${folioBack()}${folioMessage()}
     <div class="folioDetail">
-      ${projectPaper([row.project],'')}
+      ${projectPaper(selectedProjects([row],[row.sid],sampleProject),'')}
       <aside class="folioManage">
         <h1 class="folioTitle" tabindex="-1">${t('folioPreview')}</h1>
         <p class="folioHint">${icon('lock')}${t('folioPrivacy')}</p>
@@ -130,7 +132,7 @@ function portfolioDetail(state,row){
 
 // Share a snapshot, never a live reference to local storage.
 function exportSelection(state){
-  return selectedProjects(state.rows,state.selected);
+  return selectedProjects(state.rows,state.selected,sampleProject);
 }
 function portfolioExport(state){
   const selection=exportSelection(state);
@@ -141,7 +143,7 @@ function portfolioExport(state){
         <h2>${t('folioPicked')} · ${selection.length}</h2>
         <div class="folioChoices">${state.rows.map(({sid,project})=>`<label>
           <input type="checkbox" id="include-${esc(sid)}" data-include-project="${esc(sid)}" ${state.selected.includes(sid)?'checked':''}>
-          <span>${esc(project.title)}</span></label>`).join('')}</div>
+          <span>${esc(project.title)}${sampleProject(sid)?' · '+t('sampleLabel'):''}</span></label>`).join('')}</div>
         <label>${t('folioAuthor')} <small>${t('folioOptional')}</small>
           <input type="text" maxlength="80" autocomplete="off" id="folio-author" placeholder="${t('folioAuthorHint')}" value="${esc(state.author)}"></label>
         <p class="folioHint">${icon('lock')}${t('folioSafety')}</p>
@@ -272,7 +274,7 @@ const portfolioActions={
   async copyPortfolio(){
     const state=U.folio,selection=exportSelection(state);
     if(!selection.length)return;
-    const text=[state.author.trim(),...selection.map(p=>[p.title,t(p.kind),p.summary,p.decision,p.learning,p.link].filter(Boolean).join('\n\n'))].filter(Boolean).join('\n\n');
+    const text=[state.author.trim(),...selection.map(p=>[p.title,projectLabel(p),p.summary,p.decision,p.learning,p.link].filter(Boolean).join('\n\n'))].filter(Boolean).join('\n\n');
     try{await navigator.clipboard.writeText(text);state.copied=true}
     catch{state.copyText=text}
     if(U.folio===state){draw();$('#folio-copy',P.me)?.select()}

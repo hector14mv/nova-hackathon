@@ -41,6 +41,10 @@ export function readProjects(record,owner){
   return projects;
 }
 
-export function selectedProjects(projects,selected){
-  return projects.filter(row=>selected.includes(row.sid)).map(row=>projectContent(row.project));
+export function selectedProjects(projects,selected,isSample=()=>false){
+  return projects.filter(row=>selected.includes(row.sid)).map(row=>{
+    const project=projectContent(row.project);
+    if(isSample(row.sid))project.sample=true;
+    return project;
+  });
 }
