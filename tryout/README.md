@@ -38,6 +38,14 @@ The standalone build includes 18 additional job snapshots from nine startups, wi
 
 After registration, **For you** prioritises selected fields, matching résumé keywords and time fit. Outside selected fields, two overlapping skills are required. The reasons are shown on the card. On desktop the Explore heading, search and tabs stay in view when scrolling. **All** and **For you** open with filters expanded. You can collapse the filters without losing your selections. Bookmark from the list or detail view and open **Saved** to see the newest saves first. Saving does not start the timer. Saved IDs are private to the current browser and disappear on reset.
 
+## Private portfolio
+
+Open **Portfolio** in the candidate workspace. A completed submission is a source for an editable project. Use **Save to portfolio** after submitting or from **Submissions**, or pick an available submission in Portfolio. The local sample profile includes a fictional submission for a quick walkthrough.
+
+The draft copies the project title, work description and a decision. Edit them, choose a cover colour and optionally add a lesson or an HTTPS link. Saving or removing a project leaves the original submission unchanged. Projects are kept in `tryout-portfolio` for the current browser profile. They are never published to People, sent to employers or synced across devices. Anyone with access to this browser profile can access this data. Resetting the demo also clears the portfolio.
+
+**Export portfolio** lets the candidate select individual projects and add an optional signature. Review the preview before copying text, downloading a self-contained HTML page or using the browser's print dialog to save a PDF. Only the selected project fields and signature are included. Application links, CVs, video, attachments, feedback, ratings and status are not copied automatically. Review any private information typed into the project before sharing it. Copies already exported are independent of later edits or deletion.
+
 ## Verification
 
 Registration creates a browser profile. Guests can browse and companies can prepare drafts. A candidate needs approval to start or resume, proceed to video and submit. Employers need approval for the specific company before publishing or reopening. After approval, return to the challenge or draft and explicitly start or publish.

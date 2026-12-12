@@ -39,6 +39,12 @@ function person(n){
     </g></svg>`;
 }
 const icons={
+ portfolio:'M3 7V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11H3Z M3 10h18',
+ lock:'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3',
+ exportFile:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+ paper:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6z',
+ duplicate:'M9 9h11v12H9z M5 15H3V3h11v2',
+ trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7',
  coffee:'M3 9h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6zM17 10h2a3 3 0 0 1 0 6h-2M6 3v2m4-2v2m4-2v2',
  location:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
  filters:'M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z',

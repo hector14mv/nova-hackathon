@@ -1,0 +1,149 @@
+/* Candidate navigation and portfolio */
+@container(min-width:901px) and (max-width:1180px){
+  #me .nav{gap:2px;padding:0 6px}
+  #me .nav button{font-size:14px;gap:6px;padding:0 9px}
+}
+@container(min-width:901px) and (max-width:1050px){
+  #me .nav .ic{display:none}
+  #me .nav button{padding-inline:7px}
+  #me .tools{padding-right:12px}
+}
+@container(max-width:900px){
+  #me .nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@container(max-width:435px){
+  #me .nav button{font-size:11px;letter-spacing:-.03em}
+  #me .nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+.portfolio :is(button,h1,h2,h3,p,label){overflow-wrap:anywhere}
+.portfolio h2{font-size:21px;letter-spacing:-.035em;font-weight:730}
+.portfolio :is(.folioHeading,.folioHead,.projectTools,.coverPicker,.coverPicker>div,.folioNotice),
+#me .portfolio button:not(.projectMain),#me .projectEntry,.portfolio .folioHint,.folioHeading>span{display:flex;align-items:center;gap:9px}
+#me .projectEntry{color:var(--act);justify-content:center}
+#me #det>.projectEntry{margin-top:16px}
+.portfolio .folioTitle:focus{outline:none}
+.portfolio .folioManage .folioTitle{font-size:25px}
+.folioInvalid{display:block;color:light-dark(#a32338,#ffafaf);font-weight:550;margin-top:6px}
+@container(max-width:345px){
+  #me .nav button{font-size:10px;padding-inline:0}
+  #me .nav{padding-inline:3px}
+}
+.portfolio .folioHead{justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-bottom:28px}
+.portfolio .folioHead>div{flex:1;min-width:min(100%,360px)}
+.portfolio .folioHeading{gap:14px;flex-wrap:wrap}
+.portfolio .folioHeading>span{font-size:14px;color:var(--act);font-weight:700;gap:5px;border-radius:8px;background:light-dark(#e4e9ff,#253664);padding:5px 10px}
+.portfolio .folioHeading .ic{height:16px;width:16px}
+.portfolio .folioHead p{color:var(--soft);margin-top:8px}
+.portfolio .folioNotice{font-size:15px;color:light-dark(#08614e,#a8efda);font-weight:660;margin-bottom:16px}
+.portfolio .folioText{background:none;color:var(--act);padding-inline:8px;justify-content:center}
+.portfolio .folioText:hover{background:var(--field)}
+.portfolio .folioText .ic{height:17px;width:17px}
+.portfolio .folioBack{margin:-10px 0 12px -8px}
+.portfolio .folioHint{font-size:14px;align-items:flex-start;color:var(--soft);line-height:1.55}
+.portfolio .folioHint>.ic{margin-top:2px;width:17px;height:17px}
+.portfolio .folioDanger{color:light-dark(#a32338,#ffafaf)}
+.portfolioLayout,.folioDetail,.folioEditor,.folioExport{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,29cqw,350px);gap:clamp(20px,2.4cqw,34px);align-items:start}
+.portfolio :is(.folioEmpty,.projectTile,.folioSources,.folioFields,.folioManage){background:var(--paper);border:1px solid var(--rule);border-radius:18px;min-width:0}
+.portfolioLayout h2 span{font-size:15px;color:var(--soft);font-weight:600;letter-spacing:0;margin-left:4px}
+.folioSources{padding:24px}
+.folioSources h2{margin-bottom:14px}
+.folioSources>p{font-size:15px;margin-bottom:16px;color:var(--soft)}
+.folioSources .folioHint{border-top:1px solid var(--rule);margin-top:14px;padding-top:18px}
+.folioSources>div:not(.folioHint){max-height:53vh;overflow:auto;scrollbar-width:thin;padding:4px;margin:-4px}
+#me .folioSource{width:100%;text-align:left;background:none;padding:12px 0;gap:12px}
+#me .folioSource:hover{color:var(--act);background:var(--canvas)}
+.folioSource span:not(.initial){flex:1;min-width:0}
+.folioSource small,.folioSource b{display:block}
+.folioSource small{color:var(--soft);font-size:13px;font-weight:550;margin-bottom:1px}
+.folioSource b{font-size:15px;font-weight:670;letter-spacing:-.02em;line-height:1.28}
+.folioSource>.ic{color:var(--act)}
+.folioEmpty{overflow:hidden}
+.folioEmpty .projectArt{height:clamp(170px,20cqw,234px)}
+.folioEmpty>div:last-child{padding:clamp(22px,3cqw,36px);max-width:660px}
+.folioEmpty h2{font-size:clamp(24px,2.5cqw,32px)}
+.folioEmpty p{color:var(--soft);margin:12px 0 22px;max-width:53ch}
+.projectCollection>h2{margin:2px 0 18px}
+.projectGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.projectTile{display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.projectGrid .projectTile:only-child{grid-column:1/-1}
+@container(min-width:1040px){
+  #me .projectTile:only-child .projectMain{display:grid;grid-template-columns:41% 1fr;align-items:stretch}
+  #me .projectTile:only-child .projectMain .projectArt{height:auto;min-height:184px}
+  .projectTile:only-child .projectCaption{align-self:center;padding:24px}
+  .projectTile:only-child .projectCaption b{font-size:25px}
+  .projectTile:only-child .projectCaption>span{-webkit-line-clamp:4}
+  .portfolio .projectTile:only-child .projectTools{justify-content:flex-end;gap:12px}
+}
+.projectTile:focus-within,.projectTile:hover{border-color:var(--act)}
+#me .projectMain{display:flex;align-items:stretch;flex-direction:column;justify-content:flex-start;background:none;padding:0;text-align:left;border-radius:0;flex:1}
+#me .projectMain:focus-visible{outline-offset:-4px}
+#me .projectMain:hover{filter:none}
+.projectMain .projectArt{height:clamp(120px,13cqw,156px)}
+.projectCaption{display:block;padding:18px 20px}
+.projectCaption small{font-size:13px;font-weight:720;color:var(--act)}
+.projectCaption b,.projectCaption>span{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;white-space:normal}
+.projectCaption b{-webkit-line-clamp:2;color:var(--ink);font-size:22px;line-height:1.2;font-weight:740;letter-spacing:-.035em;margin:4px 0 10px}
+.projectCaption>span{-webkit-line-clamp:3;color:var(--soft);font-size:15px;font-weight:450}
+.portfolio .projectTools{gap:4px;justify-content:space-between;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--rule)}
+#me .projectTools button{font-size:14px;gap:6px}
+.folioEditor{grid-template-columns:minmax(0,1fr) minmax(0,1.04fr)}
+.folioFields,.folioManage{padding:clamp(20px,2.3cqw,28px);display:grid;gap:20px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.folioFields label,.folioManage label{margin:0;font-size:15px;font-weight:700}
+.portfolio :is(label,.coverPicker) small{font-size:13px;color:var(--soft);font-weight:500;margin-left:4px}
+.portfolio :is(input[type=text],textarea){margin-top:7px;font-size:16px;font-weight:450;line-height:1.5}
+.folioFields .hint{margin-top:6px}
+.portfolio .coverPicker{gap:4px 16px;justify-content:space-between;flex-wrap:wrap}
+.portfolio .coverPicker>b{font-size:15px}
+.portfolio .coverPicker>div{gap:0;flex-wrap:wrap}
+#me .coverPicker button{justify-content:center;width:44px;min-height:44px;padding:3px;background:none;border:2px solid transparent;border-radius:50%}
+.coverPicker button>span{width:30px;height:30px;display:grid;place-items:center;color:#142044;border-radius:50%}
+#me .coverPicker button[aria-pressed=true]{border-color:var(--act)}
+.folioLive>h2,.folioExport .screenLabel{font-size:16px;color:var(--soft);margin-bottom:13px;letter-spacing:0}
+.folioLive,.folioManage{position:sticky;top:20px}
+.folioManage{gap:13px}
+.folioManage button{justify-content:center;width:100%}
+.folioManage .folioHint{margin:2px 0 7px}
+.folioRemove{border-top:1px solid var(--rule);padding-top:12px}
+.folioRemove p{font-size:15px;margin:6px 0 14px}
+.folioRemove .row button{width:auto}
+.folioExport{grid-template-columns:clamp(290px,30cqw,355px) minmax(0,1fr)}
+.folioChoices{display:flex;flex-direction:column;gap:3px;max-height:27vh;overflow:auto;scrollbar-width:thin;padding:4px;margin:-4px}
+.folioChoices label{display:flex;align-items:center;gap:12px;min-height:44px;padding:9px 10px;border-radius:10px;background:var(--field);cursor:pointer;font-weight:580}
+.folioChoices input{width:18px;height:18px;flex:none;margin:0;accent-color:var(--act)}
+.folioChoices label:has(:checked){color:var(--act)}
+.portfolio .noProjects{display:grid;place-items:center;text-align:center;align-content:center;gap:12px;min-height:290px;background:var(--paper);border:1px dashed var(--rule);border-radius:18px;padding:22px;color:var(--soft)}
+.noProjects .ic{width:37px;height:37px}
+@media screen{
+  #me .folioPaper{--page:var(--paper);--heading:var(--ink);--body:var(--ink);--link:var(--act);--line:var(--rule)}
+  #me .folioPaper .projectBody{padding:clamp(22px,2.5cqw,32px)}
+  #me .folioPaper .projectBody h2{font-size:clamp(24px,2.7cqw,32px)}
+  #me .folioPaper .projectArt{height:clamp(128px,16cqw,188px)}
+}
+@container(max-width:1080px){
+  #me .projectTools button{font-size:13px;padding:0 4px;gap:4px}
+  .portfolioLayout{grid-template-columns:minmax(0,1fr) 286px}
+  .projectGrid{gap:12px}
+}
+@container(max-width:965px){
+  .projectGrid{grid-template-columns:minmax(0,1fr)}
+  .folioSources{padding:18px}
+}
+@container(max-width:810px){
+  .portfolioLayout,.folioEditor,.folioDetail,.folioExport{grid-template-columns:minmax(0,1fr)}
+  .folioLive,.folioManage{position:static}
+  .portfolio .folioHead{margin-bottom:20px;gap:14px}
+  .portfolio .folioHeading{gap:10px}
+  .folioEditor .folioLive{order:2}
+  .projectGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+  .portfolio .folioBack{margin-bottom:6px}
+  .folioSources>div:not(.folioHint){max-height:none}
+}
+@media print{
+  @page portfolio{margin:15mm}
+  body:has(#me:not([hidden]) .folioExport){page:portfolio}
+  html:has(#me:not([hidden]) .folioExport),body:has(#me:not([hidden]) .folioExport),body #me:not([hidden]):has(.folioExport){color-scheme:light;display:block!important;position:static;height:auto;overflow:visible;container-type:normal;background:white;color:#142044}
+  body:has(#me:not([hidden]) .folioExport)>:not(#me),#me:not([hidden]):has(.folioExport) .shell>:not(main),#me:not([hidden]):has(.folioExport) main>:not(.portfolio),
+  .portfolio:has(.folioExport)>:not(.folioExport),.folioExport>aside,.folioExport .screenLabel{display:none!important}
+  #me:not([hidden]):has(.folioExport) :is(.shell,main,.portfolio,.folioExport){padding:0;margin:0;display:block;width:auto;max-width:none;min-height:0;background:white;animation:none}
+  #me .folioExport .projectPage{border:0}
+}

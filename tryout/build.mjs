@@ -7,8 +7,9 @@ const logoRoot = new URL('src/logos/',import.meta.url);
 const logos = Object.fromEntries(readdirSync(logoRoot).filter(f => /^[a-z0-9]+\.png$/.test(f)).sort().map(f =>
   [f.slice(0,-4), 'data:image/png;base64,' + readFileSync(new URL(f,logoRoot)).toString('base64')]
 ));
-const workspace = read('workspace.css').replace('/*PORTRAITS*/', () => `url("data:image/jpeg;base64,${people}")`);
-let page = read('page.html').replace('/*WORKSPACE*/', () => workspace).replace('/*VOICE*/', () => read('interviews.json'));
+const workspace = [read('workspace.css'), read('portfolio.css')].join('\n').replace('/*PORTRAITS*/', () => `url("data:image/jpeg;base64,${people}")`);
+let page = read('page.html').replace('/*WORKSPACE*/', () => workspace).replace('/*VOICE*/', () => read('interviews.json'))
+  .replace('/*PORTFOLIO_PAPER*/', () => read('portfolio-paper.css'));
 const app = readdirSync(new URL('src/app/', import.meta.url)).filter(f => f.endsWith('.js')).sort().map(f => 'app/' + f);
 for (const [mark, fs] of [['/*ENGINE*/', ['engine.js']], ['/*EXAMPLES*/', ['examples.js']], ['/*APP*/', app]]) { if (page.split(mark).length !== 2) throw Error('missing ' + mark); page = page.replace(mark, () => fs.map(f => inline(read(f))).join('\n')); }
 page = page.replace('/*EMPLOYER_LOGOS*/{}', () => JSON.stringify(logos));

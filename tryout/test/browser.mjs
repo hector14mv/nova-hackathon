@@ -1,5 +1,6 @@
 // Run against the built HTML, with no external requests or access to a physical camera.
 import { createNetwork } from '../api/network.js';
+import { checkPortfolio } from './portfolio.browser.mjs';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -420,8 +421,10 @@ try{
   await startup.click('#submit');
   await startup.setInputFiles('#up',{name:'pitch.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
   await startup.click('#next');await startup.click('#sim');await startup.click('#next');
+  await startup.waitForSelector('.projectEntry');
   await startup.click('[data-a=openm]');
   assert.match(await startup.innerText('#me .workFields'),/Mármol Norte/);
+  await checkPortfolio(startup);
   await startup.close();
   console.log('Passed startup brief, customised sales sample, ZIP and video submission');
 
