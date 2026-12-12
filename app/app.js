@@ -34,6 +34,7 @@ const initials = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toU
 const short = (s, n = 90) => (s = tr(s), s && s.length > n ? s.slice(0, n - 1).trim() + "…" : s || "");
 const SVGNS = "http://www.w3.org/2000/svg";
 
+let CIRCLES = {};
 let D, P, ADJ, EMP, ME = 0, USE_INF = true, LAST_PATH = null, LAST_Q = null;
 const cache = new Map();
 const decisions = new Map(); // me -> Map(j -> 'pass' | 'match' | 'pending')
@@ -63,7 +64,12 @@ function loadGraph(data) {
   }
   EMP = {};
   P.forEach((p, i) => p.cur.forEach((c) => (EMP[c] = EMP[c] || []).push(i)));
+  CIRCLES = {};
+  P.forEach((p, i) => (p.ev || []).forEach((c) => (CIRCLES[c] = CIRCLES[c] || []).push(i)));
 }
+// Event circles: people who met contacts at the same sector events in the same city ("Tecnología en Barcelona").
+const sharedEv = (a, b) => (P[a].ev || []).filter((c) => (P[b].ev || []).includes(c));
+const knows = (a, b) => ADJ[a].some((e) => e.j === b && e.k !== "i");
 function init(data) {
   loadGraph(data);
 
@@ -308,6 +314,17 @@ function renderReachMe() {
     <div><div class="k">Target companies</div><div class="tcos">${tg || `<span class="muted small">None listed.</span>`}</div></div>
     ${hid.length ? `<div class="hidbox ${USE_INF ? "" : "off"}"><div class="k" style="color:var(--teal)">Hidden ties found · ${hid.length}</div>
       ${hid.map((e) => `<button class="hid" data-k="${e.j}"><b>${esc(P[e.j].name)}</b><span>${esc(e.ctx)} — not in their contacts</span></button>`).join("")}</div>` : ""}`;
+  const circ = (p.ev || []).map((c) => {
+    const others = CIRCLES[c].filter((k) => k !== ME), fresh = others.filter((k) => !knows(ME, k));
+    return { c, others, fresh };
+  }).filter((x) => x.others.length).sort((a, b) => b.fresh.length - a.fresh.length);
+  if (circ.length) $("#reach-me").insertAdjacentHTML("beforeend", `<div class="evbox"><div class="k" style="color:var(--pink)">Event circles · ${circ.length}</div>
+    ${circ.map((x, n) => `<button class="evc-b" data-i="${n}"><b>${esc(x.c)}</b><span>${x.others.length} people go · ${x.fresh.length} you haven't met</span></button>`).join("")}</div>`);
+  $$("#reach-me .evc-b").forEach((b) => (b.onclick = () => {
+    const c = circ[+b.dataset.i].c, R = bestFrom(ME);
+    const pick = CIRCLES[c].filter((k) => k !== ME && !knows(ME, k)).sort((x, y) => matchScore(ME, y, false).sc * Math.sqrt(R.q(y) || 0.01) - matchScore(ME, x, false).sc * Math.sqrt(R.q(x) || 0.01))[0];
+    if (pick !== undefined) findPathToPerson(pick);
+  }));
   $$("#reach-me .tco").forEach((b) => (b.onclick = () => { $("#target-co").value = b.dataset.co; findPathToCompany(b.dataset.co); }));
   $$("#reach-me .hid").forEach((b) => (b.onclick = () => { if (!USE_INF) { $("#use-inferred").checked = true; USE_INF = true; } findPathToPerson(+b.dataset.k); }));
 }
@@ -390,6 +407,7 @@ function showPath(path, label, alt, co, sp) {
   const sub = !direct && path.edges[1] ? `${esc(first(P[mid]))} and ${esc(first(P[n[2]]))}: ${esc(relEn(path.edges[1].lab))}${path.edges[1].last ? " · " + esc(REC_EN[path.edges[1].last] || path.edges[1].last) : ""}` : "";
   out.innerHTML = `<div class="k">Warmest path to ${esc(label)}</div><h2 class="ph">${head}</h2>${sub ? `<p class="muted small" style="margin:0">${sub}</p>` : ""}
     <div class="chain">${hops}</div>${cmp}${altTxt ? `<p class="small hidnote">${altTxt}</p>` : ""}
+    ${(() => { const sh = sharedEv(ME, tgt); return sh.length ? `<p class="small evnote">You and ${esc(first(P[tgt]))} are in the same event circle: <b>${esc(sh[0])}</b>. Mention it, it gives a warm reason to talk.</p>` : ""; })()}
     <button class="primary wide" id="ask-intro">${direct ? `Write to ${esc(first(P[tgt]))}` : `Ask ${esc(first(P[mid]))} for the intro`}</button>`;
   $("#ask-intro").onclick = () => askIntro(path, co);
   renderGraph();
@@ -397,7 +415,7 @@ function showPath(path, label, alt, co, sp) {
 
 function askIntro(path, co) {
   const me = P[ME], n = path.nodes, direct = n.length === 2, v = P[n[1]], t = P[n[n.length - 1]], e = path.edges[0];
-  const ctx = `Target company: ${coName(co) || "—"}. Chain: ${n.map((k) => P[k].name).join(" → ")}. How sender knows ${direct ? "recipient" : "intermediary"}: ${relEn(e.lab)}, ${e.ctx}${e.last ? ", " + (REC_EN[e.last] || e.last) : ""}. Sender's challenge: ${short(me.chal, 250)}`;
+  const ctx = `Target company: ${coName(co) || "—"}. Chain: ${n.map((k) => P[k].name).join(" → ")}. How sender knows ${direct ? "recipient" : "intermediary"}: ${relEn(e.lab)}, ${e.ctx}${e.last ? ", " + (REC_EN[e.last] || e.last) : ""}. Sender's challenge: ${short(me.chal, 250)}${sharedEv(ME, n[n.length - 1]).length ? `. Sender and target both go to sector events: ${sharedEv(ME, n[n.length - 1]).join(", ")} (mention it as common ground)` : ""}`;
   // simulated replies, from each person's own survey answers
   const sim = () => {
     if (direct) { const [ok, why] = acceptance(n[1], ME, matchScore(ME, n[1]).sc); return [{ ok, txt: ok ? `${first(t)} replied: yes, let's talk.` : `${first(t)} hasn't replied yet.`, why }]; }
@@ -512,6 +530,7 @@ function drawGraph(L, cur, alpha) {
       ADJ[ME].some((e) => e.j === k && e.k === "i") ? "hidn" : ""].join(" ");
     let g = `<g class="${cls}" data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" style="opacity:${alpha.get(k).toFixed(2)}">`;
     if (newR.has(k)) g += `<circle r="${r + 7}" class="halo"/>`;
+    if (!isMe && sharedEv(ME, k).length) g += `<circle cx="${(r * 0.75).toFixed(1)}" cy="${(-r * 0.75).toFixed(1)}" r="4.5" class="evdot"/>`;
     g += `<circle r="${r}" class="dotc"/>`;
     if (isMe) g += `<text y="5" text-anchor="middle" class="me-t">${esc(initials(p.name))}</text>`;
     else if (ring1.includes(k) || onPath.has(k) || k === HOVER) {
@@ -564,6 +583,8 @@ function setupGraphControls() {
     if (k === ME) html += `<br><span class="muted">That's you.</span>`;
     else if (e) html += `<div class="tt-s"><b>${q2(e.s)}</b> ${esc(relEn(e.lab))}<br><span class="muted">${esc(e.ctx)}</span><br>${partsTxt(e)}</div>`;
     else if (isFinite(R.cost[k])) { const pp = pathTo(R, k); html += `<div class="tt-s">best chain <b>${q2(pp.q)}</b> · ${pp.nodes.length - 1} steps via ${esc(first(P[pp.nodes[1]]))}</div>`; }
+    const sh = k !== ME ? sharedEv(ME, k) : [];
+    if (sh.length) html += `<div class="tt-ev">Same event circle: ${sh.map((c) => esc(c)).join(", ")}</div>`;
     html += k !== ME ? `<div class="muted small">Click to find the warmest way in</div>` : "";
     showTip(ev, html);
   });
@@ -584,6 +605,8 @@ function matchScore(i, j, withGraph = true) {
   if (text >= 0.45) why.push(["Profile fits what you described", "v"]);
   const atT = b.cur.filter((c) => a.targets.includes(c));
   if (atT.length) { sc += 0.35; why.push([`Works at ${coName(atT[0])} — on your list`, "a"]); }
+  const evs = sharedEv(i, j);
+  if (evs.length && !knows(i, j)) { sc += 0.06; why.push([`Same event circle · ${tr(evs[0])}`, "e"]); }
   if (a.goals.includes("Cambiar de trabajo") && hires(b)) { sc += 0.15; why.push([b.hiring.includes("ahora") ? "Hiring now" : "Hiring in the next 6 months", "a"]); }
   else if (a.goals.includes("Cambiar de trabajo") && b.hiring.startsWith("No decido")) { sc += 0.05; why.push(["Influences hiring", "a"]); }
   if (a.goals.includes("Preparar entrevistas con alguien de dentro") && b.help.includes("Preparar entrevistas")) { sc += 0.12; why.push(["Offers interview prep", "t"]); }

@@ -190,6 +190,16 @@ for i, p in enumerate(people):
     cands.sort(reverse=True)
     p["twins"] = [[j, round(st, 3), round(min(tg, 1), 3)] for _, j, st, tg in cands[:6]]
 
+# ---------- event circles: "met at sector events" ties name a sector + city, e.g. "Tecnología en Barcelona" ----------
+EVENT_TYPE = "Se conocieron en eventos o comunidades del sector"
+ev = collections.defaultdict(set)
+for r in REL:
+    if r["tipo_relacion"] == EVENT_TYPE and r["contexto"]:
+        ev[idx[r["persona_a"]]].add(r["contexto"])
+        ev[idx[r["persona_b"]]].add(r["contexto"])
+for i, p in enumerate(people):
+    p["ev"] = sorted(ev[i])
+
 out = dict(people=people, companies=companies, edges=edges, sim=sim,
            meta=dict(n=len(people), declared=len(REL), inferred=len(inferred), built="2026-12-12"))
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "data.json"

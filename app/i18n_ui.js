@@ -104,6 +104,7 @@ const UI_ES = {
   "Template (AI writer not connected) — edit before sending.": "Plantilla (redactor IA no conectado): edítala antes de enviar.",
   "Written by Claude Haiku from both profiles — edit before sending; nothing is sent by itself.": "Escrito por Claude Haiku a partir de ambos perfiles: edítalo antes de enviar; nada se envía solo.",
   "You": "Tú",
+  "same event circle as you": "mismo círculo de eventos que tú",
   "warm path": "camino cálido",
   "weak path": "camino débil",
   "Satisfaction": "Satisfacción",
@@ -119,6 +120,11 @@ const UI_ES_PATTERNS = [
   [/^Message (.+) directly$/, "Escribir a $1 directamente"],
   [/^One message to (.+)\. One (.+) can forward to (.+)\.$/, "Un mensaje para $1. Otro que $2 puede reenviar a $3."],
   [/^To (.+)$/, "Para $1"],
+  [/^Event circles · (\d+)$/, "Círculos de eventos · $1"],
+  [/^(\d+) people go · (\d+) you haven't met$/, "$1 personas van · $2 que no conoces"],
+  [/^Same event circle · (.+)$/, "Mismo círculo de eventos · $1"],
+  [/^Same event circle: (.+)$/, "Mismo círculo de eventos: $1"],
+  [/^Mention it, it gives a warm reason to talk\.$/, "Menciónalo: es una buena excusa para hablar."],
   [/^For (.+) to forward to (.+)$/, "Para que $1 lo reenvíe a $2"],
 ];
 

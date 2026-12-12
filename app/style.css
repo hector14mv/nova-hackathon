@@ -286,3 +286,16 @@ button.primary { background: #6a4cf0; border-color: #6a4cf0; }
 .lang button { min-height: 40px; min-width: 44px; padding: 0 10px; border: 0; background: transparent; color: #9aa0c3; font: inherit; font-weight: 600; cursor: pointer; }
 .lang button.on { background: #231c55; color: #fff; }
 .lang button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+
+/* event circles */
+:root { --pink: #f46d8b; }
+#graph .evdot { fill: var(--pink); stroke: #0d1020; stroke-width: 1.5; }
+.legend .ev-dot { background: var(--pink); }
+.evbox { border: 1px dashed var(--pink); border-radius: 12px; padding: .7rem; display: flex; flex-direction: column; gap: .4rem; }
+.evc-b { text-align: left; background: transparent; border: 0; color: inherit; font: inherit; padding: .35rem .2rem; border-radius: 8px; cursor: pointer; display: flex; flex-direction: column; min-height: 44px; }
+.evc-b:hover, .evc-b:focus-visible { background: rgba(244, 109, 139, .08); }
+.evc-b span { font-size: .8rem; color: #9aa0c3; }
+.chip.e { border-color: var(--pink); color: #ffb3c3; }
+.tt-ev { color: #ffb3c3; margin-top: .3rem; }
+.evnote { border-left: 3px solid var(--pink); padding-left: .6rem; color: #ffd0da; }

@@ -1,4 +1,4 @@
-"""Writes a tiny synthetic kit (5 people, all invented) with the real kit's column names.
+"""Writes a tiny synthetic kit (6 people, all invented) with the real kit's column names.
 Usage: python3 tests/fixtures/make_kit.py OUT_DIR   (creates OUT_DIR/csv/*.csv)"""
 import csv, pathlib, sys
 
@@ -13,6 +13,7 @@ people = [
     ("R003", "Carla R.", "Valencia", "Talent acquisition manager en software", "Mánager", "Perfiles de producto", "Preparar entrevistas en software", "Sí, ahora mismo", ""),
     ("R004", "Dani P.", "Madrid", "Recruiter en software", "Senior", "Candidatos de software", "Revisar CV", "Sí, en los próximos 6 meses", ""),
     ("R005", "Eva L.", "Valencia", "Analista de datos en salud", "Senior", "Gente de datos clínicos", "Datos clínicos y software de salud", "No", ""),
+    ("R006", "Fran G.", "Valencia", "Organizador de meetups de salud", "Senior", "Ponentes de salud digital", "Organizar eventos", "No", ""),
 ]
 with open(out / "respuestas.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, RESP)
@@ -52,4 +53,7 @@ with open(out / "relaciones.csv", "w", newline="", encoding="utf-8") as f:
     w.writerow(["R001", "R002", "Amigos/as o conocidos/as de la ciudad", "Valencia", "2015", "Este mes", "Media", "Sí"])
     w.writerow(["R002", "R003", "Amigos/as o conocidos/as de la ciudad", "Valencia", "2017", "Este mes", "Fuerte", "Sí"])
     w.writerow(["R001", "R004", "Contacto online sin trato", "LinkedIn", "2020", "Hace más de 3 años", "Débil", "No"])
+    # event circle "Salud en Valencia": R001 met R006 there, R005 met R006 there, so R001 and R005 share it
+    w.writerow(["R001", "R006", "Se conocieron en eventos o comunidades del sector", "Salud en Valencia", "2023", "Hace 6-12 meses", "Débil", "No"])
+    w.writerow(["R005", "R006", "Se conocieron en eventos o comunidades del sector", "Salud en Valencia", "2023", "Hace 1-6 meses", "Débil", "Quizá"])
 print("fixture written to", out)
