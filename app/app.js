@@ -10,7 +10,7 @@ const initials = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toU
 const short = (s, n = 90) => (s && s.length > n ? s.slice(0, n - 1).trim() + "…" : s || "");
 const SVGNS = "http://www.w3.org/2000/svg";
 
-let D, P, ADJ, EMP, ME = 0, USE_INF = true, LAST_PATH = null;
+let D, P, ADJ, EMP, ME = 0, USE_INF = true, LAST_PATH = null, LAST_Q = null;
 const cache = new Map();
 const decisions = new Map(); // me -> Map(j -> 'pass' | 'match' | 'pending')
 
@@ -25,17 +25,28 @@ fetch("data.json").then((r) => r.json()).then(init);
 function init(data) {
   D = data; P = D.people;
   ADJ = P.map(() => []);
-  for (const [a, b, s, k, lab, ctx, last, trust] of D.edges) {
-    const base = { s, k, lab, ctx, last, trust };
+  for (const [a, b, s, k, lab, ctx, last, trust, why] of D.edges) {
+    const base = { s, k, lab, ctx, last, trust, why };
     ADJ[a].push({ ...base, j: b }); ADJ[b].push({ ...base, j: a });
   }
   EMP = {};
   P.forEach((p, i) => p.cur.forEach((c) => (EMP[c] = EMP[c] || []).push(i)));
 
   $("#people-list").innerHTML = P.map((p) => `<option value="${esc(p.name)} · ${esc(p.role)} · ${esc(p.city)} (${p.id})">`).join("");
-  const fromHash = P.findIndex((p) => "#" + p.id === location.hash);
-  const demo = P.findIndex((p) => p.id === "R054"); // Daniela P., the mockup's demo path
+  const [hId, hCo] = location.hash.slice(1).split(":");
+  const fromHash = P.findIndex((p) => p.id === hId), demo = P.findIndex((p) => p.id === "R054");
+  setupGraphControls();
   setMe(fromHash >= 0 ? fromHash : demo >= 0 ? demo : pickDemoPerson());
+  if (fromHash >= 0 && hCo) setTimeout(() => { $("#target-co").value = hCo; findPathToCompany(hCo); }, 50);
+  $$("[data-demo]").forEach((b) => (b.onclick = () => {
+    const i = P.findIndex((p) => p.id === b.dataset.demo);
+    if (i < 0) return;
+    showTab("reach"); setMe(i);
+    const c = autoTarget(i);
+    if (c) setTimeout(() => { $("#target-co").value = c; findPathToCompany(c); }, 650);
+  }));
+
+
 
   $("#who").addEventListener("change", (e) => {
     const m = e.target.value.match(/\((R\d+)\)/);
@@ -46,7 +57,11 @@ function init(data) {
     setMe(pool[Math.floor(Math.random() * pool.length)]);
   };
   $$(".tabs button").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
-  $("#use-inferred").onchange = (e) => { USE_INF = e.target.checked; LAST_PATH = null; renderReach(); };
+  $("#use-inferred").onchange = (e) => {
+    USE_INF = e.target.checked; LAST_PATH = null; renderReach();
+    if (LAST_Q) LAST_Q.co ? findPathToCompany(LAST_Q.co) : findPathToPerson(LAST_Q.p);
+  };
+
   $("#find-path").onclick = () => findPathToCompany($("#target-co").value);
   $("#pass").onclick = () => decide("pass");
   $("#connect").onclick = () => decide("connect");
@@ -64,6 +79,7 @@ function init(data) {
 }
 
 function showTab(t) {
+  document.body.dataset.tab = t;
   $$(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   $$(".tab").forEach((s) => s.classList.toggle("on", s.id === "tab-" + t));
   $("#me").hidden = t === "reach" || t === "twins"; // these tabs have their own "you" card
@@ -132,7 +148,8 @@ function pickDemoPerson() {
 /* ---------------- person ---------------- */
 function setMe(i) {
   if (i < 0 || i == null) return;
-  ME = i; LAST_PATH = null;
+  ME = i; LAST_PATH = null; LAST_Q = null; POS = new Map(); PREV_STATS = null; HOVER = -1;
+  VIEW = { x: -420, y: -420, w: 840 }; setView();
   history.replaceState(null, "", "#" + P[i].id);
   const p = P[i];
   $("#who").value = `${p.name} · ${p.role} · ${p.city} (${p.id})`;
@@ -156,131 +173,210 @@ function personLine(p) {
 }
 
 /* ---------------- 1. REACH ---------------- */
+const WARM = 0.15; // a chain is "warm" when the product of tie strengths is above this (assumption, tunable)
+const q2 = (x) => (Math.round(x * 100 + 1e-6) / 100).toFixed(2);
+const REL_EN = { "Se conocieron en eventos o comunidades del sector": "met at industry events", "Amigos/as o conocidos/as de la ciudad": "friends in the city",
+  "Contacto online sin trato": "online contact only", "Recruiter y candidato/a": "recruiter & candidate", "Cliente o proveedor": "client / supplier",
+  "Excompañeros/as": "ex-colleagues", "Compañeros/as de estudios": "classmates", "Compañeros/as de trabajo ahora": "work together now",
+  "Excompañeros/as (inferido)": "hidden ex-colleagues" };
+const REC_EN = { "Este mes": "talked this month", "Hace 1-6 meses": "talked 1–6 months ago", "Hace 6-12 meses": "talked 6–12 months ago",
+  "Hace 1-3 años": "talked 1–3 years ago", "Hace más de 3 años": "talked 3+ years ago" };
+const relEn = (l) => REL_EN[l] || l;
+const uniq = (a) => a.filter((x, k) => a.indexOf(x) === k);
+const sgn = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(2);
+const partsTxt = (e) => (e.why || []).map(([l, v]) => `${esc(l)} ${sgn(v)}`).join(" · ");
+
+/* Shortest path = fewest hops; among equally short ones, the strongest. Used to show "shortest ≠ warmest". */
+function shortestFrom(src, inf = USE_INF, maxH = 4) {
+  const key = "s" + src + "|" + inf;
+  if (cache.has(key)) return cache.get(key);
+  const n = P.length, hops = new Int8Array(n).fill(-1), bq = new Float64Array(n), prev = new Int16Array(n).fill(-1), prevE = new Array(n);
+  hops[src] = 0; bq[src] = 1;
+  let layer = [src];
+  for (let h = 1; h <= maxH && layer.length; h++) {
+    const next = [];
+    for (const u of layer) for (const e of ADJ[u]) {
+      if (e.k === "i" && !inf) continue;
+      const v = e.j;
+      if (hops[v] === -1) { hops[v] = h; next.push(v); }
+      if (hops[v] === h && bq[u] * e.s > bq[v]) { bq[v] = bq[u] * e.s; prev[v] = u; prevE[v] = e; }
+    }
+    layer = next;
+  }
+  const S = { hops, prev, prevE, q: (k) => bq[k] };
+  cache.set(key, S);
+  return S;
+}
+function sPathTo(S, t) {
+  if (S.hops[t] < 0) return null;
+  const nodes = [t], edges = [];
+  let x = t;
+  while (S.prev[x] >= 0) { edges.unshift(S.prevE[x]); x = S.prev[x]; nodes.unshift(x); }
+  return { nodes, edges, q: S.q(t) };
+}
+function shortestToCompany(src, co, inf = USE_INF) {
+  const S = shortestFrom(src, inf);
+  let best = null;
+  for (const t of EMP[co] || []) {
+    if (t === src || S.hops[t] < 0) continue;
+    const p = sPathTo(S, t);
+    if (!best || p.nodes.length < best.nodes.length || (p.nodes.length === best.nodes.length && p.q > best.q)) best = p;
+  }
+  return best;
+}
+const samePath = (a, b) => a && b && a.nodes.join() === b.nodes.join();
+
+function autoTarget(i) {
+  // prefer a target company reachable only thanks to hidden ties, else the warmest reachable one
+  let best = null, bs = -1;
+  for (const c of uniq(P[i].targets)) {
+    const w = bestToCompany(i, c, true), wo = bestToCompany(i, c, false);
+    if (!w) continue;
+    const s = w.q + (!wo ? 1 : 0) + (wo && !samePath(w, shortestToCompany(i, c, true)) ? 0.5 : 0);
+    if (s > bs) { bs = s; best = c; }
+  }
+  return best;
+}
+
 function renderReach() {
   const p = P[ME], sel = $("#target-co");
-  const qOf = (c) => { const x = bestToCompany(ME, c); return x ? x.q : -1; };
-  const tg = p.targets.filter((c, k, a) => a.indexOf(c) === k).sort((a, b) => qOf(b) - qOf(a));
+  const tg = uniq(p.targets);
   const others = Object.keys(EMP).filter((c) => !tg.includes(c) && EMP[c].some((t) => t !== ME)).sort((a, b) => coName(a).localeCompare(coName(b)));
   const inside = (c) => (EMP[c] || []).filter((t) => t !== ME).length;
   sel.innerHTML = (tg.length ? `<optgroup label="Your target companies">${tg.map((c) => `<option value="${c}" ${inside(c) ? "" : "disabled"}>${esc(coName(c))}${inside(c) ? ` · ${inside(c)} inside` : " · nobody inside yet"}</option>`).join("")}</optgroup>` : "")
     + `<optgroup label="Other companies with people inside">${others.map((c) => `<option value="${c}">${esc(coName(c))} · ${inside(c)} inside</option>`).join("")}</optgroup>`;
-  const warmT = tg.find((c) => qOf(c) > 0.15);
-  const firstOk = warmT || tg.find((c) => inside(c));
+  const firstOk = (LAST_PATH && LAST_PATH.co) || tg.find((c) => inside(c));
   if (firstOk) sel.value = firstOk;
-
-  const direct = ADJ[ME].filter((e) => USE_INF || e.k !== "i"), dec = direct.filter((e) => e.k === "d").length;
-  $("#net-sub").textContent = `${direct.length} people you know · their contacts faded`;
-  const w = reachStats(ME, true), wo = reachStats(ME, false);
-  const tgtReachWarm = tg.filter((c) => qOf(c) > 0.15).length;
-  $("#reach-stats").innerHTML = `
-    <div class="stat"><b>${direct.length}</b><span>direct contacts (${dec} declared${USE_INF ? ` + ${direct.length - dec} hidden` : ""})</span></div>
-    <div class="stat"><b>${wo.people.length} <span class="muted">→</span> <span style="color:var(--teal)">${w.people.length}</span></b><span>people reachable with a warm path (chain &gt; 15%), before → after hidden ties</span></div>
-    <div class="stat"><b style="color:var(--amber)">${tgtReachWarm} of ${tg.length}</b><span>target companies with a warm path (&gt; 15%)</span></div>`;
-  renderYou(tg);
-  renderWorth();
-  if (!LAST_PATH) $("#path-out").innerHTML = `<p class="muted small">Tip: click a target company on the left, or any person in the graph.</p>`;
+  renderReachMe(); renderWorth(); renderReachStats();
+  if (!LAST_PATH) $("#path-out").innerHTML = `<h2>Warmest path</h2><p class="muted small">Pick a company above, or click anyone in the graph.</p>`;
   renderGraph();
 }
-function renderYou(tg) {
+
+function renderReachMe() {
   const p = P[ME];
-  $("#you-panel").innerHTML = `
-    <div style="display:flex;gap:.7rem;align-items:center"><div class="avatar">${esc(initials(p.name))}</div>
-      <div><b style="font-size:1.1rem">${esc(p.name)}</b><div class="muted small">${esc(p.role)} · ${esc(p.city)}</div></div></div>
-    <span class="k">Wants</span><div class="small">${esc(short(p.chal, 160))}</div>
-    <span class="k">Looking for</span><div class="small" style="font-style:italic;color:#c9cdea">“${esc(short(p.seeks, 160))}”</div>
-    <div class="chips" style="margin-top:.6rem">${p.goals.map((g) => `<span class="chip">${esc(g)}</span>`).join("")}</div>
-    <span class="k">Rates their network</span><div><span class="dots" role="img" aria-label="${p.sat} out of 5">${[1, 2, 3, 4, 5].map((n) => `<i class="${n <= p.sat ? "on" : ""}"></i>`).join("")}</span> <b>${p.sat}/5</b></div>
-    <span class="k">Target companies</span>
-    ${tg.map((c) => { const path = bestToCompany(ME, c), ins = (EMP[c] || []).some((t) => t !== ME);
-      const warm = path && path.q > 0.15;
-      return `<button class="tchip ${warm ? "warm" : ""}" data-co="${c}" ${ins ? "" : "disabled"}><span><b>${esc(coName(c))}</b> <small>· ${esc(short(D.companies[c] ? D.companies[c].d : "", 34))}</small></span><small>${warm ? `warm path ${pct(path.q)}` : path ? `weak path ${pct(path.q)}` : ins ? "no warm path yet" : "nobody inside"}</small></button>`; }).join("") || '<p class="muted small">None listed.</p>'}`;
-  $$("#you-panel .tchip").forEach((b) => (b.onclick = () => { $("#target-co").value = b.dataset.co; findPathToCompany(b.dataset.co); }));
+  const dots = [1, 2, 3, 4, 5].map((k) => `<i class="${k <= p.sat ? "on" : ""}"></i>`).join("");
+  const tg = uniq(p.targets).map((c) => {
+    const ins = (EMP[c] || []).filter((t) => t !== ME).length, w = ins ? bestToCompany(ME, c) : null;
+    const warm = w && w.q >= WARM;
+    const st = !ins ? "nobody inside yet" : !w ? "no path yet" : `${warm ? "warm" : "cold"} path · ${q2(w.q)}`;
+    return `<button class="tco ${warm ? "warm" : ""}" data-co="${c}" ${ins ? "" : "disabled"}><span><b>${esc(coName(c))}</b><small>${esc(short((D.companies[c] || {}).d, 42))}</small></span><em>${st}</em></button>`;
+  }).join("");
+  const hid = ADJ[ME].filter((e) => e.k === "i");
+  $("#reach-me").innerHTML = `
+    <div class="who-card"><div class="av">${esc(initials(p.name))}</div><div><b class="nm">${esc(p.name)}</b><div class="muted small">${esc(p.role)} · ${esc(p.city)}</div></div></div>
+    ${p.sitd ? `<div><div class="k">In their words</div><div class="small">${esc(short(p.sitd, 170))}</div></div>` : ""}
+    ${p.seeks ? `<div><div class="k">Looking for</div><div class="small quote-i">“${esc(short(p.seeks, 160))}”</div></div>` : ""}
+    <div class="chips">${p.goals.map((g) => `<span class="chip v">${esc(g)}</span>`).join("")}</div>
+    <div class="rate"><span class="muted small">Rates their network</span><span class="dots" role="img" aria-label="${p.sat} out of 5">${dots}</span><b>${p.sat}/5</b></div>
+    <div><div class="k">Target companies</div><div class="tcos">${tg || `<span class="muted small">None listed.</span>`}</div></div>
+    ${hid.length ? `<div class="hidbox ${USE_INF ? "" : "off"}"><div class="k" style="color:var(--teal)">Hidden ties found · ${hid.length}</div>
+      ${hid.map((e) => `<button class="hid" data-k="${e.j}"><b>${esc(P[e.j].name)}</b><span>${esc(e.ctx)} — not in their contacts</span></button>`).join("")}</div>` : ""}`;
+  $$("#reach-me .tco").forEach((b) => (b.onclick = () => { $("#target-co").value = b.dataset.co; findPathToCompany(b.dataset.co); }));
+  $$("#reach-me .hid").forEach((b) => (b.onclick = () => { if (!USE_INF) { $("#use-inferred").checked = true; USE_INF = true; } findPathToPerson(+b.dataset.k); }));
 }
+
 function renderWorth() {
   const R = bestFrom(ME);
-  const list = P.map((_, j) => j).filter((j) => j !== ME && isFinite(R.cost[j]) && R.hops[j] <= 3)
-    .map((j) => ({ j, m: matchScore(ME, j), q: R.q(j) })).sort((a, b) => b.m.sc * (0.5 + b.q) - a.m.sc * (0.5 + a.q)).slice(0, 3);
-  $("#worth").innerHTML = list.map(({ j, m, q }) => { const b = P[j];
-    return `<button class="worth" data-j="${j}"><div class="top"><b>${esc(b.name)}</b><span class="mono" style="color:var(--teal)">chain ${pct(q)}</span></div>
+  const list = P.map((_, j) => j).filter((j) => j !== ME && R.q(j) >= WARM && R.hops[j] <= 3)
+    .map((j) => { const m = matchScore(ME, j, false); return { j, m, sc: m.sc * Math.sqrt(R.q(j)) }; })
+    .sort((a, b) => b.sc - a.sc).slice(0, 3);
+  $("#worth").innerHTML = list.map(({ j, m }) => {
+    const b = P[j], path = pathTo(R, j), via = path.nodes.length > 2 ? `via ${esc(first(P[path.nodes[1]]))}` : "you know them";
+    return `<button class="worth" data-k="${j}"><div class="wtop"><b>${esc(b.name)}</b><span class="qv">${q2(path.q)}</span></div>
       <div class="small">${esc(short(b.role, 60))} · ${esc(b.cur.map(coName).join(", ") || b.org)}</div>
-      <div class="small muted">${esc(m.why.slice(0, 2).map((w) => w[0]).join(" · ") || "fits what you described")}${R.hops[j] > 1 ? ` · via ${esc(first(P[R.prev[j]]))}` : " · you know them"}</div></button>`; }).join("") || '<p class="muted small">Nobody reachable yet — see Twins or Match.</p>';
-  $$("#worth .worth").forEach((b) => (b.onclick = () => findPathToPerson(+b.dataset.j)));
+      <div class="chips">${m.why.slice(0, 2).map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join("")}<span class="chip">${via}</span></div></button>`;
+  }).join("") || `<p class="muted small">Nobody within warm reach yet — try Match or Events.</p>`;
+  $$("#worth .worth").forEach((b) => (b.onclick = () => findPathToPerson(+b.dataset.k)));
 }
-/* Fewest-hops route (what a plain "people you may know" would show), scored with the same strengths. */
-function shortestTo(src, targets, inf = USE_INF) {
-  const prev = new Map([[src, null]]), q = [src];
-  while (q.length) {
-    const u = q.shift();
-    if (u !== src && targets.has(u)) {
-      const nodes = [u], edges = []; let x = u;
-      while (prev.get(x)) { const [par, e] = prev.get(x); edges.unshift(e); nodes.unshift(par); x = par; }
-      return { nodes, edges, q: edges.reduce((a, e) => a * e.s, 1) };
-    }
-    for (const e of ADJ[u]) { if ((e.k === "i" && !inf) || prev.has(e.j)) continue; prev.set(e.j, [u, e]); q.push(e.j); }
-  }
-  return null;
+
+let PREV_STATS = null;
+function renderReachStats() {
+  const tg = uniq(P[ME].targets);
+  const w = reachStats(ME, true), wo = reachStats(ME, false);
+  const tw = tg.filter((c) => { const x = bestToCompany(ME, c, true); return x && x.q >= WARM; }).length;
+  const two = tg.filter((c) => { const x = bestToCompany(ME, c, false); return x && x.q >= WARM; }).length;
+  const dec = ADJ[ME].filter((e) => e.k === "d").length, hid = ADJ[ME].filter((e) => e.k === "i").length;
+  const cur = { direct: dec + (USE_INF ? hid : 0), people: (USE_INF ? w : wo).people.length, cos: (USE_INF ? w : wo).cos.size, tg: USE_INF ? tw : two };
+  $("#reach-stats").innerHTML = `
+    <div class="stat"><b data-n="direct">${cur.direct}</b><span>direct contacts (${dec} declared${hid ? ` + ${hid} hidden${USE_INF ? "" : ", switched off"}` : ""})</span></div>
+    <div class="stat"><b><span class="muted">${wo.people.length} →</span> <span data-n="people" style="color:var(--teal)">${cur.people}</span></b><span>people within warm reach (declared → with hidden ties)</span></div>
+    <div class="stat"><b><span class="muted">${wo.cos.size} →</span> <span data-n="cos" style="color:var(--teal)">${cur.cos}</span></b><span>companies within warm reach</span></div>
+    <div class="stat"><b><span data-n="tg" style="color:var(--amber)">${cur.tg}</span> / ${tg.length}</b><span>target companies with a warm path</span></div>`;
+  if (PREV_STATS && PREV_STATS.me === ME) for (const k of Object.keys(cur)) countUp($(`#reach-stats [data-n="${k}"]`), PREV_STATS[k], cur[k]);
+  PREV_STATS = { ...cur, me: ME };
+}
+function countUp(el, from, to) {
+  if (!el || from === to) return;
+  const t0 = performance.now(), d = 600;
+  el.classList.add("bump");
+  const f = (now) => { const t = Math.min(1, (now - t0) / d); el.textContent = Math.round(from + (to - from) * t); if (t < 1) requestAnimationFrame(f); else el.classList.remove("bump"); };
+  requestAnimationFrame(f);
 }
 
 function findPathToCompany(co) {
   if (!co) return;
-  if (P[ME].cur.includes(co)) { $("#path-out").innerHTML = `<p>You already work at ${esc(coName(co))}.</p>`; return; }
-  const path = bestToCompany(ME, co), alt = bestToCompany(ME, co, !USE_INF);
-  showPath(path, `${coName(co)}`, alt, co);
+  LAST_Q = { co };
+  history.replaceState(null, "", "#" + P[ME].id + ":" + co);
+  if (P[ME].cur.includes(co)) { $("#path-out").innerHTML = `<h2>Warmest path</h2><p>You already work at ${esc(coName(co))}.</p>`; return; }
+  showPath(bestToCompany(ME, co), coName(co), bestToCompany(ME, co, !USE_INF), co, shortestToCompany(ME, co));
 }
 function findPathToPerson(t) {
-  const path = pathTo(bestFrom(ME), t), alt = pathTo(bestFrom(ME, !USE_INF), t);
-  showPath(path, P[t].name, alt, P[t].cur[0]);
+  LAST_Q = { p: t };
+  showPath(pathTo(bestFrom(ME), t), P[t].name, pathTo(bestFrom(ME, !USE_INF), t), P[t].cur[0], sPathTo(shortestFrom(ME), t));
 }
-function showPath(path, label, alt, co) {
-  LAST_PATH = path ? { ...path, co } : null;
+function showPath(path, label, alt, co, sp) {
+  LAST_PATH = path ? { ...path, co, sp: samePath(path, sp) ? null : sp, label } : null;
   const out = $("#path-out");
   if (!path) {
-    out.innerHTML = `<div class="hop"><b>No warm path to ${esc(label)} yet.</b><br><span class="muted small">Nobody you know (up to 4 steps) connects there. Try <button class="link" onclick="showTab('twins')">Twins</button> or <button class="link" onclick="showTab('match')">Match</button> to open a first door.</span></div>`;
+    out.innerHTML = `<h2>Warmest path</h2><div class="hop"><b>No path to ${esc(label)} yet.</b><br><span class="muted small">Nobody you know (up to 4 steps) connects there. Try <button class="link" onclick="showTab('match')">Match</button> or <button class="link" onclick="showTab('events')">Events</button> to open a first door.</span></div>`;
     renderGraph(); return;
   }
-  const hops = path.nodes.map((k, n) => {
-    const q = P[k];
-    const cls = n === 0 ? "you" : n === path.nodes.length - 1 ? "tgt" : "";
-    const box = `<div class="hop ${cls}"><b>${n === 0 ? "You" : esc(q.name)}</b> <span class="muted small">${esc(short(q.role, 50))} · ${esc(q.cur.map(coName).join(", ") || q.org)}</span></div>`;
-    if (n === path.nodes.length - 1) return box;
-    const e = path.edges[n];
-    return box + `<div class="link-info ${e.k === "i" ? "inf" : ""}">${esc(e.lab)} · ${esc(short(e.ctx, 50))}${e.last ? " · last talked " + esc(e.last.toLowerCase()) : ""}${e.trust ? " · would ask for help: " + esc(e.trust) : ""}
-      <div class="bar"><i style="width:${pct(e.s)}"></i></div><span class="mono">${e.s.toFixed(2)}</span></div>`;
+  const n = path.nodes, mid = n[1], tgt = n[n.length - 1], direct = n.length === 2;
+  const hops = n.map((k, i) => {
+    const q = P[k], cls = i === 0 ? "you" : i === n.length - 1 ? "tgt" : "";
+    const box = `<div class="hop ${cls}"><span class="av s">${esc(initials(q.name))}</span><div><b>${i === 0 ? "You" : esc(q.name)}</b><div class="muted small">${esc(short(q.role, 70))} · ${esc(q.cur.map(coName).join(", ") || q.org)}</div>
+      ${i > 0 && q.answers ? `<div class="small quote-i">Replies when: “${esc(short(q.answers, 110))}”</div>` : ""}</div></div>`;
+    if (i === n.length - 1) return box;
+    const e = path.edges[i];
+    return box + `<div class="link-info ${e.k === "i" ? "inf" : ""}"><div><b class="sv">${q2(e.s)}</b> ${esc(relEn(e.lab))} · ${esc(short(e.ctx, 50))}</div><div class="parts">${partsTxt(e)}</div></div>`;
   }).join("");
-  const tgt = path.nodes[path.nodes.length - 1];
-  const targets = new Set(co ? (EMP[co] || []).filter((t) => t !== ME) : [tgt]);
-  const sh = shortestTo(ME, targets);
-  let cmp = "";
-  if (sh && sh.nodes.join() !== path.nodes.join()) {
-    cmp = sh.nodes.length === 2
-      ? `You know <b>${esc(P[sh.nodes[1]].name)}</b> directly (${sh.q.toFixed(2)}), but asking via <b>${esc(first(P[path.nodes[1]]))}</b> is warmer: <b>${path.q.toFixed(2)}</b> vs ${sh.q.toFixed(2)}.`
-      : `Shortest route (${sh.nodes.length - 1} steps, via ${esc(first(P[sh.nodes[1]]))}) holds only ${sh.q.toFixed(2)}; the warmest holds <b>${path.q.toFixed(2)}</b>.`;
-  }
+  const s = LAST_PATH.sp;
+  const cmp = s ? `<div class="cmp"><div class="c warm"><span>Warmest${direct ? " (direct)" : ` · via ${esc(first(P[mid]))}`}</span><b>${q2(path.q)}</b><small>${path.edges.map((e) => q2(e.s)).join(" × ")}</small></div>
+      <div class="c short"><span>Shortest${s.nodes.length === 2 ? " · message directly" : ` · via ${esc(first(P[s.nodes[1]]))}`}</span><b>${q2(s.q)}</b><small>${s.nodes.length - 1} step${s.nodes.length > 2 ? "s" : ""}</small></div></div>
+      <p class="small"><b>Shortest is not warmest.</b> ${s.nodes.length === 2 ? `You could message ${esc(first(P[s.nodes[1]]))} directly, but that tie is weak.` : "The short route runs through weak ties."} Going through ${esc(first(P[mid]))} is more likely to hold.</p>`
+    : `<div class="cmp"><div class="c warm"><span>Chain strength</span><b>${q2(path.q)}</b><small>${path.edges.map((e) => q2(e.s)).join(" × ")}</small></div></div>`;
   const hasInf = path.edges.some((e) => e.k === "i");
   const altTxt = USE_INF
-    ? (hasInf ? (alt ? `Without hidden ties the best chain is only <b>${pct(alt.q)}</b>.` : `<b>Without hidden ex-colleague ties there is no path at all.</b>`) : "")
-    : (alt && alt.q > path.q + 0.005 ? `Turning on hidden ties gives a stronger chain: <b>${pct(alt.q)}</b>.` : "");
-  const mid = path.nodes[1];
-  const direct = path.nodes.length === 2;
-  out.innerHTML = `<div class="chain">${hops}</div>
-    <div class="quality"><span class="muted small">Chain strength · chance every link holds</span><b>${path.q.toFixed(2)}</b></div>
-    ${cmp ? `<div class="compare">${cmp}</div>` : ""}
-    ${altTxt ? `<p class="small">${altTxt}</p>` : ""}
-    <button class="primary full" id="ask-intro">${direct ? `Message ${esc(first(P[tgt]))} directly` : `Ask ${esc(first(P[mid]))} for the intro`}</button>`;
-  $("#ask-intro").onclick = () => {
-    const me = P[ME], v = P[mid], t = P[tgt], e = path.edges[0];
-    const ctx = `Target company: ${co ? coName(co) : "—"}. Chain: ${path.nodes.map((k) => P[k].name).join(" → ")}. How sender knows ${direct ? "recipient" : "intermediary"}: ${e.lab}, ${e.ctx}, last contact ${e.last || "years ago (ex-colleagues)"}. Sender's challenge: ${short(me.chal, 250)}. What makes the target reply to strangers: ${short(t.answers, 200)}`;
-    if (direct) writer({ title: `Message to ${t.name}`, sub: ctx, kind: "first", from: personLine(me), to: personLine(t), context: ctx, lang: me.lang,
-      fallback: () => `Hola ${first(t)}, ¿qué tal? Hace tiempo que no hablamos (${e.ctx}). Estoy intentando ${goalPhrase(me)} y he visto que estás en ${co ? coName(co) : t.role}. ¿Te vendría bien un café o una llamada de 15 minutos estas semanas? Me ayudaría mucho tu punto de vista.` });
-    else writer({ title: `One message to ${first(v)}. One ${first(v)} can forward to ${first(t)}.`,
-      sub: `Double opt-in: ${first(v)} decides whether to pass it on, ${first(t)} decides whether to meet. Nobody gets an intro they didn't agree to.`,
-      steps: [[`Ask ${first(v)}`, "ready to send"], [`${first(v)} forwards`, "or says no, privately"], [`${first(t)} opts in`, "simulated in the demo"], ["Coffee or call", "15 minutes"]],
-      h1: `To ${v.name}`, kind: "intro", from: personLine(me), via: personLine(v), to: personLine(t), context: ctx, lang: me.lang,
-      fallback: () => `Hola ${first(v)}, ¿qué tal todo? Te escribo por algo concreto: estoy intentando ${goalPhrase(me)}. Sé que conoces a ${t.name}${co ? ", de " + coName(co) : ""}. ¿Te importaría presentarnos? Abajo te dejo un texto corto para reenviárselo tal cual. Y si no te encaja, cero problema. ¡Gracias!`,
-      second: { h: `For ${first(v)} to forward to ${t.name}`, kind: "blurb",
-        fallback: () => `${first(t)}, te presento a ${me.name}: ${me.role.toLowerCase()} en ${me.city}, ${me.yrs} años de experiencia. Quiere ${goalPhrase(me)}${co ? " y le interesa " + coName(co) + " porque [una línea sobre la empresa — la escribe " + first(me) + "]" : ""}. ¿15 minutos de café o llamada?` } });
-  };
+    ? (hasInf ? (alt ? `Without hidden ties the best chain is only <b>${q2(alt.q)}</b>.` : `<b>Without the hidden ex-colleague tie there is no path at all.</b>`) : "")
+    : (alt && alt.q > path.q + 0.005 ? `Turning on hidden ties gives a stronger chain: <b>${q2(alt.q)}</b>.` : "");
+  const head = direct ? `Message ${esc(first(P[tgt]))} directly` : `Ask ${esc(first(P[mid]))} for the intro`;
+  const sub = !direct && path.edges[1] ? `${esc(first(P[mid]))} and ${esc(first(P[n[2]]))}: ${esc(relEn(path.edges[1].lab))}${path.edges[1].last ? " · " + esc(REC_EN[path.edges[1].last] || path.edges[1].last) : ""}` : "";
+  out.innerHTML = `<div class="k">Warmest path to ${esc(label)}</div><h2 class="ph">${head}</h2>${sub ? `<p class="muted small" style="margin:0">${sub}</p>` : ""}
+    <div class="chain">${hops}</div>${cmp}${altTxt ? `<p class="small hidnote">${altTxt}</p>` : ""}
+    <button class="primary wide" id="ask-intro">${direct ? `Write to ${esc(first(P[tgt]))}` : `Ask ${esc(first(P[mid]))} for the intro`}</button>`;
+  $("#ask-intro").onclick = () => askIntro(path, co);
   renderGraph();
+}
+
+function askIntro(path, co) {
+  const me = P[ME], n = path.nodes, direct = n.length === 2, v = P[n[1]], t = P[n[n.length - 1]], e = path.edges[0];
+  const ctx = `Target company: ${coName(co) || "—"}. Chain: ${n.map((k) => P[k].name).join(" → ")}. How sender knows ${direct ? "recipient" : "intermediary"}: ${relEn(e.lab)}, ${e.ctx}${e.last ? ", " + (REC_EN[e.last] || e.last) : ""}. Sender's challenge: ${short(me.chal, 250)}`;
+  // simulated replies, from each person's own survey answers
+  const sim = () => {
+    if (direct) { const [ok, why] = acceptance(n[1], ME, matchScore(ME, n[1]).sc); return [{ ok, txt: ok ? `${first(t)} replied: yes, let's talk.` : `${first(t)} hasn't replied yet.`, why }]; }
+    const e2 = path.edges[1], fwd = e2.s >= 0.4 || e2.trust === "Sí" || e2.trust === "Quizá";
+    const [ok, why] = acceptance(n[n.length - 1], ME, matchScore(ME, n[n.length - 1]).sc);
+    return [{ ok: fwd, txt: fwd ? `${first(v)} forwarded your note to ${first(P[n[2]])}.` : `${first(v)} says it's not a good moment to ask ${first(P[n[2]])}.`,
+      why: `${first(v)} ↔ ${first(P[n[2]])}: strength ${q2(e2.s)}, ${REC_EN[e2.last] || "ex-colleagues"}.` },
+      ...(fwd ? [{ ok, txt: ok ? `${first(t)} said yes to a 15-minute call.` : `${first(t)} hasn't answered yet.`, why }] : [])];
+  };
+  const steps = direct ? [`Write to ${first(t)}`, `${first(t)} replies`, "Coffee or call"] : [`Ask ${first(v)}`, `${first(v)} forwards`, `${first(t)} opts in`, "Coffee or call"];
+  if (direct) writer({ title: `Message to ${t.name}`, sub: ctx, kind: "first", from: personLine(me), to: personLine(t), context: ctx, lang: me.lang, steps, sim,
+    fallback: () => `Hola ${first(t)}, ¿qué tal? Hace tiempo que no hablamos (${e.ctx}). Estoy intentando ${goalPhrase(me)} y he visto que estás en ${coName(co) || t.role}. ¿Te vendría bien un café o una llamada de 20 minutos estas semanas? Me ayudaría mucho tu punto de vista.` });
+  else writer({ title: `Intro via ${v.name} → ${t.name}`, sub: ctx, kind: "intro", from: personLine(me), via: personLine(v), to: personLine(t), context: ctx, lang: me.lang, steps, sim,
+    label1: `To ${v.name}`, label2: `For ${first(v)} to forward to ${t.name}`,
+    second: { kind: "blurb", fallback: () => `${first(t)}, te presento a ${first(me)}: ${me.role.toLowerCase()} en ${me.city}. Quiere ${goalPhrase(me)} y ${co ? "le interesa mucho " + coName(co) : "valora mucho tu experiencia"}. ¿Os vendría bien 15 minutos de café o llamada?` },
+    fallback: () => `Hola ${first(v)}, ¿qué tal todo? Te escribo con una petición concreta: estoy intentando ${goalPhrase(me)} y me encantaría hablar 20 minutos con ${t.name} (${t.role}${co ? ", en " + coName(co) : ""}). Sé que os conocéis. ¿Te importaría presentarnos? Abajo te dejo un texto corto para que solo tengas que reenviarlo. Y si no te encaja, cero problema. ¡Gracias!` });
 }
 function goalPhrase(p) {
   const g = p.goals[0] || "";
@@ -290,75 +386,147 @@ function goalPhrase(p) {
   return map[g] || "dar un paso en mi carrera";
 }
 
-function renderGraph() {
-  const svg = $("#graph"), R = bestFrom(ME), path = LAST_PATH;
-  const onPath = new Set(path ? path.nodes : []);
-  const tgtCo = path ? path.co : $("#target-co").value;
-  const ring1 = ADJ[ME].filter((e) => USE_INF || e.k !== "i").map((e) => e.j).filter((v, k, a) => a.indexOf(v) === k);
-  let ring2 = P.map((_, k) => k).filter((k) => R.hops[k] === 2 && isFinite(R.cost[k])).sort((a, b) => R.cost[a] - R.cost[b]).slice(0, 34);
-  const extra = path ? path.nodes.filter((k) => k !== ME && !ring1.includes(k) && !ring2.includes(k)) : [];
-  ring2 = ring2.concat(extra.filter((k) => R.hops[k] === 2));
-  const ring3 = extra.filter((k) => R.hops[k] >= 3);
-  const pos = new Map([[ME, [0, 0, 0]]]);
-  const n1 = Math.max(ring1.length, 1);
-  ring1.sort((a, b) => a - b).forEach((k, i) => { const a = (i / n1) * 2 * Math.PI - Math.PI / 2; pos.set(k, [170 * Math.cos(a), 170 * Math.sin(a), a]); });
+/* ---------- graph: radial ego layout, animated, pan/zoom ---------- */
+let POS = new Map(), RAF = 0, VIEW = { x: -420, y: -420, w: 840 }, HOVER = -1;
+function computeLayout() {
+  const R = bestFrom(ME), path = LAST_PATH, sp = path && path.sp;
+  const ring1 = uniq(ADJ[ME].filter((e) => USE_INF || e.k !== "i").map((e) => e.j)).sort((a, b) => a - b);
+  let ring2 = P.map((_, k) => k).filter((k) => R.hops[k] === 2 && isFinite(R.cost[k])).sort((a, b) => R.cost[a] - R.cost[b]).slice(0, 30);
+  const extraNodes = uniq([...(path ? path.nodes : []), ...(sp ? sp.nodes : [])]).filter((k) => k !== ME && !ring1.includes(k) && !ring2.includes(k));
+  ring2 = ring2.concat(extraNodes.filter((k) => R.hops[k] === 2));
+  const ring3 = extraNodes.filter((k) => R.hops[k] !== 2);
+  const pos = new Map([[ME, [0, 0, 0]]]), n1 = Math.max(ring1.length, 1);
+  ring1.forEach((k, i) => { const a = (i / n1) * 2 * Math.PI - Math.PI / 2; pos.set(k, [175 * Math.cos(a), 175 * Math.sin(a), a]); });
   const placeAround = (list, radius, spreadBase) => {
     const groups = new Map();
-    list.forEach((k) => { const par = R.prev[k]; (groups.get(par) || groups.set(par, []).get(par)).push(k); });
+    list.forEach((k) => { const par = pos.has(R.prev[k]) ? R.prev[k] : -1; (groups.get(par) || groups.set(par, []).get(par)).push(k); });
+    let orphan = 0;
     for (const [par, kids] of groups) {
-      const pa = pos.has(par) ? pos.get(par)[2] : 0, spread = Math.min(spreadBase, (2 * Math.PI) / n1 * 0.85);
+      const pa = par >= 0 ? pos.get(par)[2] : Math.PI / 2 + (orphan++ * 0.5), spread = Math.min(spreadBase, ((2 * Math.PI) / n1) * 0.85);
       kids.forEach((k, i) => { const a = pa + (kids.length === 1 ? 0 : (i / (kids.length - 1) - 0.5) * spread); pos.set(k, [radius * Math.cos(a), radius * Math.sin(a), a]); });
     }
   };
   placeAround(ring2, 320, 0.9); placeAround(ring3, 395, 0.4);
-  const shown = [...pos.keys()], shownSet = new Set(shown);
-
-  let html = "";
-  // rings
-  html += `<circle r="170" fill="none" stroke="#2a3058" stroke-dasharray="2 6"/><circle r="320" fill="none" stroke="#2a3058" stroke-dasharray="2 6"/>`;
-  const pathEdges = new Set();
-  if (path) path.nodes.slice(1).forEach((k, i) => pathEdges.add([path.nodes[i], k].sort((x, y) => x - y).join("-")));
+  // nodes reachable only through hidden ties (teal halo)
+  const Rd = bestFrom(ME, false), newR = new Set();
+  if (USE_INF) for (const k of pos.keys()) if (k !== ME && R.q(k) >= WARM && !(Rd.q(k) >= WARM)) newR.add(k);
+  return { R, path, sp, ring1, pos, newR, tgtCo: path ? path.co : $("#target-co").value };
+}
+function renderGraph(animate = true) {
+  const L = computeLayout(), from = new Map(POS), t0 = performance.now(), dur = animate ? 520 : 0;
+  cancelAnimationFrame(RAF);
+  const step = (now) => {
+    const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - t, 3), cur = new Map(), alpha = new Map();
+    for (const [k, [x, y, a]] of L.pos) {
+      const f = from.get(k) || [x * 0.35, y * 0.35];
+      cur.set(k, [f[0] + (x - f[0]) * e, f[1] + (y - f[1]) * e, a]);
+      alpha.set(k, from.has(k) ? 1 : e);
+    }
+    drawGraph(L, cur, alpha);
+    if (t < 1) RAF = requestAnimationFrame(step); else POS = L.pos;
+  };
+  RAF = requestAnimationFrame(step);
+  $("#graph-sub").textContent = `${L.ring1.length} people you know · ${L.pos.size - L.ring1.length - 1} of their contacts shown`;
+}
+function drawGraph(L, cur, alpha) {
+  const { R, path, sp, ring1, newR, tgtCo } = L, shown = [...cur.keys()], shownSet = new Set(shown);
+  const key = (a, b) => (a < b ? a + "-" + b : b + "-" + a);
+  const pE = new Set(), sE = new Set();
+  if (path) path.nodes.slice(1).forEach((k, i) => pE.add(key(path.nodes[i], k)));
+  if (sp) sp.nodes.slice(1).forEach((k, i) => sE.add(key(sp.nodes[i], k)));
+  const onPath = new Set([...(path ? path.nodes : []), ...(sp ? sp.nodes : [])]);
+  let base = `<circle r="175" class="ring"/><circle r="320" class="ring"/>`, alt = "", warm = "", badges = "";
   const drawn = new Set();
-  let top = "";
   for (const a of shown) for (const e of ADJ[a]) {
     if (!shownSet.has(e.j) || (e.k === "i" && !USE_INF)) continue;
-    const key = [a, e.j].sort((x, y) => x - y).join("-");
-    if (drawn.has(key)) continue;
-    drawn.add(key);
+    const kk = key(a, e.j);
+    if (drawn.has(kk)) continue;
+    drawn.add(kk);
+    const isP = pE.has(kk), isS = sE.has(kk);
     const egoish = a === ME || e.j === ME || R.prev[e.j] === a || R.prev[a] === e.j;
-    if (!egoish && !pathEdges.has(key)) continue;
-    const [x1, y1] = pos.get(a), [x2, y2] = pos.get(e.j);
-    const isP = pathEdges.has(key);
-    const col = isP ? "var(--amber)" : e.k === "i" ? "var(--teal)" : "#8790d0";
-    const line = `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${isP ? 5 : 1 + e.s * 6}" stroke-opacity="${isP ? 1 : 0.25 + e.s * 0.6}" ${e.k === "i" ? 'stroke-dasharray="6 5"' : ""} class="${path && !isP ? "dim" : ""}"/>`;
-    if (isP) top += line; else html += line;
-  }
-  html += top;
-  for (const k of shown) {
-    const [x, y, a] = pos.get(k), p = P[k];
-    const isMe = k === ME, atT = tgtCo && p.cur.includes(tgtCo);
-    const r = isMe ? 18 : ring1.includes(k) ? 9 : 6;
-    const fill = isMe ? "var(--violet)" : atT ? "var(--amber)" : onPath.has(k) ? "#ffffff" : "#6b74b8";
-    const dim = path && !onPath.has(k) && !isMe ? "dim" : "";
-    html += `<circle class="node ${dim}" data-k="${k}" cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="#0d1020" stroke-width="2"/>`;
-    if (isMe) html += `<text x="0" y="5" text-anchor="middle" style="font-weight:700;font-size:12px">${esc(initials(p.name))}</text>`;
-    else if (ring1.includes(k) || onPath.has(k)) {
-      const right = Math.cos(a) >= 0, dx = right ? r + 5 : -r - 5;
-      html += `<text class="${dim}" x="${x + dx}" y="${y + 4}" text-anchor="${right ? "start" : "end"}">${esc(first(p))}</text>`;
+    if (!egoish && !isP && !isS) continue;
+    const [x1, y1] = cur.get(a), [x2, y2] = cur.get(e.j), op = Math.min(alpha.get(a), alpha.get(e.j));
+    const c = `x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"`;
+    if (isP) {
+      warm += `<line ${c} class="warm-glow" stroke-width="${10 + e.s * 14}"/><line ${c} class="warm-line" stroke-width="${3 + e.s * 5}"/><line ${c} class="warm-flow"/>`;
+      badges += badge((x1 + x2) / 2, (y1 + y2) / 2, q2(e.s), "bw");
+    } else if (isS) {
+      alt += `<line ${c} class="short-line"/>`;
+      badges += badge((x1 + x2) / 2, (y1 + y2) / 2, q2(e.s), "bs");
+    } else {
+      base += `<line ${c} data-a="${a}" data-b="${e.j}" class="edge ${e.k === "i" ? "hid-e" : ""} ${path ? "dim" : ""}" stroke-width="${(1 + e.s * 6).toFixed(1)}" style="opacity:${((0.25 + e.s * 0.6) * op).toFixed(2)}"/>`;
     }
   }
-  if (!ring1.length) html += `<text y="60" text-anchor="middle" fill="#9aa0c3">No contacts in the data yet — try the Match tab.</text>`;
-  svg.innerHTML = html;
-  svg.onmousemove = (ev) => {
-    const k = ev.target.dataset && ev.target.dataset.k;
-    if (k === undefined) return hideTip();
-    const p = P[+k], e = ADJ[ME].find((x) => x.j === +k && (USE_INF || x.k !== "i"));
-    showTip(ev, `<b>${esc(p.name)}</b><br>${esc(p.role)}<br><span class="muted">${esc(p.city)} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>${e ? `<br>${esc(e.lab)} · strength ${pct(e.s)}` : +k === ME ? "" : `<br>best chain ${pct(R.q(+k))} · ${R.hops[+k]} steps`}`);
-  };
-  svg.onmouseleave = hideTip;
-  svg.onclick = (ev) => { const k = ev.target.dataset && ev.target.dataset.k; if (k !== undefined && +k !== ME) findPathToPerson(+k); };
+  let nodes = "";
+  for (const k of shown) {
+    const [x, y, a] = cur.get(k), p = P[k], isMe = k === ME, atT = tgtCo && p.cur.includes(tgtCo);
+    const r = isMe ? 22 : ring1.includes(k) || onPath.has(k) ? 10 : 6.5;
+    const cls = ["node", isMe ? "me" : "", onPath.has(k) ? "on" : "", atT ? "tgt" : "", newR.has(k) ? "new" : "", path && !onPath.has(k) && !isMe ? "dim" : "",
+      ADJ[ME].some((e) => e.j === k && e.k === "i") ? "hidn" : ""].join(" ");
+    let g = `<g class="${cls}" data-k="${k}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})" style="opacity:${alpha.get(k).toFixed(2)}">`;
+    if (newR.has(k)) g += `<circle r="${r + 7}" class="halo"/>`;
+    g += `<circle r="${r}" class="dotc"/>`;
+    if (isMe) g += `<text y="5" text-anchor="middle" class="me-t">${esc(initials(p.name))}</text>`;
+    else if (ring1.includes(k) || onPath.has(k) || k === HOVER) {
+      const right = Math.cos(a) >= 0;
+      g += `<text x="${right ? r + 6 : -r - 6}" y="4" text-anchor="${right ? "start" : "end"}" class="${onPath.has(k) ? "lab-on" : ""}">${esc(p.name)}</text>`;
+      if (onPath.has(k) && atT) g += `<text x="${right ? r + 6 : -r - 6}" y="19" text-anchor="${right ? "start" : "end"}" class="lab-sub">${esc(coName(tgtCo))}</text>`;
+    }
+    nodes += g + "</g>";
+  }
+  if (!ring1.length) nodes += `<text y="70" text-anchor="middle" fill="#9aa0c3">No contacts in the data yet — try the Match tab.</text>`;
+  $("#graph").innerHTML = `<g id="gview">${base}${alt}${warm}${nodes}${badges}</g>`;
+  if (HOVER >= 0) hl(HOVER);
 }
-function showTip(ev, html) { const t = $("#tip"); t.innerHTML = html; t.hidden = false; t.style.left = ev.clientX + 14 + "px"; t.style.top = ev.clientY + 14 + "px"; }
+const badge = (x, y, t, cls) => `<g class="badge ${cls}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-19" y="-11" width="38" height="22" rx="6"/><text y="4" text-anchor="middle">${t}</text></g>`;
+function hl(k) {
+  const svg = $("#graph");
+  svg.classList.toggle("hovering", k >= 0);
+  svg.querySelectorAll(".hlx").forEach((el) => el.classList.remove("hlx"));
+  if (k < 0) return;
+  svg.querySelectorAll(`.edge[data-a="${k}"], .edge[data-b="${k}"]`).forEach((el) => {
+    el.classList.add("hlx");
+    svg.querySelectorAll(`.node[data-k="${el.dataset.a}"], .node[data-k="${el.dataset.b}"]`).forEach((n) => n.classList.add("hlx"));
+  });
+  svg.querySelectorAll(`.node[data-k="${k}"], .node[data-k="${ME}"]`).forEach((n) => n.classList.add("hlx"));
+}
+function setView() { $("#graph").setAttribute("viewBox", `${VIEW.x.toFixed(1)} ${VIEW.y.toFixed(1)} ${VIEW.w.toFixed(1)} ${VIEW.w.toFixed(1)}`); }
+function zoom(f, cx = VIEW.x + VIEW.w / 2, cy = VIEW.y + VIEW.w / 2) {
+  const w = Math.max(260, Math.min(1400, VIEW.w * f)), r = w / VIEW.w;
+  VIEW = { x: cx - (cx - VIEW.x) * r, y: cy - (cy - VIEW.y) * r, w }; setView();
+}
+function setupGraphControls() {
+  const svg = $("#graph");
+  const toSvg = (ev) => { const b = svg.getBoundingClientRect(); return [VIEW.x + ((ev.clientX - b.left) / b.width) * VIEW.w, VIEW.y + ((ev.clientY - b.top) / b.height) * VIEW.w]; };
+  const nodeOf = (ev) => { const g = ev.target.closest && ev.target.closest(".node"); return g ? +g.dataset.k : -1; };
+  let drag = null;
+  svg.addEventListener("wheel", (ev) => { ev.preventDefault(); const [x, y] = toSvg(ev); zoom(ev.deltaY > 0 ? 1.12 : 1 / 1.12, x, y); }, { passive: false });
+  svg.addEventListener("pointerdown", (ev) => { drag = { x: ev.clientX, y: ev.clientY, vx: VIEW.x, vy: VIEW.y, moved: false }; });
+  window.addEventListener("pointerup", () => setTimeout(() => (drag = null), 0));
+  svg.addEventListener("pointermove", (ev) => {
+    if (drag && (ev.buttons & 1)) {
+      const b = svg.getBoundingClientRect(), dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+      if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+      if (drag.moved) { VIEW.x = drag.vx - (dx / b.width) * VIEW.w; VIEW.y = drag.vy - (dy / b.height) * VIEW.w; setView(); hideTip(); return; }
+    }
+    const k = nodeOf(ev);
+    if (k !== HOVER) { HOVER = k; hl(k); }
+    if (k < 0) return hideTip();
+    const p = P[k], e = ADJ[ME].find((x) => x.j === k && (USE_INF || x.k !== "i")), R = bestFrom(ME);
+    let html = `<b>${esc(p.name)}</b><br>${esc(p.role)}<br><span class="muted">${esc(p.city)} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>`;
+    if (k === ME) html += `<br><span class="muted">That's you.</span>`;
+    else if (e) html += `<div class="tt-s"><b>${q2(e.s)}</b> ${esc(relEn(e.lab))}<br><span class="muted">${esc(e.ctx)}</span><br>${partsTxt(e)}</div>`;
+    else if (isFinite(R.cost[k])) { const pp = pathTo(R, k); html += `<div class="tt-s">best chain <b>${q2(pp.q)}</b> · ${pp.nodes.length - 1} steps via ${esc(first(P[pp.nodes[1]]))}</div>`; }
+    html += k !== ME ? `<div class="muted small">Click to find the warmest way in</div>` : "";
+    showTip(ev, html);
+  });
+  svg.addEventListener("pointerleave", () => { HOVER = -1; hl(-1); hideTip(); });
+  svg.addEventListener("click", (ev) => { if (drag && drag.moved) return; const k = nodeOf(ev); if (k >= 0 && k !== ME) findPathToPerson(k); });
+  $("#zoom-in").onclick = () => zoom(1 / 1.25);
+  $("#zoom-out").onclick = () => zoom(1.25);
+  $("#zoom-reset").onclick = () => { VIEW = { x: -420, y: -420, w: 840 }; setView(); };
+}
+function showTip(ev, html) { const t = $("#tip"); t.innerHTML = html; t.hidden = false; const w = t.offsetWidth; t.style.left = Math.min(ev.clientX + 14, innerWidth - w - 8) + "px"; t.style.top = ev.clientY + 14 + "px"; }
 function hideTip() { $("#tip").hidden = true; }
 
 /* ---------------- 2. MATCH ---------------- */
@@ -637,23 +805,49 @@ async function writer(opts) {
   WRITER = opts;
   $("#modal").hidden = false;
   $("#modal-title").textContent = opts.title;
-  $("#modal-sub").textContent = short(opts.sub, 300);
-  $("#modal-steps").hidden = !opts.steps;
-  if (opts.steps) $("#modal-steps").innerHTML = '<span class="k muted small">STATUS</span>' + opts.steps.map(([a, b], n) => `<div><span class="n ${n ? "" : "on"}">${n + 1}</span><span><b>${esc(a)}</b><br><span class="muted">${esc(b)}</span></span></div>`).join("");
-  $("#modal-h1").hidden = !opts.h1; $("#modal-h1").textContent = opts.h1 || "";
-  $("#modal-second").hidden = !opts.second;
-  if (opts.second) $("#modal-h2").textContent = opts.second.h;
-  $("#modal-text").value = "Writing…"; $("#modal-text2").value = opts.second ? "Writing…" : "";
+  $("#modal-sub").textContent = short(opts.sub, 260);
+  $("#modal-lab1").textContent = opts.label1 || "Message";
+  $("#msg2").hidden = !opts.second;
+  if (opts.second) $("#modal-lab2").textContent = opts.label2 || "For them to forward";
+  $(".msgs").classList.toggle("two", !!opts.second);
+  $("#modal-text").value = "Writing…";
+  $("#modal-text2").value = opts.second ? "Writing…" : "";
   $("#modal-src").textContent = "";
+  const steps = $("#modal-steps");
+  steps.hidden = !opts.steps;
+  if (opts.steps) steps.innerHTML = opts.steps.map((t, i) => `<li class="${i === 0 ? "cur" : ""}"><b>${i + 1}</b><span>${esc(t)}</span><small></small></li>`).join("");
+  $("#modal-send").hidden = !opts.sim;
+  $("#modal-send").disabled = false;
+  $("#modal-send").textContent = "Send";
+  $("#modal-send").onclick = () => simulate(opts);
   $("#modal-redo").onclick = () => writer(opts);
-  $("#modal-copy").onclick = () => { navigator.clipboard.writeText($("#modal-text").value + (opts.second ? "\n\n---\n\n" + $("#modal-text2").value : "")); $("#modal-copy").textContent = "Copied ✓"; setTimeout(() => ($("#modal-copy").textContent = "Copy"), 1200); };
-  let ai = true;
-  const one = draft(opts.kind, opts).catch(() => { ai = false; return opts.fallback(); });
-  const two = opts.second ? draft(opts.second.kind, opts).catch(() => { ai = false; return opts.second.fallback(); }) : Promise.resolve("");
-  const [t1, t2] = await Promise.all([one, two]);
+  const jobs = [draft(opts.kind, opts), opts.second ? draft(opts.second.kind, opts) : Promise.resolve("")];
+  const res = await Promise.allSettled(jobs);
   if (WRITER !== opts) return;
-  $("#modal-text").value = t1; $("#modal-text2").value = t2;
-  $("#modal-src").textContent = ai ? "Written by Claude Haiku from both profiles — edit before sending; nothing is sent by itself." : "Template (AI writer not connected) — edit before sending.";
+  const ai = res[0].status === "fulfilled";
+  $("#modal-text").value = ai ? res[0].value : opts.fallback();
+  if (opts.second) $("#modal-text2").value = res[1].status === "fulfilled" ? res[1].value : opts.second.fallback();
+  $("#modal-src").textContent = ai ? "Written by Claude Haiku from both profiles — edit before sending." : "Template (AI writer not connected).";
+}
+function simulate(opts) {
+  const li = $$("#modal-steps li"), out = opts.sim();
+  $("#modal-send").disabled = true; $("#modal-send").textContent = "Sent";
+  li[0].className = "ok"; li[0].querySelector("small").textContent = "sent";
+  let i = 1;
+  const next = () => {
+    if (i > out.length) return;
+    const r = out[i - 1], el = li[i];
+    el.className = "cur wait"; el.querySelector("small").textContent = "waiting…";
+    setTimeout(() => {
+      el.className = r.ok ? "ok" : "no";
+      el.querySelector("small").textContent = `${r.txt} (simulated from their survey answers: ${r.why})`;
+      if (!r.ok) return;
+      i++;
+      if (i > out.length) { li[i].className = "ok"; li[i].querySelector("small").textContent = "Book 15 minutes this week."; toast("It's a real connection"); return; }
+      next();
+    }, 1300);
+  };
+  next();
 }
 
 /* ---------------- TWINS (career twins + give-first intro) ---------------- */

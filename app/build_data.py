@@ -68,13 +68,24 @@ TYPE = {"Excompañeros/as": 0.05, "Compañeros/as de estudios": 0.05, "Compañer
 def clip(x, lo=0.05, hi=0.95):
     return max(lo, min(hi, x))
 
-edges = []  # [a_idx, b_idx, strength, kind, label, context, last, trust]
+CLOSE_EN = {"Débil": "weak closeness", "Media": "medium closeness", "Fuerte": "strong closeness"}
+TRUST_EN = {"Sí": "would ask for help: yes", "Quizá": "would ask for help: maybe", "No": "would ask for help: no"}
+RECENT_EN = {"Este mes": "talked this month", "Hace 1-6 meses": "talked 1–6 months ago", "Hace 6-12 meses": "talked 6–12 months ago",
+             "Hace 1-3 años": "talked 1–3 years ago", "Hace más de 3 años": "talked 3+ years ago"}
+TYPE_EN = {"Excompañeros/as": "ex-colleagues", "Compañeros/as de estudios": "classmates", "Compañeros/as de trabajo ahora": "work together now",
+           "Contacto online sin trato": "online only"}
+
+edges = []  # [a_idx, b_idx, strength, kind, label, context, last, trust, breakdown[[label, value], ...]]
 known = set()
 for r in REL:
     a, b = idx[r["persona_a"]], idx[r["persona_b"]]
-    s = clip(CLOSE.get(r["cercania"], 0.25) + TRUST.get(r["confianza_para_pedir_ayuda"], 0)
-             + RECENT.get(r["ultimo_contacto"], 0) + TYPE.get(r["tipo_relacion"], 0))
-    edges.append([a, b, round(s, 3), "d", r["tipo_relacion"], r["contexto"], r["ultimo_contacto"], r["confianza_para_pedir_ayuda"]])
+    parts = [[CLOSE_EN.get(r["cercania"], r["cercania"]), CLOSE.get(r["cercania"], 0.25)],
+             [RECENT_EN.get(r["ultimo_contacto"], r["ultimo_contacto"]), RECENT.get(r["ultimo_contacto"], 0)],
+             [TRUST_EN.get(r["confianza_para_pedir_ayuda"], r["confianza_para_pedir_ayuda"]), TRUST.get(r["confianza_para_pedir_ayuda"], 0)]]
+    if r["tipo_relacion"] in TYPE:
+        parts.append([TYPE_EN[r["tipo_relacion"]], TYPE[r["tipo_relacion"]]])
+    s = clip(sum(v for _, v in parts))
+    edges.append([a, b, round(s, 3), "d", r["tipo_relacion"], r["contexto"], r["ultimo_contacto"], r["confianza_para_pedir_ayuda"], parts])
     known.add(tuple(sorted((a, b))))
 
 # inferred ex-colleague ties: same company id, overlapping dates, not in Relationships
@@ -100,7 +111,10 @@ for e, L in stints.items():
             if key not in inferred or s > inferred[key][0]:
                 inferred[key] = (round(s, 3), e, ov)
 for (a, b), (s, e, ov) in inferred.items():
-    edges.append([a, b, s, "i", "Excompañeros/as (inferido)", f"{companies[e]['n']} · {round(ov/12,1)} años juntos", "", ""])
+    yrs = round(ov / 12, 1)
+    parts = [["same company, dates overlap", 0.2], [f"{yrs} years together", round(min(ov / 12, 5) * 0.04, 3)],
+             ["years since you overlapped", round(s - 0.2 - min(ov / 12, 5) * 0.04, 3)]]
+    edges.append([a, b, s, "i", "Excompañeros/as (inferido)", f"{companies[e]['n']} · {yrs} years together", "", "", parts])
 
 # ---------- text similarity: what A seeks vs what B offers (TF-IDF cosine) ----------
 STOP = set("""a al algo algun alguna alguno algunos ante antes aqui asi aun bien cada casi como con contra cual cuando de
