@@ -21,7 +21,7 @@ async function open(hash=''){
 try{
   const p=await open('#both');
   const click=async selector=>p.locator(selector).first().click();
-  assert.equal(await p.innerText('#co #v-home .badge'),'4');
+  assert.equal(await p.innerText('#co #v-home .badge'),'100');
   await click('#co #v-new');
   await p.locator('[data-a=exj]').filter({hasText:'Prosper'}).click();
   await click('#ready');await click('#pub');

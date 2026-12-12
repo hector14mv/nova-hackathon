@@ -44,7 +44,7 @@ const icons={
  prof:'M4 21a8 7 0 0 1 16 0M12 3a5 5 0 1 1 0 10 5 5 0 1 1 0-10',
  feed:'M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20M16 8l-3 5-5 3 3-5z',
  mine:'M5 3h14v18H5zM9 8h6m-6 4h6m-6 4h3',spark:'M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9M19 2v6m-3-3h6',
- next:'M9 5l7 7-7 7',back:'M19 12H5m7-7-7 7 7 7',play:'M7 4v16l13-8z',pause:'M8 5v14m8-14v14'
+ rank:'M4 21V12h5v9M9.5 21V6h5v15M15 21v-6h5v6',next:'M9 5l7 7-7 7',back:'M19 12H5m7-7-7 7 7 7',play:'M7 4v16l13-8z',pause:'M8 5v14m8-14v14'
 };
 const icon=k=>`<svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="${icons[k==='net'?'ppl':k]}"/></svg>`;
 function stage(s){

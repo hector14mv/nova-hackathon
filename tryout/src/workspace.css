@@ -282,3 +282,73 @@
 .filterpanel .settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .filterpanel .settings select{font-size:14px}
 }
+/* Scores, leaderboard and feedback */
+.pbar{display:block;height:8px;border-radius:99px;background:var(--field);overflow:hidden;min-width:40px}
+.pbar i{display:block;height:100%;border-radius:inherit;background:var(--act)}
+.total{display:inline-flex;align-items:baseline;gap:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.total span{font-size:30px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.total small{font-size:13px;color:var(--soft);font-weight:600}
+.src-ai,.src-demo,.src-local{font-weight:650}
+.src-ai{color:var(--act)}
+.rankbar{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.rankbar label{margin:0;white-space:nowrap}
+.rankbar select{max-width:420px;font-weight:700}
+.rankstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(180px,1.6fr);gap:12px;margin-bottom:16px}
+.rankstats>div{padding:16px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);color:var(--soft);font-size:14px;font-weight:600}
+.rankstats b{display:block;font-size:30px;color:var(--ink);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.rankstats .histo{display:flex;align-items:flex-end;gap:4px;height:92px;padding-bottom:30px;position:relative}
+.histo i{flex:1;background:var(--act);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.histo i.out{background:var(--rule)}
+.histo i span{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:11px;font-style:normal;color:var(--soft)}
+.histo p{position:absolute;left:18px;right:18px;bottom:8px;margin:0;display:flex;justify-content:space-between;font-size:11px}
+.rankfilters{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;margin-bottom:12px}
+.rankfilters .lab{display:block;margin-bottom:6px}
+.rankfilters .opts button{min-width:64px}
+.rankfilters select{min-width:220px}
+.rankfilters .row button,.ranking .row button{min-height:44px}
+.rankfilters [aria-pressed=true]{background:var(--bib);color:var(--bibink)}
+.ranking{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.ranking>li{display:grid;grid-template-columns:44px minmax(180px,1.3fr) minmax(260px,2fr) 92px auto;gap:18px;align-items:center;padding:14px 18px;border:1px solid var(--rule);border-radius:16px;background:var(--paper)}
+.ranking>li.starred{border-color:#edcd7d;box-shadow:inset 4px 0 #ffcf54}
+.rk{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--field);font-weight:800;font-variant-numeric:tabular-nums}
+.ranking>li:nth-child(-n+3) .rk{background:var(--bib);color:var(--bibink)}
+.who b,.who small{display:block}
+.who small{color:var(--soft);font-weight:500;margin-top:3px}
+.who .flags{font-size:12px}
+.cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px 14px}
+.cells span{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center;font-size:12px}
+.cells em{grid-column:1/-1;font-style:normal;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cells b{font-variant-numeric:tabular-nums}
+.ranking .row{gap:8px;flex-wrap:nowrap}
+.ranking [data-a=star][aria-pressed=true]{background:var(--bib);color:var(--bibink)}
+.ranking [data-a=star] span{margin-left:6px}
+.compare{margin:18px 0;padding:22px;border:1px solid #edcd7d;border-radius:18px;background:light-dark(#fffaf0,#2a2a3c)}
+.cmpgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:16px;margin-top:14px}
+.cmpgrid article{padding:18px;border:1px solid var(--rule);border-radius:16px;background:var(--paper);display:grid;gap:10px;align-content:start}
+.scorecard,.feedback{padding:22px;border-radius:18px;border:1px solid var(--rule);background:var(--paper);margin:0 0 18px;display:grid;gap:12px}
+.feedback{margin-top:18px;background:light-dark(#f4f7ff,#1d2a4d)}
+.scorehead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.scorehead h2{margin:0}
+.crit{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.crit div{display:flex;justify-content:space-between;gap:12px;font-weight:650;margin-bottom:6px}
+.crit div b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.crit div small{color:var(--soft);font-weight:600}
+.crit p{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.tip{padding:14px 16px;border-radius:14px;background:light-dark(#fff4d3,#3a3320);border:1px solid #edcd7d}
+.tip h3{margin:0 0 4px;font-size:15px}.tip p{margin:0}
+.place{margin:0;font-size:17px}
+.miniboard{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.miniboard li{display:grid;grid-template-columns:40px minmax(0,1fr) 80px 36px;gap:10px;align-items:center;padding:6px 10px;border-radius:12px}
+.miniboard li .rk{width:32px;height:32px;font-size:14px}
+.miniboard li.you{background:var(--field);outline:2px solid var(--act)}
+.miniboard li.gap{display:block;text-align:center;color:var(--soft);padding:0}
+.miniboard li>b{text-align:right;font-variant-numeric:tabular-nums}
+.people .pts{display:inline-block;float:right;font-style:normal;font-weight:800;font-size:13px;margin-left:6px;font-variant-numeric:tabular-nums}
+.people .pts small{display:inline;font-weight:500;color:var(--soft)}
+.idscore{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px!important;color:var(--ink)!important}
+.idscore button{min-height:36px;padding:0 12px;font-size:14px}
+.idscore button[aria-pressed=true]{background:var(--bib);color:var(--bibink)}
+.myscore{margin-top:14px;font-size:18px}
+@container(max-width:1100px){.ranking>li{grid-template-columns:44px minmax(0,1fr) 84px;}.ranking .cells{grid-column:2/-1;grid-row:2}.ranking>li>.row{grid-column:2/-1}.rankstats{grid-template-columns:repeat(4,minmax(0,1fr))}.rankstats .histo{grid-column:1/-1}}
+@container(max-width:700px){.ranking>li{grid-template-columns:40px minmax(0,1fr) auto;gap:10px 12px;padding:12px}.cells{grid-template-columns:repeat(2,minmax(0,1fr))}.rankstats{grid-template-columns:repeat(2,minmax(0,1fr))}.rankbar{flex-wrap:wrap}.rankfilters .opts{flex-wrap:wrap}.rankfilters select{min-width:0;width:100%}.rankfilters>div{width:100%}.cmpgrid{grid-template-columns:minmax(0,1fr)}.ranking .row{flex-wrap:wrap}}
+@container(max-width:900px){#co .nav{grid-template-columns:repeat(5,minmax(0,1fr))}#co .nav button span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}}
