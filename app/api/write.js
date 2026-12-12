@@ -23,6 +23,7 @@ Rules:
 - Sound like a person, not like AI: no "I hope this message finds you well", no flattery.
 Return only the message text.`;
 
+const LANG_NAMES = { es: "Spanish", en: "English", ca: "Catalan" };
 const clean = (v, n = 1500) => String(v ?? "").slice(0, n);
 
 export default async function handler(req, res) {
@@ -31,13 +32,15 @@ export default async function handler(req, res) {
 
   const b = typeof req.body === "string" ? JSON.parse(req.body || "{}") : req.body || {};
   const kind = KINDS[b.kind] ? b.kind : "first";
+  const lang = clean(b.lang, 2) || "es";
   const prompt = [
     `TASK: ${KINDS[kind]}.`,
-    `LANGUAGE: ${clean(b.lang, 2) || "es"}`,
+    `LANGUAGE: ${lang}`,
     `SENDER: ${clean(b.from)}`,
     b.to ? `${kind === "intro" || kind === "blurb" ? "TARGET" : "RECIPIENT"}: ${clean(b.to)}` : "",
     b.via ? `INTERMEDIARY: ${clean(b.via)}` : "",
     b.context ? `CONTEXT: ${clean(b.context, 2500)}` : "",
+    `Write the whole message in ${LANG_NAMES[lang] || "Spanish"}, even where the profiles are in another language.`,
   ].filter(Boolean).join("\n\n");
 
   try {
@@ -45,12 +48,16 @@ export default async function handler(req, res) {
     const msg = await client.messages.create({
       model: MODEL,
       max_tokens: 1000,
+      // Haiku 5.5 thinks by default and can spend all of max_tokens on thinking, returning no text.
+      // A short draft needs no thinking ("disabled" is accepted at effort high or below).
+      thinking: { type: "disabled" },
       output_config: { effort: "low" },
       system: SYSTEM,
       messages: [{ role: "user", content: prompt }],
     });
     if (msg.stop_reason === "refusal") return res.status(502).json({ error: "refusal" });
     const text = msg.content.filter((c) => c.type === "text").map((c) => c.text).join("").trim();
+    if (!text) return res.status(502).json({ error: "empty" }); // the page falls back to its template
     return res.status(200).json({ text, model: MODEL });
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return res.status(429).json({ error: "rate_limited" });
