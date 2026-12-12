@@ -10,7 +10,7 @@ const KINDS = {
   pact: "a short message from the SENDER proposing a referral partnership to the RECIPIENT (sending each other clients)",
   blurb: "a short forwardable note (max 60 words) that the INTERMEDIARY can paste to the TARGET, introducing the SENDER in third person; leave exactly one gap in [brackets] that only the sender can fill, so it is not generic",
   invite: "a short heads-up from the SENDER to the RECIPIENT, whom they met at a past event (see CONTEXT): reconnect warmly, say the sender is attending the next event named in CONTEXT (the sender is not organising it), and ask if the recipient is going too so they can catch up there",
-  prevent: "a short hello from the SENDER to the RECIPIENT before an event both attend (see CONTEXT): say who the sender is, why they want to meet, and ask for 10 minutes at the event",
+  prevent: "a warm, friendly hello from the SENDER to the RECIPIENT before an event both attend (see CONTEXT): say who the sender is, that they enjoy meeting like-minded people, one concrete reason they would like to meet the recipient, offer to connect before the event or on the day, and ask whether the recipient has been to similar events before",
   givefirst: "a short give-first message from the SENDER to the RECIPIENT: open with the recipient's own goal and a concrete offer of help from the sender, then one specific question about the recipient's career route",
 };
 

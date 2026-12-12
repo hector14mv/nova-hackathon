@@ -693,8 +693,10 @@ const isEarly = (p) => p.sen === "Junior" || p.age === "18-24" || ["Estudiando",
 function splitCircle(c) { const i = c.lastIndexOf(" en "); return i > 0 ? [c.slice(0, i), c.slice(i + 4)] : [c, ""]; }
 // "Your events": a simple story. 1) who you met at which event, 2) the event to go to next and who to meet there.
 function eventLabel(c) { const [sector, city] = splitCircle(c); return `${tr(sector)} events · ${trCity(city)}`; }
-function nextCircle() {
+let NEXT_PICK = null; // { me, c } when the person picks another event from the list
+function nextCircle(usePick = true) {
   const me = P[ME], all = D.circles || {}, mine = me.ev || [];
+  if (usePick && NEXT_PICK && NEXT_PICK.me === ME && all[NEXT_PICK.c]) return { c: NEXT_PICK.c, why: "You picked this one.", picked: true };
   const recent = (c) => (all[c] && all[c].to) || 0;
   if (mine.length) return { c: mine.slice().sort((a, b) => recent(b) - recent(a))[0], why: "You met people here before, so it is the warmest room to walk into." };
   const own = `${me.area} en ${me.city}`;
@@ -712,15 +714,18 @@ function renderPastEvents() {
   const met = [];
   Object.keys(all).forEach((c) => (all[c].met || []).forEach(([a, b, y]) => { if (a === ME || b === ME) met.push({ c, k: a === ME ? b : a, y }); }));
   met.sort((x, y) => y.y - x.y);
-  const nx = nextCircle();
+  const nx = nextCircle(), baseNx = nextCircle(false);
+  const sample = addSampleMeetings(met, baseNx);
+  if (nx && !nx.picked && sample.added && met.some((m) => m.c === nx.c)) nx.why = "You met people here before, so it is the warmest room to walk into.";
   // a person you met: name opens the path, "I'm going" drafts a heads-up that you are going to the next event
-  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">I'm going</button>` : ""}</div>`;
+  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}${m.s ? ` <span class="chip s">sample</span>` : ""}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">I'm going</button>` : ""}</div>`;
   // last event: the newest edition you went to, who you met there, and who else connected there that year
   let lastHtml = `<p class="muted small">No events yet in the data. Your first one is on the right.</p>`;
   if (met.length) {
     const L = met[0], mineThere = met.filter((m) => m.c === L.c && m.y === L.y);
     const others = new Set();
-    (all[L.c].met || []).forEach(([a, b, y]) => { if (y === L.y && a !== ME && b !== ME) { others.add(a); others.add(b); } });
+    if (L.s) sample.also.forEach((k) => others.add(k));
+    else (all[L.c].met || []).forEach(([a, b, y]) => { if (y === L.y && a !== ME && b !== ME) { others.add(a); others.add(b); } });
     lastHtml = `<div class="evs-next"><div class="evs-title">${escRaw(eventLabel(L.c))}</div><div class="small muted">${L.y}</div></div>
       <div class="small muted">You met:</div><div class="evs-list">${mineThere.map(row).join("")}</div>
       ${others.size ? `<div class="small muted">Also there that year:</div><div class="evs-also">${[...others].map((k) => `<button class="link evs-row-k" data-k="${k}">${esc(P[k].name)}</button>`).join(", ")}</div>` : ""}`;
@@ -735,25 +740,65 @@ function renderPastEvents() {
   let nextHtml = `<p class="muted small">No event circles in the data yet.</p>`, city = "", picks = [];
   if (nx) {
     city = splitCircle(nx.c)[1];
-    const seen = new Set([ME]);
+    const seen = new Set([ME, ...met.map((m) => m.k)]);
     const pool = (CIRCLES[nx.c] || []).filter((k) => !seen.has(k) && !knows(ME, k));
     pool.forEach((k) => seen.add(k));
     if (pool.length < 3) P.forEach((p, k) => { if (!seen.has(k) && p.city === city && !knows(ME, k)) pool.push(k); });
     picks = pool.map((k) => ({ k, ...matchScore(ME, k) })).sort((x, y) => y.sc - x.sc).slice(0, 3);
-    const canPlan = [...$("#ev-city").options].some((o) => o.value === city);
     nextHtml = `<div class="evs-next"><div class="evs-title">${escRaw(eventLabel(nx.c))}</div><div class="small muted">${esc(nx.why)}</div></div>
       <div class="small muted">Three people to meet there:</div>
-      <div class="evs-list">${picks.map((x) => { const p = P[x.k], w = x.why.find((r) => r[1] !== "e") || x.why[0]; return `<div class="evs-pick"><span class="av s">${esc(initials(p.name))}</span><span class="evs-who"><b>${esc(p.name)}</b><span class="small muted">${esc(short(p.role, 60))} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>${w ? `<span class="chips"><span class="chip ${w[1]}">${esc(w[0])}</span></span>` : ""}</span><span class="evs-btns"><button class="ghost evs-hi" data-k="${x.k}">Say hi</button><button class="ghost evs-go" data-k="${x.k}">Plan intro</button></span></div>`; }).join("")}</div>
+      <div class="evs-list">${picks.map((x) => { const p = P[x.k], w = evReason(x.why); return `<div class="evs-pick"><span class="av s">${esc(initials(p.name))}</span><span class="evs-who"><b>${esc(p.name)}</b><span class="small muted">${esc(short(p.role, 60))} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>${w ? `<span class="chips"><span class="chip ${w[1]}">${esc(w[0])}</span></span>` : ""}</span><span class="evs-btns"><button class="ghost evs-hi" data-k="${x.k}">Say hi</button><button class="ghost evs-go" data-k="${x.k}" title="A friend you know introduces you">Get introduced</button></span></div>`; }).join("")}</div>
       <div class="small muted">Say hi now so they expect you, or ask a friend for a warm intro.</div>
-      ${canPlan ? `<div class="row"><button class="ghost" id="evs-night">Plan a hiring night in ${escRaw(trCity(city))}</button></div>` : ""}`;
+      ${otherEventsHtml(nx.c)}`;
   }
-  $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>`;
+  $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>${sample.added ? `<p class="small muted evs-note">Rows tagged <span class="chip s">sample</span> are demo data added to fill the story. Everything else comes from the Nova data.</p>` : ""}`;
   const go = (k) => { showTab("reach"); findPathToPerson(k); };
   $$("#past-ev .evs-name, #past-ev .evs-go, #past-ev .evs-row-k").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
   $$("#past-ev .evs-inv").forEach((b) => (b.onclick = () => inviteToNext(+b.dataset.k, b.dataset.c, +b.dataset.y, nx.c)));
   $$("#past-ev .evs-hi").forEach((b) => (b.onclick = () => helloBeforeEvent(+b.dataset.k, nx.c, picks.find((x) => x.k === +b.dataset.k))));
-  const night = $("#evs-night");
-  if (night) night.onclick = () => { $("#ev-city").value = city; generateEvent(); $("#ev-out").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $$("#past-ev .evs-other").forEach((b) => (b.onclick = () => { NEXT_PICK = { me: ME, c: b.dataset.c }; renderPastEvents(); }));
+}
+// The reason shown next to someone to meet at an event: something that matters in the room
+// (hiring, a company on your list, sector, city), not interview prep or mentoring.
+const EV_SKIP = new Set(["Offers interview prep", "Senior, open to mentoring", "Profile fits what you described"]);
+function evReason(why) {
+  const ok = why.filter((r) => r[1] !== "e" && !EV_SKIP.has(r[0]));
+  return ok.find((r) => r[1] === "a") || ok[0] || null;
+}
+// Other real event circles in the same sector, so you can switch your next event.
+function otherEventsHtml(cur) {
+  const all = D.circles || {}, [sector] = splitCircle(cur);
+  const list = Object.keys(all).filter((c) => c !== cur && splitCircle(c)[0] === sector).sort((a, b) => all[b].ties - all[a].ties);
+  if (!list.length) return "";
+  return `<div class="small muted evs-oh">Other ${escRaw(tr(sector).toLowerCase())} events:</div><div class="evs-list">${list.map((c) => {
+    const x = all[c], kn = (CIRCLES[c] || []).filter((k) => k !== ME && knows(ME, k)).length;
+    const when = x.from === x.to ? `${x.from}` : `${x.from}–${x.to}`;
+    return `<button class="evs-other" data-c="${escRaw(c)}"><b>${escRaw(trCity(splitCircle(c)[1]))}</b><span class="small muted">${x.ties} connections made · ${when}${kn ? ` · you know ${kn}` : ""}</span></button>`;
+  }).join("")}</div>`;
+}
+// Demo fill: when the data has few event meetings for this person, add clearly tagged sample ones
+// (a recent edition of the next event with 3 people, and an older event with 2), so every column tells the story.
+const SAMPLE_LAST = 2026, SAMPLE_OLD = 2024;
+function addSampleMeetings(met, nx) {
+  const out = { added: 0, also: [] };
+  if (!nx) return out;
+  const all = D.circles || {}, A = nx.c, [sector, city] = splitCircle(A);
+  const used = new Set([ME, ...met.map((m) => m.k)]);
+  const free = (k) => !used.has(k) && !knows(ME, k);
+  const fit = (ks) => ks.filter(free).map((k) => ({ k, s: matchScore(ME, k, false).sc })).sort((x, y) => y.s - x.s).map((x) => x.k);
+  const inA = fit(CIRCLES[A] || []), inCity = [...fit(P.map((_, k) => k).filter((k) => P[k].city === city && P[k].area === sector)), ...fit(P.map((_, k) => k).filter((k) => P[k].city === city && P[k].area !== sector))];
+  const take = (n, ...lists) => { const r = []; for (const l of lists) for (const k of l) if (r.length < n && !used.has(k)) { r.push(k); used.add(k); } return r; };
+  if (!met.length || met[0].y < SAMPLE_LAST) {
+    take(3, inCity.filter((k) => !inA.includes(k)), inA).forEach((k) => { met.push({ c: A, k, y: SAMPLE_LAST, s: true }); out.added++; });
+    out.also = take(3, inA, inCity);
+  }
+  if (new Set(met.map((m) => m.c + m.y)).size < 2) {
+    const size = (c) => (CIRCLES[c] || []).length;
+    const B = Object.keys(all).filter((c) => c !== A && (splitCircle(c)[1] === city || splitCircle(c)[0] === sector)).sort((x, y) => size(y) - size(x))[0] || A;
+    take(2, fit(CIRCLES[B] || []), inCity).forEach((k) => { met.push({ c: B, k, y: SAMPLE_OLD, s: true }); out.added++; });
+  }
+  met.sort((x, y) => y.y - x.y);
+  return out;
 }
 // Messages around events: keep in touch with people you met, and say hi before the next one.
 function inviteToNext(k, pastC, year, nextC) {
@@ -766,11 +811,12 @@ function inviteToNext(k, pastC, year, nextC) {
 }
 function helloBeforeEvent(k, nextC, m) {
   const a = P[ME], t = P[k], [ns, nc] = splitCircle(nextC), why = m ? m.why.map((w) => w[0]).join("; ") : "";
-  const ctx = `Both go to ${ns} events in ${nc}. The sender is going to the next one and wants 10 minutes with the recipient there. Why they fit: ${why}.`;
+  const co = t.cur.length ? coName(t.cur[0]) : "";
+  const ctx = `Both go to ${ns} events in ${nc}. The sender is going to the next one, likes meeting like-minded people, and offers to connect before the event or on the day. Why they fit: ${why}.`;
   writer({ title: `Say hi to ${t.name} before the event`, sub: `${eventLabel(nextC)} · ${why}`, kind: "prevent",
     from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
-    fallback: () => `Hola ${first(t)}, soy ${first(a)} (${a.role}). Vi que sueles ir a los eventos de ${ns.toLowerCase()} en ${nc} y yo voy al próximo. Me encantaría hablar 10 minutos allí sobre ${t.cur.length ? coName(t.cur[0]) : "tu trabajo"}. ¿Te viene bien si te busco?`,
-    fallbackEn: () => `Hi ${first(t)}, I'm ${first(a)} (${tr(a.role)}). I saw you go to the ${tr(ns).toLowerCase()} events in ${trCity(nc)}, and I'm going to the next one. I'd love 10 minutes there to hear about ${t.cur.length ? coName(t.cur[0]) : "your work"}. OK if I come and find you?` });
+    fallback: () => `¡Hola ${first(t)}! Soy ${first(a)}, ${a.role} en ${a.city}. Voy al próximo evento de ${ns.toLowerCase()} en ${nc} y me encanta conocer a gente con intereses parecidos. Me gustaría saber más de tu trabajo${co ? ` en ${co}` : ""}. Si te apetece, podemos hablar antes del evento o vernos allí el mismo día, como te venga mejor. ¿Has ido a eventos parecidos antes? ¡Nos vemos allí!\n${first(a)}`,
+    fallbackEn: () => `Hi ${first(t)}! I'm ${first(a)}, ${tr(a.role)} in ${trCity(a.city)}. I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)} and I always enjoy meeting like-minded people there. I'd love to hear more about your work${co ? ` at ${co}` : ""}. Happy to connect before the event, or we can meet on the day, whatever suits you. Have you been to similar events before? Hope to see you there!\n${first(a)}` });
 }
 function setupEventCities() {
   const cnt = {};
