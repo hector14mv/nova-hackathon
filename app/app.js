@@ -713,8 +713,8 @@ function renderPastEvents() {
   Object.keys(all).forEach((c) => (all[c].met || []).forEach(([a, b, y]) => { if (a === ME || b === ME) met.push({ c, k: a === ME ? b : a, y }); }));
   met.sort((x, y) => y.y - x.y);
   const nx = nextCircle();
-  // a person you met: name opens the path, "Invite" drafts a message asking them to join you at your next event
-  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">Invite</button>` : ""}</div>`;
+  // a person you met: name opens the path, "I'm going" drafts a heads-up that you are going to the next event
+  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">I'm going</button>` : ""}</div>`;
   // last event: the newest edition you went to, who you met there, and who else connected there that year
   let lastHtml = `<p class="muted small">No events yet in the data. Your first one is on the right.</p>`;
   if (met.length) {
@@ -758,11 +758,11 @@ function renderPastEvents() {
 // Messages around events: keep in touch with people you met, and say hi before the next one.
 function inviteToNext(k, pastC, year, nextC) {
   const a = P[ME], t = P[k], [ps, pc] = splitCircle(pastC), [ns, nc] = splitCircle(nextC), same = pastC === nextC;
-  const ctx = `They met at ${ps} events in ${pc} in ${year}. The sender is going to the next ${ns} event in ${nc} and invites the recipient to come along.`;
-  writer({ title: `Invite ${t.name} to your next event`, sub: `You met at ${tr(ps)} events · ${trCity(pc)} (${year}). Next: ${eventLabel(nextC)}.`, kind: "invite",
+  const ctx = `They met at ${ps} events in ${pc} in ${year}. The sender is going to the next ${ns} event in ${nc} (it is not the sender's event, they are just attending) and lets the recipient know, asking if they will be there too so they can catch up.`;
+  writer({ title: `Tell ${t.name} you're going`, sub: `You met at ${tr(ps)} events · ${trCity(pc)} (${year}). Next: ${eventLabel(nextC)}.`, kind: "invite",
     from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
-    fallback: () => `Hola ${first(t)}, soy ${first(a)}. Nos conocimos en ${year} en un evento de ${ps.toLowerCase()} en ${pc}. ${same ? "Voy a volver a la próxima edición" : `Voy a ir al próximo evento de ${ns.toLowerCase()} en ${nc}`}, ¿te apetece venir? Así nos ponemos al día y te presento a quien conozca allí.`,
-    fallbackEn: () => `Hi ${first(t)}, it's ${first(a)}. We met in ${year} at a ${tr(ps).toLowerCase()} event in ${trCity(pc)}. ${same ? "I'm going back for the next one" : `I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)}`}. Want to join me? We can catch up, and I'll introduce you to anyone I know there.` });
+    fallback: () => `Hola ${first(t)}, soy ${first(a)}. Nos conocimos en ${year} en un evento de ${ps.toLowerCase()} en ${pc}. Te cuento que ${same ? "voy a la próxima edición" : `voy al próximo evento de ${ns.toLowerCase()} en ${nc}`}. ¿Vas tú también? Me encantaría ponernos al día allí.`,
+    fallbackEn: () => `Hi ${first(t)}, it's ${first(a)}. We met in ${year} at a ${tr(ps).toLowerCase()} event in ${trCity(pc)}. Just a heads-up: ${same ? "I'm going to the next one" : `I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)}`}. Are you going too? Would be great to catch up there.` });
 }
 function helloBeforeEvent(k, nextC, m) {
   const a = P[ME], t = P[k], [ns, nc] = splitCircle(nextC), why = m ? m.why.map((w) => w[0]).join("; ") : "";
