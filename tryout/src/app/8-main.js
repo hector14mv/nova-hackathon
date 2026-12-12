@@ -75,6 +75,8 @@ else if(d.m){apps[U.app][d.m]=x.value;keepMe()}
 else if('say'in d){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:x.value,s:0};keepMe();$('#next',P.me).disabled=expired(m)||savingMedia.has(m)||!answered(by(U.app),m,m.qi)}});
 document.addEventListener('change',async e=>{const x=e.target;if(x.id=='job'){AC.subs(x.value);return}if(x.id=='ws'){clearSource();C.run=(C.run||0)+1;C.ctl?.abort();goC({ws:x.value,query:'',reviewFilter:'',v:'home',res:null,rid:null,sid:null,busy:0,jd:'',url:'',jobs:null,pub:null});return}const f=x.type=='file'&&x.files[0];
 if(x.id==='person-status'){C.reviewFilter=x.value;draw();return}
+if(x.id==='rank-job'){C.rid=x.value;C.cmp=0;if(C.rk)C.rk.more=0;draw();return}
+if(x.id==='rank-sort'){C.rk.sort=x.value;draw();return}
 if(x.dataset.filter){
  const key=x.dataset.filter;U.filter??={};U.filtersOpen=true;U.fid=null;
  if(key==='city'){me.city=x.value;keepMe()}else U.filter[key]=x.type==='checkbox'?x.checked:x.value;
