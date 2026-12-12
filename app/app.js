@@ -3,11 +3,35 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+/* ---------------- language: EN (default) / ES ----------------
+   The kit is in Spanish. Logic always runs on the Spanish values; only what is shown is translated.
+   tr() looks a kit string up in i18n_en.json (built by translate_data.py) and falls back to the original. */
+let LANG = (() => { try { return localStorage.getItem("rc-lang") || "en"; } catch { return "en"; } })();
+let EN = {}, EN_LC = {};
+const EN_PATTERNS = [
+  [/^(.+) · ([\d.]+) años juntos$/, (m) => `${m[1]} · ${m[2]} years together`],
+  [/^Encargos en (.+)$/, (m) => `Commissions in ${m[1]}`],
+  [/^(.+) en (.+)$/, (m) => (EN[m[1]] ? `${EN[m[1]]} in ${trCity(m[2])}` : null)],
+];
+const trCity = (c) => EN[c] || c;
+function tr(s) {
+  if (LANG !== "en" || typeof s !== "string" || !s) return s;
+  if (EN[s] !== undefined) return EN[s];
+  const lc = EN_LC[s];
+  if (lc !== undefined) return lc;
+  for (const [re, f] of EN_PATTERNS) { const m = s.match(re); if (m) { const r = f(m); if (r) return r; } }
+  return s;
+}
+function setLang(l) {
+  try { localStorage.setItem("rc-lang", l); } catch {}
+  if (P && P[ME]) location.hash = P[ME].id;
+  location.reload();
+}
+const esc = (s) => String(tr(s) ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (x) => Math.round(x * 100) + "%";
 const first = (p) => p.name.split(" ")[0];
 const initials = (n) => n.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-const short = (s, n = 90) => (s && s.length > n ? s.slice(0, n - 1).trim() + "…" : s || "");
+const short = (s, n = 90) => (s = tr(s), s && s.length > n ? s.slice(0, n - 1).trim() + "…" : s || "");
 const SVGNS = "http://www.w3.org/2000/svg";
 
 let D, P, ADJ, EMP, ME = 0, USE_INF = true, LAST_PATH = null, LAST_Q = null;
@@ -20,7 +44,14 @@ const hires = (p) => p.hiring.startsWith("Sí");
 const givesWork = (p) => p.help.includes("Dar trabajo o encargos");
 
 /* ---------------- data + graph ---------------- */
-fetch("data.json").then((r) => r.json()).then(init);
+Promise.all([
+  fetch("data.json").then((r) => r.json()),
+  fetch("i18n_en.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+]).then(([data, en]) => {
+  EN = en;
+  for (const [k, v] of Object.entries(EN)) EN_LC[k.toLowerCase()] = v.toLowerCase();
+  init(data);
+});
 
 function init(data) {
   D = data; P = D.people;
@@ -73,6 +104,8 @@ function init(data) {
   $("#gf-typical").onclick = () => { GF_MODE = "typical"; renderGive(); };
   $("#gf-give").onclick = () => { GF_MODE = "give"; renderGive(); };
   $("#gf-ai").onclick = writeGive;
+  for (const b of $$(".lang button")) { b.classList.toggle("on", b.dataset.lang === LANG); b.setAttribute("aria-pressed", b.dataset.lang === LANG); b.onclick = () => b.dataset.lang !== LANG && setLang(b.dataset.lang); }
+  if (LANG === "es") startUiEs();
   setupEventCities();
   renderWhy();
   showTab("reach");
@@ -152,7 +185,7 @@ function setMe(i) {
   VIEW = { x: -420, y: -420, w: 840 }; setView();
   history.replaceState(null, "", "#" + P[i].id);
   const p = P[i];
-  $("#who").value = `${p.name} · ${p.role} · ${p.city} (${p.id})`;
+  $("#who").value = `${p.name} · ${tr(p.role)} · ${trCity(p.city)} (${p.id})`;
   const dec = ADJ[i].filter((e) => e.k === "d").length, hid = ADJ[i].filter((e) => e.k === "i").length;
   const trust = ADJ[i].filter((e) => e.trust === "Sí").length;
   $("#me").innerHTML = `
@@ -372,11 +405,21 @@ function askIntro(path, co) {
   };
   const steps = direct ? [`Write to ${first(t)}`, `${first(t)} replies`, "Coffee or call"] : [`Ask ${first(v)}`, `${first(v)} forwards`, `${first(t)} opts in`, "Coffee or call"];
   if (direct) writer({ title: `Message to ${t.name}`, sub: ctx, kind: "first", from: personLine(me), to: personLine(t), context: ctx, lang: me.lang, steps, sim,
-    fallback: () => `Hola ${first(t)}, ¿qué tal? Hace tiempo que no hablamos (${e.ctx}). Estoy intentando ${goalPhrase(me)} y he visto que estás en ${coName(co) || t.role}. ¿Te vendría bien un café o una llamada de 20 minutos estas semanas? Me ayudaría mucho tu punto de vista.` });
+    fallback: () => `Hola ${first(t)}, ¿qué tal? Hace tiempo que no hablamos (${e.ctx}). Estoy intentando ${goalPhrase(me)} y he visto que estás en ${coName(co) || t.role}. ¿Te vendría bien un café o una llamada de 20 minutos estas semanas? Me ayudaría mucho tu punto de vista.`,
+    fallbackEn: () => `Hi ${first(t)}, how are you? It's been a while since we talked (${tr(e.ctx)}). I'm trying to ${goalPhraseEn(me)} and saw you're at ${coName(co) || tr(t.role)}. Would a coffee or a 20-minute call work for you in the next few weeks? Your view would really help me.` });
   else writer({ title: `Intro via ${v.name} → ${t.name}`, sub: ctx, kind: "intro", from: personLine(me), via: personLine(v), to: personLine(t), context: ctx, lang: me.lang, steps, sim,
     label1: `To ${v.name}`, label2: `For ${first(v)} to forward to ${t.name}`,
-    second: { kind: "blurb", fallback: () => `${first(t)}, te presento a ${first(me)}: ${me.role.toLowerCase()} en ${me.city}. Quiere ${goalPhrase(me)} y ${co ? "le interesa mucho " + coName(co) : "valora mucho tu experiencia"}. ¿Os vendría bien 15 minutos de café o llamada?` },
-    fallback: () => `Hola ${first(v)}, ¿qué tal todo? Te escribo con una petición concreta: estoy intentando ${goalPhrase(me)} y me encantaría hablar 20 minutos con ${t.name} (${t.role}${co ? ", en " + coName(co) : ""}). Sé que os conocéis. ¿Te importaría presentarnos? Abajo te dejo un texto corto para que solo tengas que reenviarlo. Y si no te encaja, cero problema. ¡Gracias!` });
+    second: { kind: "blurb", fallback: () => `${first(t)}, te presento a ${first(me)}: ${me.role.toLowerCase()} en ${me.city}. Quiere ${goalPhrase(me)} y ${co ? "le interesa mucho " + coName(co) : "valora mucho tu experiencia"}. ¿Os vendría bien 15 minutos de café o llamada?`,
+      fallbackEn: () => `${first(t)}, meet ${first(me)}: ${tr(me.role).toLowerCase()} in ${trCity(me.city)}. ${first(me)} wants to ${goalPhraseEn(me)} and ${co ? "is very interested in " + coName(co) : "really values your experience"}. Would 15 minutes for a coffee or a call work?` },
+    fallback: () => `Hola ${first(v)}, ¿qué tal todo? Te escribo con una petición concreta: estoy intentando ${goalPhrase(me)} y me encantaría hablar 20 minutos con ${t.name} (${t.role}${co ? ", en " + coName(co) : ""}). Sé que os conocéis. ¿Te importaría presentarnos? Abajo te dejo un texto corto para que solo tengas que reenviarlo. Y si no te encaja, cero problema. ¡Gracias!`,
+    fallbackEn: () => `Hi ${first(v)}, how's everything? I have a specific ask: I'm trying to ${goalPhraseEn(me)} and would love 20 minutes with ${t.name} (${tr(t.role)}${co ? ", at " + coName(co) : ""}). I know you two know each other. Would you mind introducing us? Below is a short note so you only need to forward it. And if it doesn't feel right, no problem at all. Thanks!` });
+}
+function goalPhraseEn(p) {
+  const g = p.goals[0] || "";
+  const map = { "Cambiar de trabajo": "change jobs", "Cambiar de sector": "change sector", "Encontrar mentor/a": "find someone to guide me",
+    "Preparar entrevistas con alguien de dentro": "prepare for interviews with someone on the inside", "Conseguir clientes": "win new clients",
+    "Aprender de gente de mi sector": "learn from people in my sector", "Conocer gente en mi ciudad": "meet people in my field in " + trCity(p.city) };
+  return map[g] || "take a next step in my career";
 }
 function goalPhrase(p) {
   const g = p.goals[0] || "";
@@ -572,7 +615,7 @@ function renderCard(anim) {
     <div class="muted small">${esc(b.role)} · ${esc(b.sen)} · ${esc(b.city)} · ${esc(b.cur.map(coName).join(", ") || b.org)}</div>
     <div class="chips" style="margin:.6rem 0">${c.why.map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join("")}</div>
     <div class="small"><b>Can help with:</b> ${esc(short(b.mentor, 160))}</div>
-    <div class="small" style="margin-top:.3rem"><b>Offers:</b> ${esc(b.help.join(" · "))}</div>
+    <div class="small" style="margin-top:.3rem"><b>Offers:</b> ${esc(b.help.map(tr).join(" · "))}</div>
     ${b.answers ? `<div class="quote">What makes ${esc(first(b))} reply: “${esc(short(b.answers, 160))}”</div>` : ""}
   </div>`;
   if (anim) requestAnimationFrame(() => requestAnimationFrame(() => box.firstElementChild.classList.remove(anim)));
@@ -608,7 +651,8 @@ function renderMatches() {
     const j = +b.dataset.j, v = dm.get(j), me = P[ME], t = P[j];
     const ctx = `Why they matched: ${v.c.why.map((w) => w[0]).join("; ")}. ${v.why}`;
     writer({ title: `First message to ${t.name}`, sub: ctx, kind: "first", from: personLine(me), to: personLine(t), context: ctx, lang: me.lang,
-      fallback: () => `Hola ${first(t)}, gracias por aceptar. ${v.c.why[0] ? "Te escribo porque " + v.c.why[0][0].toLowerCase().replace("— on your list", "y es una empresa que me interesa mucho") + "." : ""} Estoy intentando ${goalPhrase(me)} y tu experiencia (${short(t.mentor, 80).toLowerCase()}) me vendría genial. ¿Te viene bien una llamada de 20 minutos la semana que viene?` });
+      fallback: () => `Hola ${first(t)}, gracias por aceptar. ${v.c.why[0] ? "Te escribo porque " + v.c.why[0][0].toLowerCase().replace("— on your list", "y es una empresa que me interesa mucho") + "." : ""} Estoy intentando ${goalPhrase(me)} y tu experiencia (${short(t.mentor, 80).toLowerCase()}) me vendría genial. ¿Te viene bien una llamada de 20 minutos la semana que viene?`,
+      fallbackEn: () => `Hi ${first(t)}, thanks for saying yes. I'm trying to ${goalPhraseEn(me)} and your experience (${short(t.mentor, 80).toLowerCase()}) would help me a lot. Would a 20-minute call next week work for you?` });
   }));
 }
 
@@ -666,7 +710,7 @@ function renderEvent(selK, selType) {
   let agenda = "";
   if (selType === "guest") {
     const g = P[selK];
-    agenda = `<h3>${esc(g.name)}'s night</h3><div class="muted small">${esc(g.role)} · wants: ${esc(g.goals.join(", "))}</div>
+    agenda = `<h3>${esc(g.name)}'s night</h3><div class="muted small">${esc(g.role)} · wants: ${esc(g.goals.map(tr).join(", "))}</div>
       ${plan.get(selK).map((x, n) => { const p = P[x.k], m = matchScore(selK, x.k); return `<div class="intro"><b>${n + 1}. ${esc(p.name)}</b> <span class="muted small">${x.type === "peer" ? "peer — same boat" : esc(p.role)} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>
         <div class="chips">${m.why.slice(0, 3).map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join("")}</div>
         <div class="q">${esc(openingQ(g, p, x.type))}</div></div>`; }).join("")}
@@ -745,7 +789,7 @@ function renderLocal(s) {
   h += `<circle r="38" fill="var(--violet)"/><text y="-2" text-anchor="middle" style="font-weight:700;font-size:15px">${esc(initials(a.name))}</text><text y="15" text-anchor="middle" style="font-size:10px">${esc(short(a.sector, 18))}</text>`;
   $("#circle").innerHTML = h;
   $("#loc-out").innerHTML = `<h2>${esc(a.name)} · ${esc(a.role)}</h2>
-    <div class="muted small">${esc(a.city)} · ${esc(a.org)} · goals: ${esc(a.goals.join(", "))}</div>
+    <div class="muted small">${esc(a.city)} · ${esc(a.org)} · goals: ${esc(a.goals.map(tr).join(", "))}</div>
     <p class="small"><b>${local.length}</b> freelancers / small businesses in ${esc(a.city)} in the data · <b>${clients.length}</b> existing client/supplier ties.</p>
     ${partners.map((x) => { const p = P[x.j]; return `<div class="intro"><div class="panel-head"><div><b>${esc(p.name)}</b> <span class="muted small">${esc(p.role)} · ${esc(p.city)}</span></div><span class="badge ok">${Math.round(x.sc * 100)}</span></div>
       <div class="chips">${x.why.map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join("")}</div>
@@ -754,7 +798,8 @@ function renderLocal(s) {
     const t = P[+b.dataset.j], x = partners.find((y) => y.j === +b.dataset.j);
     const ctx = `Why they fit: ${x.why.map((w) => w[0]).join("; ")}. Sender's challenge: ${short(a.chal, 200)}`;
     writer({ title: `Referral pact with ${t.name}`, sub: ctx, kind: "pact", from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
-      fallback: () => `Hola ${first(t)}, soy ${first(a)}, ${a.role.toLowerCase()} en ${a.city}. A veces mis clientes necesitan a alguien de ${t.sector.toLowerCase()} y no tengo a quién recomendar con confianza, y puede que a ti te pase lo mismo conmigo. ¿Te apetece un café de 20 minutos para contarnos qué cliente buscamos cada uno y pasarnos contactos?` });
+      fallback: () => `Hola ${first(t)}, soy ${first(a)}, ${a.role.toLowerCase()} en ${a.city}. A veces mis clientes necesitan a alguien de ${t.sector.toLowerCase()} y no tengo a quién recomendar con confianza, y puede que a ti te pase lo mismo conmigo. ¿Te apetece un café de 20 minutos para contarnos qué cliente buscamos cada uno y pasarnos contactos?`,
+      fallbackEn: () => `Hi ${first(t)}, I'm ${first(a)}, ${tr(a.role).toLowerCase()} in ${trCity(a.city)}. Sometimes my clients need someone in ${tr(t.sector).toLowerCase()} and I have nobody I can recommend with confidence, and you may have the same problem with my field. Fancy a 20-minute coffee to tell each other what clients we're after and pass each other leads?` });
   }));
 }
 
@@ -797,7 +842,7 @@ function renderWhy() {
 let WRITER = null;
 async function draft(kind, opts) {
   const r = await fetch("api/write", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ kind, from: opts.from, to: opts.to, via: opts.via, context: opts.context, lang: opts.lang }) });
+    body: JSON.stringify({ kind, from: opts.from, to: opts.to, via: opts.via, context: opts.context, lang: LANG === "en" ? "en" : opts.lang }) });
   if (!r.ok) throw new Error(r.status);
   return (await r.json()).text;
 }
@@ -825,8 +870,9 @@ async function writer(opts) {
   const res = await Promise.allSettled(jobs);
   if (WRITER !== opts) return;
   const ai = res[0].status === "fulfilled";
-  $("#modal-text").value = ai ? res[0].value : opts.fallback();
-  if (opts.second) $("#modal-text2").value = res[1].status === "fulfilled" ? res[1].value : opts.second.fallback();
+  const fb = (o) => (LANG === "en" && o.fallbackEn ? o.fallbackEn() : o.fallback());
+  $("#modal-text").value = ai ? res[0].value : fb(opts);
+  if (opts.second) $("#modal-text2").value = res[1].status === "fulfilled" ? res[1].value : fb(opts.second);
   $("#modal-src").textContent = ai ? "Written by Claude Haiku from both profiles — edit before sending." : "Template (AI writer not connected).";
 }
 function simulate(opts) {
@@ -918,7 +964,7 @@ function renderGive() {
   const me = P[ME], t = P[TWIN.j], g = giveMatch(ME, TWIN.j);
   $("#gf-title").textContent = `Intro to ${t.name}`;
   $("#gf-goal").innerHTML = `<b>${esc(g.goal)}</b><br><span class="muted small">${esc(g.detail)}</span>`;
-  $("#gf-offer").innerHTML = `${esc(g.offer.charAt(0).toUpperCase() + g.offer.slice(1))}<br><span class="muted small">from ${esc(first(me))}'s answers: ${esc(me.help.join(" · "))}</span>`;
+  $("#gf-offer").innerHTML = `${esc(g.offer.charAt(0).toUpperCase() + g.offer.slice(1))}<br><span class="muted small">from ${esc(first(me))}'s answers: ${esc(me.help.map(tr).join(" · "))}</span>`;
   const m = $("#gf-msg");
   if (GF_MODE === "typical") {
     m.className = "msgbox plain";
