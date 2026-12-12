@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real Connections</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='9' cy='16' r='6' fill='%237c5cff'/><circle cx='23' cy='16' r='6' fill='%232dd4bf'/><rect x='9' y='14.5' width='14' height='3' fill='%23e8eaf6'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="9" cy="16" r="6" fill="var(--violet)"/><circle cx="23" cy="16" r="6" fill="var(--teal)"/><rect x="9" y="14.5" width="14" height="3" fill="var(--ink)"/></svg>
+    <div>
+      <h1>Real Connections</h1>
+      <p class="tag">Fewer, warmer, real introductions — built on the network you already have.</p>
+    </div>
+  </div>
+  <div class="who">
+    <label for="who">You are</label>
+    <input id="who" list="people-list" autocomplete="off" placeholder="Search a person…">
+    <datalist id="people-list"></datalist>
+    <button id="who-random" class="ghost" title="Pick someone with a weak network">🎲</button>
+  </div>
+</header>
+
+<section id="me" class="me"></section>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="reach" class="on"><b>1</b> Reach <small>graph · strength · path</small></button>
+  <button role="tab" data-tab="twins"><b>2</b> Twins <small>career paths · give-first</small></button>
+  <button role="tab" data-tab="match"><b>3</b> Match <small>mutual opt-in</small></button>
+  <button role="tab" data-tab="events"><b>4</b> Events <small>companies × early talent</small></button>
+  <button role="tab" data-tab="local"><b>5</b> Local <small>freelancers & small business</small></button>
+  <button role="tab" data-tab="why"><b>?</b> Why</button>
+</nav>
+
+<main>
+  <!-- 1. REACH -->
+  <section id="tab-reach" class="tab on">
+    <div class="reach3">
+      <aside class="panel you" id="you-panel"></aside>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Your network</h2><span class="muted small" id="net-sub"></span></div>
+          <label class="switch"><input type="checkbox" id="use-inferred" checked> include hidden ex-colleague ties</label>
+        </div>
+        <svg id="graph" viewBox="-420 -420 840 840" role="img" aria-label="Network graph"></svg>
+        <div class="legend">
+          <span><i class="dot me-dot"></i>you</span>
+          <span><i class="dot"></i>contact</span>
+          <span><i class="dot tgt-dot"></i>works at target</span>
+          <span><i class="ln solid"></i>declared tie (thicker = stronger)</span>
+          <span><i class="ln dash"></i>hidden ex-colleague tie</span>
+        </div>
+      </div>
+      <aside class="rcol">
+        <div class="panel">
+          <h2>Reach a company</h2>
+          <p class="muted small">We find the <b>warmest chain</b> of people who can introduce you, not the shortest one.</p>
+          <label for="target-co" class="muted small">Company</label>
+          <select id="target-co" class="full"></select>
+          <button id="find-path" class="primary full">Find warmest path</button>
+          <div id="path-out"></div>
+        </div>
+        <div class="panel">
+          <h2>Worth meeting</h2>
+          <p class="muted small">What you seek × what they offer × how warm the path is.</p>
+          <div id="worth"></div>
+        </div>
+      </aside>
+    </div>
+    <div id="reach-stats" class="strip"></div>
+  </section>
+
+  <!-- TWINS -->
+  <section id="tab-twins" class="tab">
+    <div class="panel student" id="tw-me"></div>
+    <div class="grid2">
+      <div class="panel">
+        <span class="tagx core">Career twins</span>
+        <h2>People who started where you are, and now do what you want</h2>
+        <p class="muted small">Matched on the start of their career (education, first job) and on where they are now (role, company), from the work-history data. Click a route.</p>
+        <div id="tw-list"></div>
+        <div id="tw-pick" class="pick" aria-live="polite"></div>
+      </div>
+      <div class="panel">
+        <span class="tagx give">Give-first intro</span>
+        <div class="panel-head">
+          <h2 id="gf-title">Intro</h2>
+          <div class="seg" role="group" aria-label="Message type">
+            <button id="gf-typical" aria-pressed="false">Typical message</button>
+            <button id="gf-give" aria-pressed="true">Give-first</button>
+          </div>
+        </div>
+        <p class="muted small">Seniors ignore people who only ask. The message opens with something you can do for them, based on their own stated goal.</p>
+        <div class="swapgrid">
+          <div class="side theirs"><span class="k">Their goal</span><span id="gf-goal"></span></div>
+          <span class="swapic" aria-hidden="true">⇄</span>
+          <div class="side yours"><span class="k">You can offer</span><span id="gf-offer"></span></div>
+        </div>
+        <div class="msgbox" id="gf-msg"></div>
+        <div class="small" id="gf-verdict"></div>
+        <div class="row"><button class="primary" id="gf-ai">Write it with Claude</button></div>
+      </div>
+    </div>
+    <div class="panel"><span class="tagx later">Next step · pitch only</span>
+      <p><b>Proof instead of CV.</b> A company posts a 2-hour task from its real work; Claude scores each answer against a public rubric; the best answers reach the right person through the network. Not built: the data has no company tasks.</p></div>
+  </section>
+
+  <!-- 2. MATCH -->
+  <section id="tab-match" class="tab">
+    <div class="grid2">
+      <div class="panel center">
+        <h2>People worth meeting</h2>
+        <p class="muted">Ranked by what you are looking for × what they can offer × how close they already are. A match only opens when <b>both</b> say yes.</p>
+        <div id="card-stack"></div>
+        <div class="row center">
+          <button id="pass" class="big ghost">✕ Pass</button>
+          <button id="connect" class="big primary">✓ Want to meet</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Your matches</h2>
+        <div id="matches"><p class="muted">No matches yet.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. EVENTS -->
+  <section id="tab-events" class="tab">
+    <div class="panel">
+      <h2>Design a small hiring night</h2>
+      <p class="muted">AI picks who should be in the room: people who hire or give work, and early-career people who want in. Every guest leaves with 3 introductions, not 30 business cards.</p>
+      <div class="row">
+        <select id="ev-city"></select>
+        <select id="ev-size"><option value="10">10 guests</option><option value="14" selected>14 guests</option><option value="20">20 guests</option></select>
+        <button id="ev-go" class="primary">Generate event</button>
+      </div>
+    </div>
+    <div id="ev-out"></div>
+  </section>
+
+  <!-- 4. LOCAL -->
+  <section id="tab-local" class="tab">
+    <div class="grid2">
+      <div class="panel">
+        <h2>Referral circle</h2>
+        <p class="muted">Freelancers and small businesses live on word of mouth. We find local pros whose clients overlap with yours, so you can send each other work.</p>
+        <div class="row"><select id="loc-who"></select></div>
+        <svg id="circle" viewBox="-300 -300 600 600" role="img" aria-label="Referral circle"></svg>
+      </div>
+      <div class="panel">
+        <div id="loc-out"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section id="tab-why" class="tab">
+    <div class="panel prose" id="why"></div>
+  </section>
+</main>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-box">
+    <div class="panel-head"><h3 id="modal-title">Message</h3><button class="ghost" id="modal-x">✕</button></div>
+    <p class="muted" id="modal-sub"></p>
+    <div class="modal-cols">
+      <div id="modal-steps" class="steps" hidden></div>
+      <div class="modal-main">
+        <h4 id="modal-h1" hidden></h4>
+        <textarea id="modal-text" rows="9"></textarea>
+        <div id="modal-second" hidden>
+          <h4 id="modal-h2"></h4>
+          <textarea id="modal-text2" rows="7"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="modal-copy" class="primary">Copy</button>
+      <button id="modal-redo" class="ghost">Rewrite</button>
+      <span id="modal-src" class="muted small"></span>
+    </div>
+  </div>
+</div>
+
+<div id="tip" class="tip" hidden></div>
+<footer>Synthetic data from the Nova hackathon kit (200 people, 415 relationships, 655 companies). Names and companies are invented. · Claude Community × Nova · Madrid, Dec 2026</footer>
+<script src="app.js"></script>
+</body>
+</html>
