@@ -299,3 +299,11 @@ button.primary { background: #6a4cf0; border-color: #6a4cf0; }
 .chip.e { border-color: var(--pink); color: #ffb3c3; }
 .tt-ev { color: #ffb3c3; margin-top: .3rem; }
 .evnote { border-left: 3px solid var(--pink); padding-left: .6rem; color: #ffd0da; }
+
+.pev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .8rem; }
+.pev { border: 1px solid #2a3058; border-radius: 12px; padding: .8rem; display: flex; flex-direction: column; gap: .45rem; background: #161a2e; }
+.pev.you { border-color: var(--pink); }
+.pev-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pev-meta { display: flex; flex-wrap: wrap; gap: .3rem .9rem; font-size: .85rem; color: #c9cdea; }
+.pev .row { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+.pev .row button { min-height: 40px; }

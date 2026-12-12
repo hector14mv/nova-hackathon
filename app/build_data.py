@@ -199,8 +199,17 @@ for r in REL:
         ev[idx[r["persona_b"]]].add(r["contexto"])
 for i, p in enumerate(people):
     p["ev"] = sorted(ev[i])
+# per circle: years the ties started (relaciones.desde) and how many ties
+circles = {}
+for r in REL:
+    if r["tipo_relacion"] == EVENT_TYPE and r["contexto"]:
+        c = circles.setdefault(r["contexto"], {"ties": 0, "years": []})
+        c["ties"] += 1
+        if r["desde"].isdigit():
+            c["years"].append(int(r["desde"]))
+circles = {k: {"ties": v["ties"], "from": min(v["years"], default=None), "to": max(v["years"], default=None)} for k, v in circles.items()}
 
-out = dict(people=people, companies=companies, edges=edges, sim=sim,
+out = dict(people=people, companies=companies, edges=edges, sim=sim, circles=circles,
            meta=dict(n=len(people), declared=len(REL), inferred=len(inferred), built="2026-12-12"))
 OUT = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "data.json"
 OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

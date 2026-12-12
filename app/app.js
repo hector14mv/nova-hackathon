@@ -27,6 +27,7 @@ function setLang(l) {
   if (P && P[ME]) location.hash = P[ME].id;
   location.reload();
 }
+const escRaw = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const esc = (s) => String(tr(s) ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pct = (x) => Math.round(x * 100) + "%";
 const first = (p) => p.name.split(" ")[0];
@@ -73,7 +74,7 @@ const knows = (a, b) => ADJ[a].some((e) => e.j === b && e.k !== "i");
 function init(data) {
   loadGraph(data);
 
-  $("#people-list").innerHTML = P.map((p) => `<option value="${esc(p.name)} · ${esc(p.role)} · ${esc(p.city)} (${p.id})">`).join("");
+  $("#people-list").innerHTML = P.map((p) => `<option value="${escRaw(p.name)} · ${esc(p.role)} · ${esc(p.city)} (${p.id})">`).join("");
   const [hId, hCo] = location.hash.slice(1).split(":");
   const fromHash = P.findIndex((p) => p.id === hId), demo = P.findIndex((p) => p.id === "R054");
   setupGraphControls();
@@ -207,7 +208,7 @@ function setMe(i) {
       <div class="small">Satisfaction <b>${p.sat}/5</b> · comfort networking <b>${p.comf}/5</b></div>
       <div class="small"><b>${dec}</b> declared contacts · <b>${trust}</b> they'd ask for help · <b style="color:var(--teal)">${hid}</b> hidden ex-colleagues</div>
       <div class="small muted">Target companies: ${p.targets.map(coName).map(esc).join(", ") || "—"}</div></div>`;
-  renderReach(); renderTwins(); buildStack(); renderMatches();
+  renderReach(); renderTwins(); buildStack(); renderMatches(); renderPastEvents();
   setupLocalSelect();
 }
 
@@ -688,11 +689,39 @@ const RECRUITER = /recruit|selecci|talent|rrhh|recursos humanos|headhunt/i;
 const isHost = (p) => hires(p) || givesWork(p) || RECRUITER.test(p.role) || (p.hiring.startsWith("No decido") && SENIOR.has(p.sen));
 const isEarly = (p) => p.sen === "Junior" || p.age === "18-24" || ["Estudiando", "Buscando empleo"].includes(p.sit)
   || ((p.goals.includes("Cambiar de trabajo") || p.goals.includes("Cambiar de sector")) && p.sen === "Intermedio");
+// Past event circles from the data: sector + city, years the ties started, who is in it.
+function splitCircle(c) { const i = c.lastIndexOf(" en "); return i > 0 ? [c.slice(0, i), c.slice(i + 4)] : [c, ""]; }
+function renderPastEvents() {
+  const all = D.circles || {};
+  const mine = new Set(P[ME].ev || []);
+  const list = Object.keys(all).map((c) => ({ c, ...all[c], people: CIRCLES[c] || [] }))
+    .filter((x) => x.people.length >= 2)
+    .sort((a, b) => (mine.has(b.c) - mine.has(a.c)) || b.people.length - a.people.length).slice(0, 12);
+  $("#past-ev").innerHTML = list.map((x, n) => {
+    const [sector, city] = splitCircle(x.c), you = mine.has(x.c);
+    const known = x.people.filter((k) => k !== ME && knows(ME, k)), fresh = x.people.filter((k) => k !== ME && !knows(ME, k));
+    const when = x.from ? (x.from === x.to ? `since ${x.from}` : `${x.from}–${x.to}`) : "";
+    return `<div class="pev ${you ? "you" : ""}"><div class="pev-top"><b>${esc(sector)} events</b>${you ? `<span class="chip e">you go</span>` : ""}</div>
+      <div class="pev-meta"><span>${esc(city)}</span>${when ? `<span>${when}</span>` : ""}<span>${x.people.length} people · ${x.ties} connections made</span></div>
+      <div class="small muted">${known.length ? `You know ${known.slice(0, 3).map((k) => esc(first(P[k]))).join(", ")}${known.length > 3 ? ` +${known.length - 3}` : ""}. ` : ""}${fresh.length} you haven't met${fresh.length ? `: ${fresh.slice(0, 3).map((k) => esc(P[k].name)).join(", ")}${fresh.length > 3 ? " and more" : ""}` : ""}</div>
+      <div class="row"><button class="ghost pev-meet" data-i="${n}" ${fresh.length ? "" : "disabled"}>Who to meet there</button><button class="ghost pev-plan" data-i="${n}">Plan the next one here</button></div></div>`;
+  }).join("") || `<p class="muted small">No event ties in the data.</p>`;
+  $$("#past-ev .pev-meet").forEach((b) => (b.onclick = () => {
+    const x = list[+b.dataset.i], R = bestFrom(ME);
+    const pick = x.people.filter((k) => k !== ME && !knows(ME, k)).sort((p, q) => (R.q(q) || 0) - (R.q(p) || 0))[0];
+    if (pick !== undefined) { showTab("reach"); findPathToPerson(pick); }
+  }));
+  $$("#past-ev .pev-plan").forEach((b) => (b.onclick = () => {
+    const city = splitCircle(list[+b.dataset.i].c)[1], sel = $("#ev-city");
+    if ([...sel.options].some((o) => o.value === city)) sel.value = city;
+    generateEvent();
+  }));
+}
 function setupEventCities() {
   const cnt = {};
   P.forEach((p) => { const c = (cnt[p.city] = cnt[p.city] || { h: 0, g: 0 }); if (isHost(p)) c.h++; else if (isEarly(p)) c.g++; });
   const cities = Object.entries(cnt).filter(([, c]) => c.h >= 2 && c.g >= 3).sort((a, b) => b[1].h + b[1].g - a[1].h - a[1].g);
-  $("#ev-city").innerHTML = cities.map(([c, v]) => `<option value="${esc(c)}">${esc(c)} · ${v.h} hosts · ${v.g} early-career</option>`).join("")
+  $("#ev-city").innerHTML = cities.map(([c, v]) => `<option value="${escRaw(c)}">${esc(c)} · ${v.h} hosts · ${v.g} early-career</option>`).join("")
     + `<option value="*">All Spain (online edition)</option>`;
 }
 let EVENT = null;

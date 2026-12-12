@@ -77,6 +77,7 @@ class BuildDataTest(unittest.TestCase):
         self.assertEqual(ev["R005"], ["Salud en Valencia"])
         self.assertEqual(ev["R006"], ["Salud en Valencia"])
         self.assertEqual(ev["R002"], [], "friends-in-the-city ties are not event circles")
+        self.assertEqual(self.d["circles"], {"Salud en Valencia": {"ties": 2, "from": 2023, "to": 2023}})
 
 
 if __name__ == "__main__":
