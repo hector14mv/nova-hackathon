@@ -334,6 +334,10 @@
 .crit div b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .crit div small{color:var(--soft);font-weight:600}
 .crit p{margin:6px 0 0;font-size:14px;color:var(--soft)}
+.crit p.check{margin:0 0 8px}
+.crit .quote{margin:8px 0 0;padding:6px 0 6px 12px;border-left:3px solid currentColor;font-size:14px;font-style:italic;overflow-wrap:anywhere}
+.crit .quote small{display:block;font-style:normal;font-weight:650;font-size:13px;color:var(--soft)}
+.crit p.noq{font-style:italic}
 .tip{padding:14px 16px;border-radius:14px;background:light-dark(#fff4d3,#3a3320);border:1px solid #edcd7d}
 .tip h3{margin:0 0 4px;font-size:15px}.tip p{margin:0}
 .place{margin:0;font-size:17px}
@@ -378,3 +382,12 @@
 .ranking [aria-expanded=true]{background:var(--field)}
 @container(max-width:700px){.how ol{grid-template-columns:minmax(0,1fr)}.podium{gap:6px}.podium li{padding:12px 4px 0}.podium .total span{font-size:22px}.podium .pbib{font-size:14px}}
 @container(max-width:700px){.podium li>small:not(.leader){display:none}}
+/* Simple leaderboard: rank, who and what they missed, score out of 10, actions */
+.ranking.simple>li{grid-template-columns:44px minmax(0,1fr) 92px auto}
+.rankbar [aria-pressed=true]{background:var(--bib);color:var(--bibink)}
+.missed{margin:6px 0 0;font-size:14px;color:var(--ink)}
+.missed b{color:light-dark(#b4232a,#ff8a8f);margin-right:4px}
+.missed.none b{color:var(--soft)}
+.whybox summary{cursor:pointer;font-weight:700;min-height:32px}
+@container(max-width:700px){.ranking.simple>li{grid-template-columns:40px minmax(0,1fr) auto}}
+.who .missed b{display:inline}

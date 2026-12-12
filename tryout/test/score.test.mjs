@@ -5,20 +5,42 @@ import * as E from '../src/engine.js';
 const crit = [E.b('Compara ausencias por tipo de visita', 'Compares missed visits by visit type'), E.b('Cuantifica el trabajo de recepción', 'Quantifies front desk workload'), E.b('Lo explica con claridad', 'Explains it clearly')];
 
 test('cleanScore keeps one 0-10 score per criterion and recomputes the total', () => {
-  const v = E.cleanScore({ scores: [{ points: 12, why: 'a' }, { points: 3.4, why: 'b' }, { points: -2, why: 'c' }], summary: 's', tip: 't', total: 99 }, 3);
+  const v = E.cleanScore({ scores: [{ points: 12, why: 'a', quote: 'q1' }, { points: 3.4, why: 'b', quote: 'q2' }, { points: -2, why: 'c', quote: 'q3' }], summary: 's', tip: 't', total: 99 }, 3);
   assert.deepEqual(v.pts, [10, 3, 0]); assert.equal(v.total, 43); assert.equal(v.k, 'ai');
-  assert.equal(E.cleanScore({ scores: [{ points: 5, why: 'a' }] }, 3), null);
-  assert.equal(E.cleanScore({ scores: [{ points: 'x', why: 'a' }] }, 1), null);
+  assert.equal(E.cleanScore({ scores: [{ points: 5, why: 'a', quote: 'x' }] }, 3), null);
+  assert.equal(E.cleanScore({ scores: [{ points: 'x', why: 'a', quote: 'x' }] }, 1), null);
   assert.equal(E.cleanScore(null, 2), null);
 });
 
-test('localScore is deterministic, bilingual and rewards evidence', () => {
+test('no quote, no points: a quote must really be in the work', () => {
+  const work = 'Recommendation: follow-ups first. Follow-up misses fall from 32 to 18.';
+  const v = E.cleanScore({ scores: [
+    { points: 9, why: 'a', quote: 'follow-up misses fall from 32 to 18' },
+    { points: 8, why: 'b', quote: 'We ran a survey of 400 patients' },
+    { points: 7, why: 'c', quote: '' }] }, 3, work);
+  assert.deepEqual(v.pts, [9, 0, 0]); assert.equal(v.q[0], 'follow-up misses fall from 32 to 18'); assert.equal(v.q[1], '');
+});
+
+test('localScore is deterministic, bilingual, quotes the work and rewards evidence', () => {
   const strong = 'Recommendation: follow-ups only. Missed visits by visit type: follow-ups fall from 32 to 18, first visits rise from 24 to 26. Voice adds 42 handoffs, 252 minutes of front desk workload.';
-  const a = E.localScore(crit, strong, true), b = E.localScore(crit, strong, true), weak = E.localScore(crit, 'It works.', true);
+  const a = E.localScore(crit, strong), b = E.localScore(crit, strong), weak = E.localScore(crit, 'It works.');
   assert.deepEqual(a, b); assert.equal(a.k, 'local'); assert.equal(a.pts.length, 3);
   assert.ok(a.total > weak.total, `${a.total} > ${weak.total}`);
   for (const w of a.why) assert.ok(w.es && w.en);
-  assert.equal(E.localScore(crit, '', true).total, 0);
+  a.q.forEach((q, i) => assert.ok(a.pts[i] === 0 ? q === '' : strong.includes(q)));
+  assert.equal(E.localScore(crit, '').total, 0);
+});
+
+test('people see one score from 1 to 10, and Claude says what was missed', () => {
+  assert.equal(E.scoreTen(0), 1); assert.equal(E.scoreTen(43), 4); assert.equal(E.scoreTen(88), 9); assert.equal(E.scoreTen(100), 10);
+  const v = E.cleanScore({ scores: [{ points: 6, why: 'a', quote: 'q' }], missed: 'No test with a stop rule.' }, 1);
+  assert.equal(v.miss, 'No test with a stop rule.');
+  assert.ok(E.promptFor('score', { role: 'PM', task: 'T', criteria: ['a'], work: 'W' }, 'en').includes('"missed"'));
+});
+
+test('the score prompt asks for exact quotes and ignores length', () => {
+  const p = E.promptFor('score', { role: 'PM', task: 'T', criteria: ['a: b'], work: 'W' }, 'en');
+  assert.ok(p.includes('"quote"')); assert.ok(/length/.test(p)); assert.ok(/give 0 points/.test(p));
 });
 
 test('the score prompt sends only the work, never identity', () => {

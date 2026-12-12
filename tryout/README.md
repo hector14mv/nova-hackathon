@@ -81,3 +81,11 @@ Roles and submissions go through `src/app/4-store.js`. As a Claude artifact they
 ## Not built yet
 
 Accounts and permissions. Anyone who can open the artifact can read the shared data, marking guides included, and anyone who can edit it can act as any company. Do not use it with real candidates.
+
+## Scoring criteria
+
+Every challenge is scored on 5 checkable criteria, written as "Name: what is checked". Each type of job
+(sales, engineering, marketing, data, design, product, other) has its own 5 in `src/app/3-crit.js`, and the company
+can rewrite them per challenge in the editor ("Scoring criteria"). Each criterion scores 0 to 10 and the total is the
+average out of 100. No quote, no points: Claude must copy the exact words from the work that prove each criterion,
+and a criterion whose quote is missing or not found in the work scores 0. The offline estimate follows the same rule.

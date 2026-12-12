@@ -22,6 +22,7 @@ function editor(c){
     ${select('format','formatLabel',formats)}${select('policy','videoPolicy',policies)}
     </div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
     ${lines('look','reviewKeys',c.look.map(L).join('\n'))}
+    <label>${t('scoreCrit')}<textarea id="e-crit" data-e="crit" rows="5" maxlength="1500">${esc(critOf(c).map(L).join('\n'))}</textarea></label><p class="hint">${t('critHint')}</p>
     <strong>${t('requiredClip')}</strong>${lines('q','questionList',c.qs.map(L).join('\n'))}
     ${select('answers','extraPolicy',['flexReply','videoReply'])}`;
 }
