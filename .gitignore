@@ -12,3 +12,7 @@ node_modules/
 .vercel/
 .DS_Store
 .vscode/
+
+# Organisers dataset and anything built from it: never commit
+data/
+dashboard/dashboard.html
