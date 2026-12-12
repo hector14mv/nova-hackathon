@@ -304,8 +304,12 @@ button.primary { background: #6a4cf0; border-color: #6a4cf0; }
 .evs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
 .evs-col h3 { margin: 0 0 .5rem; }
 .evs-list { display: flex; flex-direction: column; gap: .35rem; margin: .4rem 0; }
-.evs-row { display: grid; grid-template-columns: 3.2rem 1fr; align-items: center; gap: .7rem; text-align: left; background: #161a2e; border: 1px solid #2a3058; border-radius: 10px; color: inherit; font: inherit; padding: .55rem .7rem; cursor: pointer; min-height: 44px; }
-.evs-row:hover, .evs-row:focus-visible { border-color: var(--pink); }
+.evs-row { display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: .7rem; background: #161a2e; border: 1px solid #2a3058; border-radius: 10px; padding: .45rem .7rem; min-height: 44px; }
+.evs-row:hover, .evs-row:focus-within { border-color: var(--pink); }
+.evs-name { text-align: left; background: transparent; border: 0; color: inherit; font: inherit; padding: .2rem 0; cursor: pointer; }
+.evs-inv { min-height: 40px; }
+.evs-btns { display: flex; flex-direction: column; gap: .3rem; }
+.evs-btns button { min-height: 36px; white-space: nowrap; }
 .evs-y { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--pink); font-weight: 700; }
 .evs-who { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
 .evs-at { font-size: .9rem; color: #c9cdea; font-weight: 600; }

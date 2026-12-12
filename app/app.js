@@ -712,7 +712,9 @@ function renderPastEvents() {
   const met = [];
   Object.keys(all).forEach((c) => (all[c].met || []).forEach(([a, b, y]) => { if (a === ME || b === ME) met.push({ c, k: a === ME ? b : a, y }); }));
   met.sort((x, y) => y.y - x.y);
-  const row = (m, showAt) => `<button class="evs-row" data-k="${m.k}"><span class="evs-y">${m.y || ""}</span><span class="evs-who"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></span>${showAt ? `<span class="evs-at">${escRaw(eventLabel(m.c))}</span>` : ""}</button>`;
+  const nx = nextCircle();
+  // a person you met: name opens the path, "I'm going" drafts a heads-up that you are going to the next event
+  const row = (m) => `<div class="evs-row"><span class="evs-y">${m.y || ""}</span><button class="evs-who evs-name" data-k="${m.k}"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></button>${nx ? `<button class="ghost evs-inv" data-k="${m.k}" data-c="${escRaw(m.c)}" data-y="${m.y}">I'm going</button>` : ""}</div>`;
   // last event: the newest edition you went to, who you met there, and who else connected there that year
   let lastHtml = `<p class="muted small">No events yet in the data. Your first one is on the right.</p>`;
   if (met.length) {
@@ -720,17 +722,16 @@ function renderPastEvents() {
     const others = new Set();
     (all[L.c].met || []).forEach(([a, b, y]) => { if (y === L.y && a !== ME && b !== ME) { others.add(a); others.add(b); } });
     lastHtml = `<div class="evs-next"><div class="evs-title">${escRaw(eventLabel(L.c))}</div><div class="small muted">${L.y}</div></div>
-      <div class="small muted">You met:</div><div class="evs-list">${mineThere.map((m) => row(m, false)).join("")}</div>
+      <div class="small muted">You met:</div><div class="evs-list">${mineThere.map(row).join("")}</div>
       ${others.size ? `<div class="small muted">Also there that year:</div><div class="evs-also">${[...others].map((k) => `<button class="link evs-row-k" data-k="${k}">${esc(P[k].name)}</button>`).join(", ")}</div>` : ""}`;
   }
   // where you met people: grouped by event, newest first
   const byEv = [];
   met.forEach((m) => { let g = byEv.find((x) => x.c === m.c); if (!g) byEv.push((g = { c: m.c, items: [] })); g.items.push(m); });
   const metHtml = met.length
-    ? byEv.map((g) => `<div class="evs-group"><div class="evs-at">${escRaw(eventLabel(g.c))}</div><div class="evs-list">${g.items.map((m) => row(m, false)).join("")}</div></div>`).join("")
+    ? byEv.map((g) => `<div class="evs-group"><div class="evs-at">${escRaw(eventLabel(g.c))}</div><div class="evs-list">${g.items.map(row).join("")}</div></div>`).join("")
     : `<p class="muted small">You haven't met anyone at an event yet in the data.</p>`;
   // 2. the next event and the 3 people to meet there
-  const nx = nextCircle();
   let nextHtml = `<p class="muted small">No event circles in the data yet.</p>`, city = "", picks = [];
   if (nx) {
     city = splitCircle(nx.c)[1];
@@ -742,14 +743,34 @@ function renderPastEvents() {
     const canPlan = [...$("#ev-city").options].some((o) => o.value === city);
     nextHtml = `<div class="evs-next"><div class="evs-title">${escRaw(eventLabel(nx.c))}</div><div class="small muted">${esc(nx.why)}</div></div>
       <div class="small muted">Three people to meet there:</div>
-      <div class="evs-list">${picks.map((x) => { const p = P[x.k], w = x.why.find((r) => r[1] !== "e") || x.why[0]; return `<div class="evs-pick"><span class="av s">${esc(initials(p.name))}</span><span class="evs-who"><b>${esc(p.name)}</b><span class="small muted">${esc(short(p.role, 60))} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>${w ? `<span class="chips"><span class="chip ${w[1]}">${esc(w[0])}</span></span>` : ""}</span><button class="ghost evs-go" data-k="${x.k}">Plan intro</button></div>`; }).join("")}</div>
+      <div class="evs-list">${picks.map((x) => { const p = P[x.k], w = x.why.find((r) => r[1] !== "e") || x.why[0]; return `<div class="evs-pick"><span class="av s">${esc(initials(p.name))}</span><span class="evs-who"><b>${esc(p.name)}</b><span class="small muted">${esc(short(p.role, 60))} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>${w ? `<span class="chips"><span class="chip ${w[1]}">${esc(w[0])}</span></span>` : ""}</span><span class="evs-btns"><button class="ghost evs-hi" data-k="${x.k}">Say hi</button><button class="ghost evs-go" data-k="${x.k}">Plan intro</button></span></div>`; }).join("")}</div>
+      <div class="small muted">Say hi now so they expect you, or ask a friend for a warm intro.</div>
       ${canPlan ? `<div class="row"><button class="ghost" id="evs-night">Plan a hiring night in ${escRaw(trCity(city))}</button></div>` : ""}`;
   }
   $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>`;
   const go = (k) => { showTab("reach"); findPathToPerson(k); };
-  $$("#past-ev .evs-row, #past-ev .evs-go, #past-ev .evs-row-k").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
+  $$("#past-ev .evs-name, #past-ev .evs-go, #past-ev .evs-row-k").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
+  $$("#past-ev .evs-inv").forEach((b) => (b.onclick = () => inviteToNext(+b.dataset.k, b.dataset.c, +b.dataset.y, nx.c)));
+  $$("#past-ev .evs-hi").forEach((b) => (b.onclick = () => helloBeforeEvent(+b.dataset.k, nx.c, picks.find((x) => x.k === +b.dataset.k))));
   const night = $("#evs-night");
   if (night) night.onclick = () => { $("#ev-city").value = city; generateEvent(); $("#ev-out").scrollIntoView({ behavior: "smooth", block: "start" }); };
+}
+// Messages around events: keep in touch with people you met, and say hi before the next one.
+function inviteToNext(k, pastC, year, nextC) {
+  const a = P[ME], t = P[k], [ps, pc] = splitCircle(pastC), [ns, nc] = splitCircle(nextC), same = pastC === nextC;
+  const ctx = `They met at ${ps} events in ${pc} in ${year}. The sender is going to the next ${ns} event in ${nc} (it is not the sender's event, they are just attending) and lets the recipient know, asking if they will be there too so they can catch up.`;
+  writer({ title: `Tell ${t.name} you're going`, sub: `You met at ${tr(ps)} events · ${trCity(pc)} (${year}). Next: ${eventLabel(nextC)}.`, kind: "invite",
+    from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
+    fallback: () => `Hola ${first(t)}, soy ${first(a)}. Nos conocimos en ${year} en un evento de ${ps.toLowerCase()} en ${pc}. Te cuento que ${same ? "voy a la próxima edición" : `voy al próximo evento de ${ns.toLowerCase()} en ${nc}`}. ¿Vas tú también? Me encantaría ponernos al día allí.`,
+    fallbackEn: () => `Hi ${first(t)}, it's ${first(a)}. We met in ${year} at a ${tr(ps).toLowerCase()} event in ${trCity(pc)}. Just a heads-up: ${same ? "I'm going to the next one" : `I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)}`}. Are you going too? Would be great to catch up there.` });
+}
+function helloBeforeEvent(k, nextC, m) {
+  const a = P[ME], t = P[k], [ns, nc] = splitCircle(nextC), why = m ? m.why.map((w) => w[0]).join("; ") : "";
+  const ctx = `Both go to ${ns} events in ${nc}. The sender is going to the next one and wants 10 minutes with the recipient there. Why they fit: ${why}.`;
+  writer({ title: `Say hi to ${t.name} before the event`, sub: `${eventLabel(nextC)} · ${why}`, kind: "prevent",
+    from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
+    fallback: () => `Hola ${first(t)}, soy ${first(a)} (${a.role}). Vi que sueles ir a los eventos de ${ns.toLowerCase()} en ${nc} y yo voy al próximo. Me encantaría hablar 10 minutos allí sobre ${t.cur.length ? coName(t.cur[0]) : "tu trabajo"}. ¿Te viene bien si te busco?`,
+    fallbackEn: () => `Hi ${first(t)}, I'm ${first(a)} (${tr(a.role)}). I saw you go to the ${tr(ns).toLowerCase()} events in ${trCity(nc)}, and I'm going to the next one. I'd love 10 minutes there to hear about ${t.cur.length ? coName(t.cur[0]) : "your work"}. OK if I come and find you?` });
 }
 function setupEventCities() {
   const cnt = {};
