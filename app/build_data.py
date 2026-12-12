@@ -203,11 +203,13 @@ for i, p in enumerate(people):
 circles = {}
 for r in REL:
     if r["tipo_relacion"] == EVENT_TYPE and r["contexto"]:
-        c = circles.setdefault(r["contexto"], {"ties": 0, "years": []})
+        c = circles.setdefault(r["contexto"], {"ties": 0, "years": [], "met": []})
         c["ties"] += 1
+        c["met"].append([idx[r["persona_a"]], idx[r["persona_b"]], int(r["desde"]) if r["desde"].isdigit() else 0])
         if r["desde"].isdigit():
             c["years"].append(int(r["desde"]))
-circles = {k: {"ties": v["ties"], "from": min(v["years"], default=None), "to": max(v["years"], default=None)} for k, v in circles.items()}
+circles = {k: {"ties": v["ties"], "from": min(v["years"], default=None), "to": max(v["years"], default=None),
+               "met": sorted(v["met"], key=lambda m: -m[2])} for k, v in circles.items()}  # met: [a, b, year], newest first
 
 out = dict(people=people, companies=companies, edges=edges, sim=sim, circles=circles,
            meta=dict(n=len(people), declared=len(REL), inferred=len(inferred), built="2026-12-12"))

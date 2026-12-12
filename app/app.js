@@ -691,31 +691,84 @@ const isEarly = (p) => p.sen === "Junior" || p.age === "18-24" || ["Estudiando",
   || ((p.goals.includes("Cambiar de trabajo") || p.goals.includes("Cambiar de sector")) && p.sen === "Intermedio");
 // Past event circles from the data: sector + city, years the ties started, who is in it.
 function splitCircle(c) { const i = c.lastIndexOf(" en "); return i > 0 ? [c.slice(0, i), c.slice(i + 4)] : [c, ""]; }
+let PEV_SEL = null;
+const SECTOR_COL = { "Tecnología": "#7c5cff", "Cultura, medios y diseño": "#f5b43c", "Finanzas y seguros": "#2dd4bf", "Salud": "#f46d8b",
+  "Industria y energía": "#60a5fa", "Derecho y consultoría": "#a3e635", "Retail y moda": "#fb923c", "Construcción e inmobiliaria": "#c084fc" };
 function renderPastEvents() {
   const all = D.circles || {};
   const mine = new Set(P[ME].ev || []);
-  const list = Object.keys(all).map((c) => ({ c, ...all[c], people: CIRCLES[c] || [] }))
-    .filter((x) => x.people.length >= 2)
-    .sort((a, b) => (mine.has(b.c) - mine.has(a.c)) || b.people.length - a.people.length).slice(0, 12);
-  $("#past-ev").innerHTML = list.map((x, n) => {
-    const [sector, city] = splitCircle(x.c), you = mine.has(x.c);
-    const known = x.people.filter((k) => k !== ME && knows(ME, k)), fresh = x.people.filter((k) => k !== ME && !knows(ME, k));
-    const when = x.from ? (x.from === x.to ? `since ${x.from}` : `${x.from}–${x.to}`) : "";
-    return `<div class="pev ${you ? "you" : ""}"><div class="pev-top"><b>${esc(sector)} events</b>${you ? `<span class="chip e">you go</span>` : ""}</div>
+  const list = Object.keys(all).map((c) => ({ c, ...all[c], people: CIRCLES[c] || [] })).filter((x) => x.people.length >= 2);
+  if (!list.length) { $("#past-ev").innerHTML = `<p class="muted small">No event ties in the data.</p>`; return; }
+  // clusters: the 5 cities with most circles (plus yours), the rest grouped as "Other cities"
+  const byCity = {};
+  list.forEach((x) => { const city = splitCircle(x.c)[1]; (byCity[city] = byCity[city] || []).push(x); });
+  const myCities = new Set([...mine].map((c) => splitCircle(c)[1]));
+  const ranked = Object.keys(byCity).sort((x, y) => (myCities.has(y) - myCities.has(x)) || byCity[y].length - byCity[x].length);
+  const top = ranked.slice(0, 5), rest = ranked.slice(5).flatMap((c) => byCity[c]).sort((x, y) => (mine.has(y.c) - mine.has(x.c)) || y.people.length - x.people.length).slice(0, 6);
+  const groups = top.map((c) => ({ name: c, items: byCity[c] }));
+  if (rest.length) groups.push({ name: "Other cities", items: rest, other: true });
+  const W = 1200, H = 680, cols = 3, cw = W / cols, ch = H / 2;
+  const rad = (x) => 16 + 7.5 * Math.sqrt(x.people.length);
+  let svg = "";
+  groups.forEach((g, gi) => {
+    const cx = (gi % cols) * cw + cw / 2, cy = Math.floor(gi / cols) * ch + ch / 2 + 14;
+    const items = g.items.slice().sort((x, y) => rad(y) - rad(x)), placed = [];
+    for (const x of items) {   // greedy pack around the cluster centre
+      const r = rad(x);
+      let pos = null;
+      for (let d = 0; !pos && d < 400; d += 6) for (let t = 0; t < 36 && !pos; t++) {
+        const ang = (t / 36) * 2 * Math.PI + d * 0.07, px = cx + d * Math.cos(ang), py = cy + d * 0.8 * Math.sin(ang);
+        // keep room for the label under each bubble
+        if (placed.every((q) => Math.hypot((q.x - px) * 0.62, (q.y - py) * 0.95) >= q.r + r + 18)) pos = { x: px, y: py, r };
+      }
+      placed.push({ ...pos, it: x });
+    }
+    svg += `<text x="${cx}" y="${Math.floor(gi / cols) * ch + 26}" text-anchor="middle" class="pv-city">${esc(g.name)}${myCities.has(g.name) ? " · you go here" : ""}</text>`;
+    for (const q of placed) {
+      const x = q.it, idx = list.indexOf(x), [sector, city] = splitCircle(x.c), you = mine.has(x.c);
+      const col = SECTOR_COL[sector] || "#9aa0c3", sel = PEV_SEL === x.c;
+      const when = x.from ? (x.from === x.to ? `${x.from}` : `${x.from}–${x.to}`) : "";
+      svg += `<g class="pv-b ${sel ? "sel" : ""} ${you ? "you" : ""}" data-i="${idx}" tabindex="0" role="button" aria-label="${escRaw(tr(sector))} events in ${escRaw(trCity(city))}">
+        <title>${esc(sector)} events · ${esc(city)} · ${when} · ${x.people.length} people</title>
+        <circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${q.r.toFixed(1)}" fill="${col}" fill-opacity="${sel ? 0.32 : 0.16}" stroke="${you ? "var(--pink)" : col}" stroke-width="${you || sel ? 3 : 1.5}"/>`;
+      // people as dots inside (sunflower layout): you pink, people you know violet, others grey
+      const n = x.people.length, step = Math.min(9, (q.r - 6) / Math.sqrt(n + 1));
+      x.people.slice().sort((u, v) => (v === ME) - (u === ME)).forEach((k, i) => {
+        const rr = step * Math.sqrt(i + 0.5), th = i * 2.39996;
+        const recent = sel && (x.met || []).some((m) => m[2] === x.to && (m[0] === k || m[1] === k));
+        const cls = (k === ME ? "me" : knows(ME, k) ? "kn" : "") + (recent ? " rec" : "");
+        svg += `<circle class="pv-d ${cls}" cx="${(q.x + rr * Math.cos(th)).toFixed(1)}" cy="${(q.y + rr * Math.sin(th)).toFixed(1)}" r="${k === ME ? 5.5 : 3.6}"/>`;
+      });
+      const lab = g.other ? `${trCity(city)}: ${tr(sector)}` : tr(sector);
+      svg += `<text x="${q.x.toFixed(1)}" y="${(q.y + q.r + 14).toFixed(1)}" text-anchor="middle" class="pv-l">${escRaw(short(lab, g.other ? 20 : 26))}</text>
+</g>`;
+    }
+  });
+  if (!PEV_SEL || !list.some((x) => x.c === PEV_SEL)) PEV_SEL = (list.find((x) => mine.has(x.c)) || list.slice().sort((x, y) => y.people.length - x.people.length)[0]).c;
+  const x = list.find((y) => y.c === PEV_SEL), [sector, city] = splitCircle(x.c), you = mine.has(x.c);
+  const known = x.people.filter((k) => k !== ME && knows(ME, k)), fresh = x.people.filter((k) => k !== ME && !knows(ME, k));
+  const when = x.from ? (x.from === x.to ? `since ${x.from}` : `${x.from}–${x.to}`) : "";
+  // "last event": the connections made in the circle's most recent year
+  const lastY = x.to, last = (x.met || []).filter((m) => m[2] === lastY);
+  const lastHtml = last.length ? `<div class="pv-last"><div class="k" style="color:var(--pink)">Latest edition · ${lastY}</div>
+      ${last.map(([a, b]) => `<button class="pv-pair" data-k="${a === ME ? b : a}"><div><b>${esc(P[a].name)}</b> met <b>${esc(P[b].name)}</b></div><span>${esc(short(P[a].role, 34))} · ${esc(short(P[b].role, 34))}</span></button>`).join("")}</div>` : "";
+  $("#past-ev").innerHTML = `<svg id="pev-map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Event circles by city">${svg}</svg>
+    <div class="pv-legend"><span><i class="pv-k pk-me"></i>you</span><span><i class="pv-k kn"></i>people you know</span><span><i class="pv-k"></i>people you haven't met</span><span>bubble size = people · colour = sector · click a bubble</span></div>
+    <div class="pev ${you ? "you" : ""}"><div class="pev-top"><b>${esc(sector)} events</b>${you ? `<span class="chip e">you go</span>` : ""}</div>
       <div class="pev-meta"><span>${esc(city)}</span>${when ? `<span>${when}</span>` : ""}<span>${x.people.length} people · ${x.ties} connections made</span></div>
-      <div class="small muted">${known.length ? `You know ${known.slice(0, 3).map((k) => esc(first(P[k]))).join(", ")}${known.length > 3 ? ` +${known.length - 3}` : ""}. ` : ""}${fresh.length} you haven't met${fresh.length ? `: ${fresh.slice(0, 3).map((k) => esc(P[k].name)).join(", ")}${fresh.length > 3 ? " and more" : ""}` : ""}</div>
-      <div class="row"><button class="ghost pev-meet" data-i="${n}" ${fresh.length ? "" : "disabled"}>Who to meet there</button><button class="ghost pev-plan" data-i="${n}">Plan the next one here</button></div></div>`;
-  }).join("") || `<p class="muted small">No event ties in the data.</p>`;
-  $$("#past-ev .pev-meet").forEach((b) => (b.onclick = () => {
-    const x = list[+b.dataset.i], R = bestFrom(ME);
-    const pick = x.people.filter((k) => k !== ME && !knows(ME, k)).sort((p, q) => (R.q(q) || 0) - (R.q(p) || 0))[0];
-    if (pick !== undefined) { showTab("reach"); findPathToPerson(pick); }
-  }));
-  $$("#past-ev .pev-plan").forEach((b) => (b.onclick = () => {
-    const city = splitCircle(list[+b.dataset.i].c)[1], sel = $("#ev-city");
-    if ([...sel.options].some((o) => o.value === city)) sel.value = city;
-    generateEvent();
-  }));
+      <div class="small muted">${known.length ? `You know ${known.slice(0, 3).map((k) => esc(first(P[k]))).join(", ")}${known.length > 3 ? ` +${known.length - 3}` : ""}. ` : ""}${fresh.length} you haven't met${fresh.length ? `: ${fresh.slice(0, 4).map((k) => esc(P[k].name)).join(", ")}${fresh.length > 4 ? " and more" : ""}` : ""}</div>
+      ${lastHtml}
+      <div class="row"><button class="ghost" id="pev-meet" ${fresh.length ? "" : "disabled"}>Who to meet there</button><button class="ghost" id="pev-plan">Plan the next one here</button></div></div>`;
+  $$("#pev-map .pv-b").forEach((g) => {
+    const pick = () => { PEV_SEL = list[+g.dataset.i].c; renderPastEvents(); };
+    g.onclick = pick; g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+  });
+  $("#pev-meet").onclick = () => {
+    const R = bestFrom(ME), k = fresh.slice().sort((p, q) => (R.q(q) || 0) - (R.q(p) || 0))[0];
+    if (k !== undefined) { showTab("reach"); findPathToPerson(k); }
+  };
+  $$("#past-ev .pv-pair").forEach((b) => (b.onclick = () => { const k = +b.dataset.k; if (k !== ME) { showTab("reach"); findPathToPerson(k); } }));
+  $("#pev-plan").onclick = () => { const sel = $("#ev-city"); if ([...sel.options].some((o) => o.value === city)) sel.value = city; generateEvent(); };
 }
 function setupEventCities() {
   const cnt = {};
