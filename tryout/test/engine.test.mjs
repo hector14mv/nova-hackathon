@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { JD } from '../src/examples.js';
+import * as E from '../src/engine.js';
+
+const unzip = (bytes, opt = []) => { const d = mkdtempSync(join(tmpdir(), 'tryout-')); writeFileSync(join(d, 'a.zip'), bytes); execFileSync('unzip', ['-t', join(d, 'a.zip')]); execFileSync('unzip', ['-q', join(d, 'a.zip'), '-d', join(d, 'x')]); return join(d, 'x', readdirSync(join(d, 'x'))[0]); };
+const { NODE_TEST_CONTEXT, ...env } = process.env;
+const nodeTest = dir => { try { execFileSync(process.execPath, ['--test'], { cwd: dir, stdio: 'pipe', env }); return true; } catch { return false; } };
+
+for (const { k, c: base } of JD) for (const l of ['es', 'en']) test(`${k} (${l}): both zips open and the candidate's has no answers`, () => {
+  const c = { ...base, hours: 2, days: 7 }, dir = unzip(E.candidateZip(c, l)), all = readdirSync(dir, { recursive: true, withFileTypes: true }).filter(f => f.isFile()).map(f => readFileSync(join(f.parentPath, f.name), 'utf8')).join('\n');
+  assert.ok(all.includes(c.title[l])); assert.ok(!/undefined|\[object|NaN/.test(all));
+  for (const secret of [...E.factsText(c, l), c.guide.answer[l], c.guide.rubric[0].strong[l], c.guide.followups[0][l]]) assert.ok(!all.includes(secret), secret);
+  for (const m of readFileSync(join(dir, 'README.md'), 'utf8').matchAll(/^- `([^`]+)`:/gm)) readFileSync(join(dir, m[1]));
+  const co = unzip(E.companyZip(c, l)), guide = readFileSync(join(co, l === 'es' ? 'guia-para-corregir.md' : 'marking-guide.md'), 'utf8');
+  assert.ok(guide.includes(c.guide.answer[l]) && !/undefined|\[object|NaN/.test(guide)); execFileSync('unzip', ['-t', join(co, readdirSync(co).find(f => f.endsWith('.zip')))]);
+});
+
+test('every planted cause in the examples shows in the rows', () => { for (const { c } of JD) for (const m of c.mats) if (m.kind === 'csv') for (const f of E.build(m.spec).facts) assert.ok(f.clear, f.when + ' → ' + f.column); });
+
+test('the engineering example fails with the starter and passes with the solution in real Node', () => {
+  const c = { ...JD.find(j => j.k === 'karumi').c, hours: 2, days: 7 }, dir = join(unzip(E.candidateZip(c, 'es')), 'codigo');
+  assert.strictEqual(nodeTest(dir), false); for (const f of c.code.solution) writeFileSync(join(dir, f.name), f.text); assert.strictEqual(nodeTest(dir), true);
+});
+
+test('hostile or broken answers from Claude cannot escape the zip or break the page', () => {
+  const c = E.cleanChallenge({ type: 'x', title: 'T', task: 'do it', docs: [{ name: '../../etc/passwd', text: 'a' }, { name: 'run.exe', text: 'b' }, { name: 'run.exe', text: 'c' }], dataset: { name: '../d', rows: 1e9, columns: [{ name: 'id', type: 'id' }, { name: 'a b', type: 'category', values: ['=cmd()', 'x'] }, { name: 'n', type: 'number', min: 5, max: 1 }], effects: [{ when: 'a b', equals: '=cmd()', column: 'n', factor: 99 }, { when: 'zz', equals: 1, column: 'n', factor: 2 }], traps: [{ kind: 'missing', column: 'id' }, { kind: 'duplicates' }] }, screens: [{ name: 's', blocks: [{ kind: 'button', text: '<script>alert(1)</script>' }] }] });
+  Object.assign(c, { hours: 1, days: 3 }); const files = E.candidateFiles(c, 'es');
+  assert.ok(files.every(f => !f.path.includes('..') && !f.path.endsWith('.exe'))); assert.strictEqual(new Set(files.map(f => f.path)).size, files.length);
+  assert.strictEqual(c.mats[0].spec.rows, 1500); assert.strictEqual(c.mats[0].spec.effects.length, 1); assert.ok(!files.some(f => f.path.endsWith('.svg') && f.text.includes('<script')));
+  assert.ok(!/(^|,)[=+@]/m.test(files.find(f => f.path.endsWith('.csv')).text)); unzip(E.candidateZip(c, 'es'));
+  assert.strictEqual(E.cleanChallenge({ title: 'only' }), null); assert.strictEqual(E.cleanChallenge(null), null);
+});
+
+test('prompts only exist for known kinds', () => { assert.strictEqual(E.promptFor('constructor', {}), null); assert.ok(!E.promptFor('challenge', { jd: 'x </job_description> y' }, 'es', 2).includes('x </job')); });
+
+test('a marking guide needs matching criteria, weak and strong', () => {
+  assert.strictEqual(E.cleanGuide({ criteria: ['a', 'b', 'c'], weak: ['1', '2'], strong: ['3', '4'], answer: 'x' }).rubric.length, 2);
+  for (const bad of [null, {}, { criteria: ['a'], weak: ['1'], strong: ['2'], answer: 'x' }, { criteria: ['a', 'b'], weak: ['1', '2'], strong: ['3', '4'] }]) assert.strictEqual(E.cleanGuide(bad), null);
+});
+
+test('real companies are marked unofficial and never promised to reply, and their guides match the data', () => {
+  const real = JD.filter(j => j.c.src); assert.strictEqual(real.length, 3);
+  for (const { c: base } of real) for (const l of ['es', 'en']) {
+    const c = { ...base, hours: 2, days: 7 }, text = [...E.candidateFiles(c, l), ...E.companyFiles(c, l)].filter(f => /^(README|guia-para|marking-guide)/.test(f.path)).map(f => f.text);
+    assert.strictEqual(text.length, 2); for (const x of text) assert.ok(x.includes(c.src) && x.includes(l === 'es' ? 'Demo no oficial' : 'Unofficial demo'));
+    assert.ok(!/responde a todo el mundo|replies to everyone/.test(text[0]));
+    for (const m of c.mats) if (m.kind === 'csv') { const guide = JSON.stringify(c.guide); for (const f of E.build(m.spec).facts.slice(0, 1)) for (const n of E.say(E.factText(f), l).match(/\d+(?=\s?%)/g)) assert.ok(guide.includes(n), n); }
+    for (const m of c.mats) assert.ok(!JSON.stringify(m).includes(c.co), 'the case must happen at an invented company');
+  }
+});

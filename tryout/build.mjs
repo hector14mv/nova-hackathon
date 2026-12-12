@@ -1,0 +1,10 @@
+// Puts engine, examples and page into one HTML file: public/index.html (web) is also the Claude artifact.
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+const read = f => readFileSync(new URL('src/' + f, import.meta.url), 'utf8');
+const inline = s => s.replace(/^import .*$/gm, '').replace(/^export /gm, '').replace(/<\/script/gi, '<\\/script');
+let page = read('page.html');
+const app = readdirSync(new URL('src/app/', import.meta.url)).filter(f => f.endsWith('.js')).sort().map(f => 'app/' + f);
+for (const [mark, fs] of [['/*ENGINE*/', ['engine.js']], ['/*EXAMPLES*/', ['examples.js']], ['/*APP*/', app]]) { if (page.split(mark).length !== 2) throw Error('missing ' + mark); page = page.replace(mark, () => fs.map(f => inline(read(f))).join('\n')); }
+mkdirSync(new URL('public/', import.meta.url), { recursive: true });
+writeFileSync(new URL('public/index.html', import.meta.url), page);
+console.log('public/index.html', page.length);

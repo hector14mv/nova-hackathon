@@ -1,0 +1,39 @@
+// Claude, drawing and events.
+const aiP=(async()=>{try{return await window.claude?.use('sample')??null}catch{return null}})();let dl=null;(async()=>{try{dl=await window.claude?.use('downloads')??null;if(dl)draw()}catch{}})();
+let why='';
+async function viaApi(q,signal){const r=await fetch('/api/claude',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(q),signal});if(!r.ok)throw{code:r.status==429?'rate_limited':'api'};const x=await r.text(),i=x.indexOf('\u0000');if(i>=0)throw{code:x.slice(i+1)};return parseJson(x)}
+async function ask(kind,input,hours=2,on){const q={kind,input,lang,hours},c=new AbortController();on?.(c);why='noai';try{const s=window.claude?await aiP:null;if(window.claude&&!s)return null;const go=()=>s?s.json(promptFor(kind,input,lang,hours),{signal:c.signal}).catch(e=>{if(e?.code=='invalid_json')return null;throw e}):viaApi(q,c.signal);return await go()??await go()}catch(e){console.warn('claude',e?.code||e?.message);why=e?.code=='not_granted'?'denied':['rate_limited','limit'].includes(e?.code)?'limit':'noai';return null}}
+function canSave(){return dl||!window.claude}
+async function save(name,data){if(dl){try{await dl.save({filename:name,data})}catch(e){console.warn('save',e?.code);if(e?.code!='declined'){C.msg=U.msg='nosave';draw()}}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+const zipName=(c,k)=>`${slug(L(c.title))}${k}.zip`,shown=p=>p=='co'?(C.v=='new'?C.res:by(C.rid)):by(U.app||U.fid);
+const P={home:$('#home'),co:$('#co'),me:$('#me')},HTML={home:()=>`<div class="doors"><div class="half a"><h2>${t('pco')}</h2><p>${t('lco')}</p><button id="inco" class="go" data-go="company">${t('inco')}</button></div><div class="half b"><h2>${t('pme')}</h2><p>${t('lme')}</p><button id="inme" class="white" data-go="candidate">${t('inme')}</button></div><div class="bib"><div class="logo">Tryout</div><h1>${t('lh')}</h1></div><div class="under"><button id="both" data-go="both">${t('both')}</button><button data-lang="${lang=='es'?'en':'es'}" id="lg">${lang=='es'?'English':'Español'}</button><button id="rst" data-rst>${t(sure?'rst2':'rst')}</button></div></div>`,co:()=>coHtml(),me:()=>meHtml()};
+let sure=0,route='home';const last={},views={};
+function up(p){P[p].scrollTo(0,0)}
+function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co),pr=$('#prog',P.co);if(l&&U.app)l.textContent=left(apps[U.app]);if(e)e.textContent=Math.floor((Date.now()-C.t0)/1e3);
+if(C.play&&pr){C.at+=250;pr.style.transform=`scaleX(${Math.min(1,C.at/5200)})`;if(C.at>5450){C.at=0;const s=curS();if(C.cur<s.qa.length-1)C.cur++;else C.play=C.cur=0;draw()}}}
+function draw(){document.documentElement.lang=lang;const h=location.hash.slice(1),wide=innerWidth>=900;route=h=='both'&&wide?'both':h=='company'||h=='both'?'co':h=='candidate'?'me':'home';document.body.className=route;
+for(const p in P){const on=route==p||route=='both'&&p!='home',el=P[p];el.hidden=!on;if(!on){last[p]='';continue}const x=HTML[p]();if(x===last[p])continue;
+const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id,sel=a&&/^(TEXTAREA|INPUT)$/.test(a.tagName)&&a.type!='file'?[a.selectionStart,a.selectionEnd]:null,nt=$('#newtag',el)?.value,y=el.scrollTop;
+el.innerHTML=x;last[p]=x;el.scrollTop=y;if(nt)$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
+const key=p=='co'?[C.v,C.rid,C.sid,!!C.res,C.busy].join():p=='me'?[U.v,U.app,apps[U.app]?.step,apps[U.app]?.qi,U.fid,U.sid].join():'';if(views[p]&&views[p]!=key&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('main',el)?.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});views[p]=key||'h';
+const li=$('.subs .list',el),se=$('.subs .list [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-li.offsetLeft-4}tick()}
+const go=h=>{sure=0;location.hash=h;draw();for(const p in P)up(p)};
+document.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||x.disabled)return;const d=x.dataset,p=x.closest('.pane').id,A=p=='co'?AC:AU;
+if(d.lang){lang=d.lang;try{localStorage.setItem('tryout-lang',lang)}catch{}draw()}else if(d.go)go(d.go);else if('rst'in d){if(sure)wipe();else{sure=1;draw()}}else if(d.view)A.view(d.view);
+else if(d.a=='copy')copy(files(shown(p))[d.v],x);else if(d.a=='down'){const m=files(shown(p))[d.v];save(/\.js$/.test(m.name)&&dl?m.name+'.txt':m.name,body(m))}else if(d.a)A[d.a](d.v,x)});
+async function copy(m,x){try{await navigator.clipboard.writeText(body(m));x.textContent=t('copied')}catch{getSelection().selectAllChildren(x.closest('.mat').querySelector('pre,.scroll'))}}
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='newtag'){e.preventDefault();AU.addtag()}});
+document.addEventListener('input',e=>{const x=e.target,d=x.dataset;
+if(x.id=='jd'){C.jd=x.value;if(C.ex!=null){C.ex=null;$('#ready',P.co)?.remove();$$('[data-a=exj]',P.co).forEach(q=>q.ariaPressed='false')}}
+else if(x.id=='about'){me.about=x.value;keepMe()}else if(x.id=='p-name'){me.name=x.value;keepMe()}
+else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
+else if(d.e){if(d.e=='q')C.res.qs[0]=x.value;else C.res[d.e]=x.value;$('#poster',P.co).innerHTML=bibTop(C.res)}
+else if(d.m){apps[U.app][d.m]=x.value;keepMe()}
+else if('say'in d){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:x.value,s:0};keepMe();$('#next',P.me).disabled=!(m.ans[m.qi].v||x.value.trim())}});
+document.addEventListener('change',async e=>{const x=e.target;if(x.id=='ws'){goC({ws:x.value,v:'home',res:null,rid:null,sid:null});return}const f=x.type=='file'&&x.files[0];if(!f)return;
+if('vid'in x.dataset){const m=apps[U.app],i=m.qi,v=await keepVideo(f);m.ans[i]={...m.ans[i],v};keepMe();draw();return}
+const S=x.id=='jdfile'?C:U;S.msg='';try{const s=await readFile(f);if(S==C){C.jd=s;C.ex=null}else{me.about=s;keepMe()}}catch(err){console.warn('file',err?.message);S.msg='nofile'}draw()});
+addEventListener('hashchange',draw);addEventListener('resize',()=>{if(location.hash=='#both')draw()});
+addEventListener('storage',e=>{if(e.key=='tryout-lang'&&e.newValue){lang=e.newValue;draw()}});
+const beat=setInterval(tick,250);
+draw();
