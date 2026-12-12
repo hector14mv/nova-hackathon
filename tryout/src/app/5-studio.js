@@ -1,8 +1,8 @@
 // A small illustrated studio. The same portraits identify people in the roster.
 function person(n){
-  const first=n==='07',last=n==='19',man=n==='12';
-  const skin=first?'#efad82':man?'#bd7957':'#f6c399',hair=first?'#502c32':man?'#242337':'#2f263a';
-  const wall=first?'#f4c782':man?'#88caba':'#c6b6ed',shirt=first?'#415bdd':man?'#1e4758':'#a03e54';
+  const first=n==='07',last=n==='19',man=n==='12'||n==='24';
+  const skin=first?'#efad82':man?'#bd7957':'#f6c399',hair=n==='24'?'#773727':first?'#502c32':man?'#242337':'#2f263a';
+  const wall=n==='24'?'#99bcdf':first?'#f4c782':man?'#88caba':'#c6b6ed',shirt=n==='24'?'#93362d':first?'#415bdd':man?'#1e4758':'#a03e54';
   return `<svg viewBox="0 0 640 360" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
     <rect width="640" height="360" fill="${wall}"/>
     <path d="M0 0h220L0 270zm255 0h55L15 360H0v-50z" fill="#fff" opacity=".19"/>

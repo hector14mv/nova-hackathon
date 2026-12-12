@@ -50,6 +50,9 @@ Claim each piece on the bus before starting it.
 
 ## Separate prototype walkthrough: Tryout
 
-1. Select the demo workspace before entering. Review three fictional applicants for Prosper AI's Barcelona AI Product Manager listing, play their answers and compare their work, career history and evidence. The reminder pilot is an invented exercise inspired by a public use case.
+1. Select the demo workspace before entering. Review four pending fictional applicants for Prosper AI's Barcelona AI Product Manager listing, play their answers and compare their work, career history and evidence. The reminder pilot is an invented exercise inspired by a public use case.
 2. Import a published job URL, check the employer, location and responsibilities, then prepare and publish a challenge. Use the Madrid example for the offline path.
 3. Upload a fictional CV, inspect the matching skills and recommendations, and open the company and original vacancy links. Submit a challenge with an optional local CV and check the response on the mobile layout. Browser storage does not sync across devices. No real applications are sent.
+4. Toggle light and dark mode. Create a software, sales or marketing challenge, set a deadline and video questions, and select the accepted deliverable. Try a draft from an external assistant.
+5. Switch between recommendations and all openings, filter by sector, office, role and challenge, then accept the brief to unlock materials. Attach a link, ZIP or PDF and record or upload the required explanation.
+6. Filter the hiring inbox, open the demo or download the file, watch the explanation, and exchange messages before scheduling a meeting. Files and recordings stay in the local browser.

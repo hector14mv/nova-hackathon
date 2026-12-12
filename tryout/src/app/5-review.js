@@ -1,4 +1,12 @@
 const samples={
+  'bcn-24':{
+    title:b('Product Ops · Atención al cliente','Product Ops · Customer support'),city:'Badalona',
+    bio:b('Analista de operaciones con cuatro años en centros de atención. Especializado en previsión de demanda y turnos.','Operations analyst with four years in contact centres. Specialises in demand forecasts and staffing.'),
+    cv:b('2024 – 2026   Product Operations · Ronda CX\nCoordiné el paso a devolución de llamadas en tres equipos de soporte. Con un panel por franja de 30 minutos, redujimos de 86 a 51 las llamadas pendientes al cierre.\n\n2022 – 2024   Analista de planificación · Meridiana\nPreparé turnos para 32 agentes y medí el error de previsión semanal con SQL.','2024 – 2026   Product Operations · Ronda CX\nRolled out callbacks across three support teams. Tracking half-hour slots helped reduce the closing backlog from 86 to 51 calls.\n\n2022 – 2024   Planning Analyst · Meridiana\nScheduled 32 agents and measured weekly forecast error in SQL.'),
+    study:b('Estadística · UPC, 2022','Statistics · UPC, 2022'),tools:'SQL, Metabase, Zendesk',languages:'ES · CA · EN B2',
+    tags:['analytics','sql'],note:b('Define una regla de parada. Falta calcular el coste por cita recuperada.','Specifies a stopping rule. Cost per recovered appointment is missing.'),
+    question:b('¿Cómo estimarías los minutos de recepción por cita recuperada?','How would you estimate reception time per recovered appointment?')},
+
   'bcn-07':{
     title:b('Product Manager · Salud digital','Product Manager · Digital health'),city:'Barcelona',
     bio:b('Cinco años diseñando flujos de reserva en clínicas ambulatorias. Combina análisis de cohortes con observación en recepción.','Five years designing outpatient booking flows. Combines cohort analysis with on-site observation.'),
@@ -121,7 +129,19 @@ function desk(){
   const rolesHere=mineOf(C.ws);
   if(!rolesHere.length)return top(t('hnone'),t('hnonep'),btn('gonew','newS','go'));
   const c=rolesHere.find(x=>x.id===C.rid)||rolesHere.find(x=>subsOf(x.id).length)||rolesHere[0];
-  const list=subsOf(c.id),s=list.find(x=>x.id===C.sid)||list[0];
+  const criteria=c.guide?.rubric?.length?c.guide.rubric:c.look;
+  const list=subsOf(c.id).filter(x=>{
+    if(![displayName(x),L(x.head),L(x.built),x.n].join(' ').toLowerCase().includes((C.query||'').trim().toLowerCase()))return false;
+    switch(C.reviewFilter){
+      case 'unanswered':return !x.st;
+      case 'inTouch':return x.st===1;
+      case 'closedReview':return x.st===2;
+      case 'hasCV':return !!resumeOf(x);
+      case 'strongReview':return criteria.length&&criteria.every((_,i)=>x.marks['m'+i]===1);
+      case 'unrated':return !Object.values(x.marks).some(v=>v===0||v===1);
+      default:return true;
+    }
+  }),s=list.find(x=>x.id===C.sid)||list[0];
   C.rid=c.id;
   if(s){
     if(C.sid!==s.id){C.sid=s.id;C.cur=0;C.tab='interview';C.mode='';C.cotxt=''}
@@ -136,12 +156,16 @@ function desk(){
       </div>
       <button class="joblink" data-a="see" data-v="${esc(c.id)}">${t('seeCh')}${icon('next')}</button>
       <h3>${t('candidates')} <span>${list.length}</span></h3>
+      <div class="reviewfilter">
+        <input type="text" id="person-query" placeholder="${t('findPeople')}" aria-label="${t('findPeople')}" value="${esc(C.query||'')}">
+        <select id="person-status" aria-label="${t('filters')}">${optionsHTML(['allPeople','unanswered','inTouch','closedReview','hasCV','unrated','strongReview'],C.reviewFilter)}</select>
+      </div>
       <div class="people">${list.map(x=>`<button id="s${x.id}" data-a="sel" data-v="${x.id}" ${press(x===s)}>
         ${portrait(x)}<span><b>${esc(displayName(x))}</b><small>${esc(L(sampleOf(x)?.title||x.head))}</small>
-        <em>${news('co',x)?t('wrote'):x.st?t('st'+x.st):dueT(dueIn(x,c))}</em></span>
+        <em>${news('co',x)?t('wrote'):x.direct?t('directChat'):x.st?t('st'+x.st):dueT(dueIn(x,c))}</em></span>
       </button>`).join('')}</div>
     </aside>
-    ${s?review(s,c):top(esc(L(c.role)),t('none'))}
+    ${s?review(s,c):top(esc(L(c.role)),t(subsOf(c.id).length?'noResults':'none'))}
   </div>`;
 }
 function review(s,c){
@@ -149,14 +173,14 @@ function review(s,c){
   const choosing=!s.st&&!C.mode;
   const tabs=['interview','project','resume','rating'];
   const tab=C.tab||tabs[0];
-  const interview=tab!=='interview'?'':`<div class="interview">${stage(s)}
+  const interview=tab!=='interview'?'':`<div class="interview">${stage(s)}${workAccess(s)}
     <div class="chap">${s.qa.map((q,i)=>`<button id="c${i}" data-a="cur" data-v="${i}" aria-current="${i===C.cur}"><span>${i===C.cur?icon('play'):i+1}</span>${esc(L(q[0]))}</button>`).join('')}</div></div>`;
   return `<section class="review">
     <div class="identity">${portrait(s)}<div><h1>${esc(displayName(s))}</h1><p>${esc(L(sampleOf(s)?.title||c.role))}${resumeOf(s)||s.acc?' · '+t('bibn')+' '+esc(s.n):''}</p></div>
       ${choosing?`<div class="actions">${decide(s,c)}</div>`:''}</div>
     <div class="reviewtabs">${tabs.map(k=>`<button data-a="section" id="section-${k}" data-v="${k}" ${press(k===tab)}>${t(k)}</button>`).join('')}</div>
     <div class="reviewbody">
-      <div class="evidence">${tab==='interview'?interview:tab==='project'?work(s):tab==='resume'?resumeView(s):assessment(cr,s,c)}</div>
+      <div class="evidence">${tab==='interview'?interview:tab==='project'?`<p class="kind">${t(settings(c).kind)} · ${t(settings(c).format)}</p>`+work(s):tab==='resume'?resumeView(s):assessment(cr,s,c)}</div>
       <div class="verdict">${choosing?'':`<div id="dec">${decide(s,c)}</div>`}${fitView(s,c)}</div>
     </div>
   </section>`;

@@ -17,7 +17,7 @@ function safeSite(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
 }
 function jobDetails(c,match){
-  if(!c.src)return '';
+
   const key=sourceKey(c),about=L(c.about)||L(employers[c.co]?.about),summary=L(c.summary)||L(jobsInfo[key]?.[1]),site=safeSite(c.site||employers[c.co]?.site);
   const link=(url,label)=>safeSite(url)?`<a href="${esc(safeSite(url))}" target="_blank" rel="noopener noreferrer">${t(label)} ↗</a>`:'';
   return `<section class="vacancy">

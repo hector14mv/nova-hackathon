@@ -68,11 +68,21 @@ test('each sample answer has bilingual sound and a matching animation track', ()
   const clips = JSON.parse(readFileSync(new URL('../src/interviews.json', import.meta.url)));
   const tracks = readFileSync(new URL('../src/app/5-levels.js', import.meta.url), 'utf8');
   const levels = JSON.parse(tracks.slice(tracks.indexOf('{'), tracks.lastIndexOf('}')+1));
-  for (const n of ['07','12','19']) for (const lang of ['es','en']) for (let i=0;i<3;i++) {
+  for (const n of ['07','12','19','24']) for (const lang of ['es','en']) for (let i=0;i<3;i++) {
     const key = n+lang+i;
     const mp3 = Buffer.from(clips[key], 'base64');
     assert.equal(mp3.subarray(0,3).toString(), 'ID3');
     assert.match(levels[key], /[1-9a-f]/);
     assert.ok(Math.abs(levels[key].length / 25 - mp3.length / 6000) < .15);
   }
+});
+
+test('downloaded instructions separate effort from the deadline and respect media settings', () => {
+  const role = { ...JD[0].c, hours:1, deadline:'dayWindow', format:'pdfFile', policy:'cameraOnly', answers:'videoReply' };
+  const doc = E.candidateFiles(role, 'en')[0].text;
+  assert.match(doc, /Estimated effort of 1 h/);
+  assert.match(doc, /within 24 h/);
+  assert.match(doc, /via PDF/);
+  assert.match(doc, /Record in Tryout/);
+  assert.match(doc, /separate video for each question/);
 });

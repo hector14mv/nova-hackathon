@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <title>Tryout platforms</title>
-<meta name="claude:search" content="Two connected hiring platforms in one prototype. Companies paste a job description, publish the challenge Claude makes from it, review submissions and talk to the people they want to meet. Candidates find challenges that fit their profile, submit their work with video or written answers and read each reply. Both can be shown side by side. In Spanish and English. Examples from public postings at Karumi, Prosper AI and Shakers are marked unofficial.">
+<meta name="claude:search" content="Two connected hiring platforms in one prototype. Companies paste a job description, publish the challenge Claude makes from it, review submissions and talk to the people they want to meet. Candidates find challenges that fit their profile, submit their work with a video walkthrough and read each reply. Both can be shown side by side. In Spanish and English. Examples from public postings at Karumi, Prosper AI and Shakers are marked unofficial.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="icon" href="data:,">
@@ -73,13 +73,13 @@ label,.lab{display:block;font-weight:600;font-size:15px;margin-bottom:6px}.hint{
 .half h2{margin:12px 0 8px;font-size:30px}
 .half p{margin-bottom:18px;font-size:16px}
 #both{margin-top:24px}}
-@media(prefers-color-scheme:dark){
-:root:not([data-theme=light]) .doors{background:linear-gradient(#101e49,#354c91 64%,#ba89a6);color:#fffdf6}
-:root:not([data-theme=light]) .title{filter:drop-shadow(0 5px #142044)}
-:root:not([data-theme=light]) .sky svg:not(.city){opacity:.22}
-:root:not([data-theme=light]) .city{filter:brightness(.72) hue-rotate(15deg)}
-:root:not([data-theme=light]) .half{color:#142044}
-:root:not([data-theme=light]) .doors button:is(#lg,#both){color:#142044}}
+
+:root[data-theme=dark] .doors{background:linear-gradient(#101e49,#354c91 64%,#ba89a6);color:#fffdf6}
+:root[data-theme=dark] .title{filter:drop-shadow(0 5px #142044)}
+:root[data-theme=dark] .sky svg:not(.city){opacity:.22}
+:root[data-theme=dark] .city{filter:brightness(.72) hue-rotate(15deg)}
+:root[data-theme=dark] .half{color:#142044}
+:root[data-theme=dark] .doors button:is(#lg,#both){color:#142044}
 /* both platforms share the skeleton, each lays it out its own way */
 .shell{display:grid;min-height:100%;position:relative}.logo svg{width:110px;max-width:100%}.logo{font-size:30px;grid-area:logo}.ws{grid-area:ws}.nav{grid-area:nav}.tools{grid-area:tools;display:flex;gap:8px;align-items:center}main{grid-area:main}
 .seg{display:flex;border-radius:8px;padding:3px;background:var(--seg)}.seg button,.tools>button{background:none;min-width:44px;padding:0 9px}.seg button[aria-pressed=true]{background:#fff;color:#142044}
