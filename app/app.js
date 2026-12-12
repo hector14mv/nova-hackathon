@@ -793,11 +793,12 @@ function inviteToNext(k, pastC, year, nextC) {
 }
 function helloBeforeEvent(k, nextC, m) {
   const a = P[ME], t = P[k], [ns, nc] = splitCircle(nextC), why = m ? m.why.map((w) => w[0]).join("; ") : "";
-  const ctx = `Both go to ${ns} events in ${nc}. The sender is going to the next one and wants 10 minutes with the recipient there. Why they fit: ${why}.`;
+  const co = t.cur.length ? coName(t.cur[0]) : "";
+  const ctx = `Both go to ${ns} events in ${nc}. The sender is going to the next one, likes meeting like-minded people, and offers to connect before the event or on the day. Why they fit: ${why}.`;
   writer({ title: `Say hi to ${t.name} before the event`, sub: `${eventLabel(nextC)} · ${why}`, kind: "prevent",
     from: personLine(a), to: personLine(t), context: ctx, lang: a.lang,
-    fallback: () => `Hola ${first(t)}, soy ${first(a)} (${a.role}). Vi que sueles ir a los eventos de ${ns.toLowerCase()} en ${nc} y yo voy al próximo. Me encantaría hablar 10 minutos allí sobre ${t.cur.length ? coName(t.cur[0]) : "tu trabajo"}. ¿Te viene bien si te busco?`,
-    fallbackEn: () => `Hi ${first(t)}, I'm ${first(a)} (${tr(a.role)}). I saw you go to the ${tr(ns).toLowerCase()} events in ${trCity(nc)}, and I'm going to the next one. I'd love 10 minutes there to hear about ${t.cur.length ? coName(t.cur[0]) : "your work"}. OK if I come and find you?` });
+    fallback: () => `¡Hola ${first(t)}! Soy ${first(a)}, ${a.role} en ${a.city}. Voy al próximo evento de ${ns.toLowerCase()} en ${nc} y me encanta conocer a gente con intereses parecidos. Me gustaría saber más de tu trabajo${co ? ` en ${co}` : ""}. Si te apetece, podemos hablar antes del evento o vernos allí el mismo día, como te venga mejor. ¿Has ido a eventos parecidos antes? ¡Nos vemos allí!\n${first(a)}`,
+    fallbackEn: () => `Hi ${first(t)}! I'm ${first(a)}, ${tr(a.role)} in ${trCity(a.city)}. I'm going to the next ${tr(ns).toLowerCase()} event in ${trCity(nc)} and I always enjoy meeting like-minded people there. I'd love to hear more about your work${co ? ` at ${co}` : ""}. Happy to connect before the event, or we can meet on the day, whatever suits you. Have you been to similar events before? Hope to see you there!\n${first(a)}` });
 }
 function setupEventCities() {
   const cnt = {};
