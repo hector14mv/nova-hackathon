@@ -1,31 +1,36 @@
 # Build day: Nova hackathon
 
-Theme: **networking**. Idea: **not decided yet**. This file is the source of truth for the day: update it
+Theme: **networking**. Idea: **Real Connections** (warmest path to a company through the network you already have). This file is the source of truth for the day: update it
 **before** the code whenever plans change.
 
 ## 1. Scope in five lines
 
-- Who it is for: _TBD_
-- The one thing it does: _TBD_
-- What the judge sees: _TBD_
-- What is faked: _TBD_
-- What is out: _TBD_
+- Who it is for: professionals in Spain changing jobs or sectors whose network feels weak (100 of 200 in the kit rate it 2/5 or lower).
+- The one thing it does: pick a target company, see the warmest chain of introductions (not the shortest), and get a Claude-drafted double opt-in intro.
+- What the judge sees: Daniela P. (R054, nurse in Valencia) reaches Derporis via Raúl (0.50) instead of messaging the recruiter cold (0.45); a hidden ex-colleague grows her reach.
+- What is faked: nothing is sent; the other side's "yes" is simulated. Tie-strength weights are assumptions; counts are measured on the kit.
+- What is out: Match, Events and Local tabs stay as secondary tabs / use-case slides, not demo beats.
 
 ## 2. Demo script v0
 
 Three minutes, numbered beats. Every feature must appear in a beat or it is not built.
 
-1. _TBD_
+1. Problem (20 s): three quotes from the challenge + "100 of 200 rate their network ≤ 2/5".
+2. Your network (30 s): Daniela's ego graph, 7 contacts, toggle hidden ex-colleague ties.
+3. Warmest path (40 s): Derporis → via Raúl 0.55 × 0.90 = 0.50 beats direct 0.45. Explain "shortest is not warmest".
+4. The intro (40 s): live Claude draft to Raúl + forwardable blurb with one gap only Daniela can fill.
+5. Bigger than you think (20 s): reach 16 → 20 with one hidden tie; 57 of 86 ex-colleague pairs never declared.
+6. Business + ask (30 s): who pays, why now, next steps.
 
 ## 3. Timebox
 
 | Block | From | To |
 |---|---|---|
-| Scope + script + first deploy | | |
-| Build (checkpoint every 90 min) | | |
-| Integrate + deploy | | |
-| Demo polish | | |
-| Rehearsal + buffer | | |
+| Scope + script + first deploy | Sat 10:00 | Sat 12:00 |
+| Build (checkpoint every 90 min) | Sat 12:00 | Sat 20:00 |
+| Integrate + deploy | Sat 20:00 | Sat 22:00 |
+| Demo polish, slides, 1-min video | Sun 09:00 | Sun 13:00 |
+| Rehearsal + buffer | Sun 13:00 | Sun 15:30 (submit) |
 
 ## 4. Split
 
