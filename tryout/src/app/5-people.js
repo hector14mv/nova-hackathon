@@ -15,7 +15,7 @@ const community=[
   ['Nico Cruz','Partnerships lead','Valencia',['sales','other'],['hCooking','hHike','hPadel']],
   ['Mar Vidal','Creative director','Madrid',['design','growth'],['hArt','hMusic','hTravel']],
   ['Dani Luna','Mobile engineer','Granada',['eng','product'],['hRun','hGames','hClimb']]
-].map(([name,job,city,areas,hobbies],i)=>({id:'demo'+i,name,headline:job+' · '+city,areas,hobbies,sample:true}));
+].map(([name,job,city,areas,hobbies],i)=>({id:'demo'+i,name,job,city,index:i,headline:job+' · '+city,areas,hobbies,sample:true}));
 let onlineCards=[],networkError=false;
 const normHandle=(kind,value)=>{
   let v=String(value||'').trim();
@@ -50,48 +50,101 @@ function socialIcons(card){
   }).join('');
 }
 function peerPortrait(card){
-  if(card.sample)return `<span class="portrait pixelFace" aria-hidden="true">${avatarArt(+card.id.slice(4))}</span>`;
+  if(card.sample)return samplePortrait(card.index);
   const initials=card.name.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
   return `<span class="portrait" aria-hidden="true" data-color="${card.name.charCodeAt(0)%4}">${esc(initials)}</span>`;
 }
 const peopleButton=(a,k,g,cls='',v='')=>`<button data-a="${a}" data-v="${v}" id="${a}${v}" class="${cls}" aria-label="${t(k)}" title="${t(k)}">${icon(g)}<span>${t(k)}</span></button>`;
+function interests(keys,title,common=false){
+  if(!keys.length)return '';
+  return `<div class="topics${common?' overlap':''}"><h3>${common?icon('spark'):''}${t(title)}</h3>
+    <div>${keys.map(k=>`<span>${t(k)}</span>`).join('')}</div></div>`;
+}
+function memberActions(card,detail=false){
+  const suffix=detail?'-profile':'';
+  const action=(a,k,g,cls='go')=>`<button class="${cls}" data-a="${a}" data-v="${card.id}" id="${a}${card.id}${suffix}" title="${t(k)}" aria-label="${t(k)} · ${esc(card.name)}">${g?icon(g):''}<span>${t(k)}</span></button>`;
+  switch(relation(card.id)?.status){
+    case 'received':return action('acceptPeer','peopleAccept','check')+action('declinePeer','peopleDecline','cross','line');
+    case 'sent':return (card.sample?action('simulatePeer','peopleSim','check','line'):'')+action('cancelPeer','peopleCancel','cross','line');
+    case 'connected':return action('openPeer','peopleWrite','chat');
+    default:return action('requestPeer','peopleConnect','connect');
+  }
+}
 function memberCard(card,shared=null){
-  const allTags=[...card.areas,...card.hobbies];
-  const tags=shared===null?allTags:shared.length?shared:allTags.slice(0,4);
-  const state=relation(card.id)?.status;
-  const actions=state==='received'?btn('acceptPeer','peopleAccept','go',card.id)+btn('declinePeer','peopleDecline','line',card.id)
-    :state==='sent'?(card.sample?btn('simulatePeer','peopleSim','line',card.id):'')+btn('cancelPeer','peopleCancel','line',card.id)
-    :state==='connected'?peopleButton('openPeer','peopleWrite','chat','go',card.id)
-    :peopleButton('requestPeer','peopleConnect','connect','go',card.id);
-  const illustration=card.sample?+card.id.slice(4):card.name.charCodeAt(0)%5;
+  const other=[...card.areas,...card.hobbies].filter(k=>!shared?.includes(k)&&(!card.sample||k!=='other'));
   return `<article class="memberPanel">
-    <div class="memberCover">${landscape(illustration)}${card.sample?`<span>${t('sampleLabel')}</span>`:''}</div>
-    <div class="memberTop">${peerPortrait(card)}<div class="profileLinks">${socialIcons(card)}</div></div>
-    <h2>${esc(card.name)}</h2><p>${esc(card.headline)}</p>
-    <div class="affinity">${shared?`<b>${shared.length?icon('spark'):''}${t(shared.length?'sharedTopics':'peopleShared')}</b>`:''}
-      <div>${tags.map(k=>`<span>${t(k)}</span>`).join('')}</div></div>
-    ${shared?`<div class="memberActions">${actions}</div>`:''}
+    <div class="profileIntro">
+      <div class="profilePhoto">${peerPortrait(card)}${card.sample?`<small class="sampleCaption" title="${t('peopleDemo')}">${t('sampleLabel')}</small>`:''}</div>
+      <div>
+        <h2 tabindex="-1" id="member-name">${esc(card.name)}</h2>
+        ${card.headline?`<p>${esc(card.job||card.headline)}</p>`:''}
+        ${card.city?`<span class="peerCity">${icon('location')}${esc(card.city)}</span>`:''}
+        <div class="profileTools">${shared?`<div class="memberActions">${memberActions(card,true)}</div>`:''}
+          <div class="profileLinks">${socialIcons(card)}</div></div>
+      </div>
+    </div>
+    ${card.sample?`<p class="memberBio">${t('intro'+card.index)}</p>`:''}
+    ${shared?interests(shared,'sharedTopics',true):''}
+    ${interests(other,shared?.length?'peopleOther':'peopleTopics')}
+    ${card.sample?`<div class="conversationIdea">${icon('coffee')}<div><b>${t('peopleTalk')}</b><p>${t('topic'+card.index)}</p></div></div>`:''}
   </article>`;
+}
+function directoryRow({person:c,shared},selected){
+  const state=relation(c.id)?.status;
+  const tags=shared.length?shared:c.hobbies;
+  const teaser=tags.slice(0,3).map(t).join(' · ');
+  return `<article class="directoryRow ${state||''} ${selected?'isSelected':''}">
+    <button class="profilePick" data-a="selectMember" data-v="${c.id}" id="selectMember${c.id}" ${press(selected)} aria-label="${t('peoplePreview')} · ${esc(c.name)}">
+      ${peerPortrait(c)}
+      <span class="rowText"><b>${esc(c.name)}${c.sample&&onlineCards.length?`<span class="sampleFlag">${t('sampleLabel')}</span>`:''}</b>${c.headline?`<span>${esc(c.headline)}</span>`:''}
+        <small class="${shared.length?'mutual':''}">${shared.length?icon('spark'):''}${esc(teaser)}${tags.length>3?' +'+(tags.length-3):''}</small>
+      </span>
+    </button>
+    <div class="quickPeer">${memberActions(c)}</div>
+  </article>`;
+}
+function directory(matches,tab){
+  const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const q=normalize(U.memberQuery||'').trim();
+  const results=matches.filter(({person:c})=>normalize([c.name,c.headline,...c.areas.map(t),...c.hobbies.map(t)].join(' ')).includes(q));
+  const first=results.findIndex(m=>m.person.id===U.highlight);
+  if(first>0)results.unshift(...results.splice(first,1));
+  const selected=results.find(m=>m.person.id===U.memberId)||results[0];
+  const row=m=>directoryRow(m,m===selected);
+  const section=(state,key)=>{
+    const rows=results.filter(m=>relation(m.person.id)?.status===state);
+    return rows.length?`<h2 class="directoryGroup">${t(key)} <span>${rows.length}</span></h2>${rows.map(row).join('')}`:'';
+  };
+  const requests=()=>relation(U.highlight)?.status==='sent'
+    ?section('sent','peopleOutgoing')+section('received','peopleIncoming')
+    :section('received','peopleIncoming')+section('sent','peopleOutgoing');
+  const rows=tab==='requests'?requests():results.map(row).join('');
+  const emptyKey=q?'peopleNoMatch':tab==='requests'?'peopleEmpty':tab==='connected'?'peopleEmptyConnected':'peopleNoMore';
+  const focused=selected&&selected.person.id===U.memberId;
+  return `<section class="memberGrid ${focused?'viewingMember':''}">
+    <div class="directory">
+      <div class="peopleSearch">${icon('find')}<input type="text" id="member-query" placeholder="${t('peopleLookup')}" aria-label="${t('peopleLookup')}" value="${esc(U.memberQuery||'')}">
+        ${q?peopleButton('clearMembers','peopleClear','cross','compactIcon'):''}</div>
+      ${rows||`<div class="socialEmpty"><p>${t(emptyKey)}</p>${!q&&tab!=='discover'?btn('peopleTab','peopleDiscover','line','discover'):''}</div>`}
+    </div>
+    ${selected?`<div class="memberDetail">${peopleButton('backMembers','peopleBack','back','backlist memberBack')}${memberCard(selected.person,selected.shared)}</div>`:''}
+  </section>`;
 }
 function networkView(){
   if(!me.registered)return top(t('peopleForYou'),t('profileEmpty'),btn('register','joinTryout','go'));
   const allPeople=connections(me.card);
   const group=status=>allPeople.filter(x=>relation(x.person.id)?.status===status);
-  const cards=(list,key)=>list.length?`<div class="memberGrid">${list.map(x=>memberCard(x.person,x.shared)).join('')}</div>`:`<p class="socialEmpty">${t(key)}</p>`;
   const received=group('received'),sent=group('sent'),friends=group('connected');
   const tab=U.peopleTab||'discover';
   const tabs=[['discover','peopleDiscover'],['requests','peopleRequests',received.length],['connected','peopleConnected',friends.length],['chats','peopleChats',unreadPeers()]];
-  const panel=tab==='requests'?`<h2>${t('peopleIncoming')} · ${received.length}</h2>${cards(received,'peopleEmpty')}
-    <h2>${t('peopleOutgoing')} · ${sent.length}</h2>${cards(sent,'peopleEmpty')}`
-    :tab==='connected'?cards(friends,'peopleEmptyConnected')
-    :tab==='chats'?peerChats(friends.map(x=>x.person))
-    :cards(group(undefined),'peopleNoMore');
+  const panel=tab==='chats'?peerChats(friends.map(x=>x.person)):directory(tab==='requests'?[...received,...sent]:tab==='connected'?friends:group(undefined),tab);
   return `<header class="peopleTitle"><h1>${t('net')}</h1>
-    <div class="row">${peopleButton('refreshPeople','networkRefresh','refresh','line compactIcon')}${peopleButton('editCard','changeCard','edit','line')}</div></header>`+
-    `<div class="communityTools">${tabs.map(([id,label,n])=>`<button data-a="peopleTab" id="people-${id}" data-v="${id}" ${press(id===tab)}>${icon({discover:'feed',requests:'connect',connected:'ppl',chats:'chat'}[id])}<span>${t(label)}</span>${badge(n)}</button>`).join('')}</div>
+    <div class="communityTools">${tabs.map(([id,label,n])=>`<button data-a="peopleTab" id="people-${id}" data-v="${id}" ${press(id===tab)}><span>${id==='connected'?`<span class="fullTab">${t(label)}</span><span class="shortTab">${t('shortContacts')}</span>`:t(label)}</span>${badge(n)}</button>`).join('')}</div>
+    <div class="row">${peopleButton('refreshPeople','networkRefresh','refresh','compactIcon')}${peopleButton('editCard','changeCard','edit','line')}</div></header>
     ${U.peopleAlert||networkError?`<p class="note" role="status">${t(U.peopleAlert||'networkFail')}</p>`:''}
-    <section class="peopleContent">${panel}</section>${tab==='chats'?'':`<p class="hint">${t('directoryNotice')}</p>`}`;
+    <section class="peopleContent">${panel}</section>${tab==='chats'?'':`<p class="hint">${t('peopleNote')} ${t('directoryNotice')}</p>`}`;
 }
+
 function cardSummary(){
   if(!me.registered)return top(t('profileEmpty'),'',btn('register','joinTryout','go'));
   return `<div class="profileStrip">${memberCard(me.card)}<div class="form"><b>${t(me.networkPending?'peerReconcile':me.sharedUntil>Date.now()?'profileShared':'profilePrivate')}</b>

@@ -152,7 +152,38 @@ try{
   await q.click('#v-net');
   assert.equal(await q.locator('.memberPanel').first().locator('.socialIcon[role=img]').count(),3);
   assert.equal(await q.locator('[data-a=bookmark]').count(),0);
-  await q.click('#requestPeerdemo1');
+  // Explore the directory, including punctuation and diacritics.
+  await q.fill('#member-query','leon');
+  assert.equal(await q.locator('.directoryRow').count(),1);
+  assert.equal(await q.innerText('#member-name'),'Alba León');
+  await q.fill('#member-query','musica');
+  await q.click('#selectMemberdemo1');
+  assert.equal(await q.innerText('#member-name'),'Leo Torres');
+  assert.match(await q.innerText('.conversationIdea'),/cliente/);
+  assert.ok(await q.locator('.memberPanel .samplePhoto').evaluate(e=>getComputedStyle(e).backgroundImage.startsWith('url("data:image/jpeg')));
+  await q.fill('#member-query','<nadie>');
+  assert.equal(await q.locator('.memberPanel').count(),0);
+  await q.click('#clearMembers');
+  for(const width of [320,390,800,820,1024,1440]){
+    await q.setViewportSize({width,height:844});
+    assert.equal(await q.locator('#me').evaluate(e=>e.scrollWidth-e.clientWidth),0);
+    const profile=q.locator('.profilePick').last();
+    await profile.scrollIntoViewIfNeeded();
+    const before=await q.locator('#me').evaluate(e=>e.scrollTop);
+    await profile.click();
+    assert.ok(await q.isVisible('.memberPanel'));
+    if(width<=800){
+      assert.ok(!await q.isVisible('.directory'));
+      await q.click('#backMembers');
+      assert.ok(Math.abs(await q.locator('#me').evaluate(e=>e.scrollTop)-before)<3);
+    }else{
+      assert.ok(await q.isVisible('.directory'));
+    }
+    await q.click('#people-discover');
+  }
+  await q.click('#selectMemberdemo1');
+  await q.click('#requestPeerdemo1-profile');
+  assert.equal(await q.innerText('#member-name'),'Leo Torres');
   await q.click('#cancelPeerdemo1');
   await q.click('#people-discover');await q.click('#requestPeerdemo1');
   await q.click('#simulatePeerdemo1');await q.click('#openPeerdemo1');

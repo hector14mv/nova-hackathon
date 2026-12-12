@@ -72,6 +72,7 @@ if(d.joinField){const f=joinOwner(x.closest('.pane').id).join;if(!f)return;
  if(d.joinField==='name')f.nameEdited=!!x.value.trim();
  if(d.joinField==='cv'){f.example=false;f.filename=''}return}
 if(x.id==='role-query'){U.jobQuery=x.value;U.fid=null;draw();return}
+if(x.id==='member-query'){U.memberQuery=x.value;U.memberId=null;draw();return}
 if(x.id==='peer-query'){U.peerQuery=x.value;draw();return}
 if(x.id==='peer-input'){drafts.set(U.peer,x.value);$('[data-a=sendPeer]',P.me).disabled=!!U.sendingPeer||!x.value.trim();return}
 if(x.id==='person-query'){C.query=x.value;draw();return}

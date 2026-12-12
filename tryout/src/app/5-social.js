@@ -72,11 +72,11 @@ function sampleAction(action,id,message){
   }
   saveSocial();
 }
-function showPeople(peopleTab,peer=null){
+function showPeople(peopleTab,peer=null,highlight=null){
   if(peopleTab==='chats'&&!peer&&P.me.clientWidth>740){
     peer=peerEdges().filter(([,e])=>e.status==='connected').sort((a,b)=>(b[1].messages.at(-1)?.at||0)-(a[1].messages.at(-1)?.at||0))[0]?.[0];
   }
-  Object.assign(U,{peopleTab,peer,peopleAlert:'',confirmPeer:null,peerMenu:false,peerQuery:''});
+  Object.assign(U,{peopleTab,peer,peopleAlert:'',confirmPeer:null,peerMenu:false,peerQuery:'',memberId:null,memberQuery:'',highlight});
   if(peer)markPeerRead();
   draw();up('me');
 }
@@ -96,17 +96,30 @@ async function changePeer(action,id){
   }
   if(action==='disconnect'||(action==='send'&&drafts.get(id)?.trim()===message))drafts.delete(id);
   if(action==='request'){
-    showPeople('requests');
-    document.getElementById('cancelPeer'+id)?.closest('.memberPanel')?.scrollIntoView({block:'nearest'});
+    showPeople('requests',null,id);
+    document.getElementById('cancelPeer'+id)?.closest('.directoryRow')?.scrollIntoView({block:'nearest'});
     return;
   }
-  if(['accept','simulate','disconnect'].includes(action))return showPeople('connected');
+  if(['accept','simulate'].includes(action))return showPeople('connected',null,id);
+  if(action==='disconnect')return showPeople('connected');
+  if(['decline','cancel'].includes(action)){U.memberId=null;U.highlight=null}
   if(U.peer===id)markPeerRead();
   draw();
   if(action==='send'&&U.peer===id)$('#peer-input')?.focus({preventScroll:true});
 }
 const socialActions={
   peopleTab:tab=>showPeople(tab),
+  selectMember(id){
+    U.memberScroll=P.me.scrollTop;U.memberId=id;draw();
+    if(P.me.clientWidth<=800){up('me');$('#member-name',P.me)?.focus({preventScroll:true})}
+  },
+  backMembers(){
+    const id=U.memberId;U.memberId=null;draw();
+    P.me.scrollTop=U.memberScroll||0;
+    document.getElementById('selectMember'+id)?.focus({preventScroll:true});
+  },
+  clearMembers(){U.memberQuery='';U.memberId=null;draw();$('#member-query',P.me)?.focus()},
+
   backPeers(){U.peer=null;U.peerMenu=false;draw();up('me')},
   peerOptions(){U.peerMenu=!U.peerMenu;U.confirmPeer=null;draw()},
   requestPeer:id=>changePeer('request',id),cancelPeer:id=>changePeer('cancel',id),
