@@ -301,17 +301,18 @@ button.primary { background: #6a4cf0; border-color: #6a4cf0; }
 .evnote { border-left: 3px solid var(--pink); padding-left: .6rem; color: #ffd0da; }
 
 /* Your events: who you met where + next event */
-.evs { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.2rem; }
+.evs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
 .evs-col h3 { margin: 0 0 .5rem; }
 .evs-list { display: flex; flex-direction: column; gap: .35rem; margin: .4rem 0; }
-.evs-row { display: grid; grid-template-columns: 3.2rem 1fr auto; align-items: center; gap: .7rem; text-align: left; background: #161a2e; border: 1px solid #2a3058; border-radius: 10px; color: inherit; font: inherit; padding: .55rem .7rem; cursor: pointer; min-height: 44px; }
+.evs-row { display: grid; grid-template-columns: 3.2rem 1fr; align-items: center; gap: .7rem; text-align: left; background: #161a2e; border: 1px solid #2a3058; border-radius: 10px; color: inherit; font: inherit; padding: .55rem .7rem; cursor: pointer; min-height: 44px; }
 .evs-row:hover, .evs-row:focus-visible { border-color: var(--pink); }
 .evs-y { font-family: "JetBrains Mono", ui-monospace, monospace; color: var(--pink); font-weight: 700; }
 .evs-who { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
-.evs-at { font-size: .85rem; color: #c9cdea; text-align: right; }
+.evs-at { font-size: .9rem; color: #c9cdea; font-weight: 600; }
+.evs-group { margin-bottom: .6rem; }
 .evs-next { border-left: 3px solid var(--pink); padding: .3rem .7rem; margin-bottom: .6rem; }
 .evs-title { font: 600 1.1rem "Space Grotesk", Inter, sans-serif; }
 .evs-pick { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; background: #161a2e; border: 1px solid #2a3058; border-radius: 10px; padding: .55rem .7rem; }
 .evs-pick .chips { margin-top: .2rem; }
 .evs-go { min-height: 40px; white-space: nowrap; }
-@media (max-width: 560px) { .evs-row { grid-template-columns: 3rem 1fr; } .evs-at { grid-column: 2; text-align: left; } }
+.evs-also { line-height: 1.8; }

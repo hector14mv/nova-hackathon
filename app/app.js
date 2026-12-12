@@ -712,9 +712,23 @@ function renderPastEvents() {
   const met = [];
   Object.keys(all).forEach((c) => (all[c].met || []).forEach(([a, b, y]) => { if (a === ME || b === ME) met.push({ c, k: a === ME ? b : a, y }); }));
   met.sort((x, y) => y.y - x.y);
+  const row = (m, showAt) => `<button class="evs-row" data-k="${m.k}"><span class="evs-y">${m.y || ""}</span><span class="evs-who"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></span>${showAt ? `<span class="evs-at">${escRaw(eventLabel(m.c))}</span>` : ""}</button>`;
+  // last event: the newest edition you went to, who you met there, and who else connected there that year
+  let lastHtml = `<p class="muted small">No events yet in the data. Your first one is on the right.</p>`;
+  if (met.length) {
+    const L = met[0], mineThere = met.filter((m) => m.c === L.c && m.y === L.y);
+    const others = new Set();
+    (all[L.c].met || []).forEach(([a, b, y]) => { if (y === L.y && a !== ME && b !== ME) { others.add(a); others.add(b); } });
+    lastHtml = `<div class="evs-next"><div class="evs-title">${escRaw(eventLabel(L.c))}</div><div class="small muted">${L.y}</div></div>
+      <div class="small muted">You met:</div><div class="evs-list">${mineThere.map((m) => row(m, false)).join("")}</div>
+      ${others.size ? `<div class="small muted">Also there that year:</div><div class="evs-also">${[...others].map((k) => `<button class="link evs-row-k" data-k="${k}">${esc(P[k].name)}</button>`).join(", ")}</div>` : ""}`;
+  }
+  // where you met people: grouped by event, newest first
+  const byEv = [];
+  met.forEach((m) => { let g = byEv.find((x) => x.c === m.c); if (!g) byEv.push((g = { c: m.c, items: [] })); g.items.push(m); });
   const metHtml = met.length
-    ? `<div class="evs-list">${met.map((m) => `<button class="evs-row" data-k="${m.k}"><span class="evs-y">${m.y || ""}</span><span class="evs-who"><b>${esc(P[m.k].name)}</b><span class="small muted">${esc(short(P[m.k].role, 60))}</span></span><span class="evs-at">${escRaw(eventLabel(m.c))}</span></button>`).join("")}</div>`
-    : `<p class="muted small">You haven't met anyone at an event yet in the data. Your first one is below.</p>`;
+    ? byEv.map((g) => `<div class="evs-group"><div class="evs-at">${escRaw(eventLabel(g.c))}</div><div class="evs-list">${g.items.map((m) => row(m, false)).join("")}</div></div>`).join("")
+    : `<p class="muted small">You haven't met anyone at an event yet in the data.</p>`;
   // 2. the next event and the 3 people to meet there
   const nx = nextCircle();
   let nextHtml = `<p class="muted small">No event circles in the data yet.</p>`, city = "", picks = [];
@@ -731,9 +745,9 @@ function renderPastEvents() {
       <div class="evs-list">${picks.map((x) => { const p = P[x.k], w = x.why.find((r) => r[1] !== "e") || x.why[0]; return `<div class="evs-pick"><span class="av s">${esc(initials(p.name))}</span><span class="evs-who"><b>${esc(p.name)}</b><span class="small muted">${esc(short(p.role, 60))} · ${esc(p.cur.map(coName).join(", ") || p.org)}</span>${w ? `<span class="chips"><span class="chip ${w[1]}">${esc(w[0])}</span></span>` : ""}</span><button class="ghost evs-go" data-k="${x.k}">Plan intro</button></div>`; }).join("")}</div>
       ${canPlan ? `<div class="row"><button class="ghost" id="evs-night">Plan a hiring night in ${escRaw(trCity(city))}</button></div>` : ""}`;
   }
-  $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>`;
+  $("#past-ev").innerHTML = `<div class="evs"><div class="evs-col"><h3>Your last event</h3>${lastHtml}</div><div class="evs-col"><h3>Where you met people</h3>${metHtml}</div><div class="evs-col"><h3>Your next event</h3>${nextHtml}</div></div>`;
   const go = (k) => { showTab("reach"); findPathToPerson(k); };
-  $$("#past-ev .evs-row, #past-ev .evs-go").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
+  $$("#past-ev .evs-row, #past-ev .evs-go, #past-ev .evs-row-k").forEach((b) => (b.onclick = () => go(+b.dataset.k)));
   const night = $("#evs-night");
   if (night) night.onclick = () => { $("#ev-city").value = city; generateEvent(); $("#ev-out").scrollIntoView({ behavior: "smooth", block: "start" }); };
 }
