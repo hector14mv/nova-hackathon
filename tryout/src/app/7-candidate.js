@@ -45,7 +45,15 @@ function profileResult(){
   return `<div class="recommend" role="status"><b>${matches.length?matches.length+' '+t(matches.length===1?'cvOne':'cvCount'):t('cvNone')}</b>
     ${matches.slice(0,3).map(fit=>{const {c,tags}=fit;return `<button data-a="pick" data-v="${c.id}">${companyMark(c)}<span>${who(c)} · ${esc(placeOf(c))}<small>${esc(tags.map(tagL).join(', ')||t(c.type))}</small></span>${matchBadge(fit)}</button>`}).join('')}</div>`;
 }
-const ranked=()=>roles().filter(c=>!c.off).map(c=>matchRole(c,me)).sort((a,z)=>z.s-a.s);
+// A company can publish another Tryout for the same posting. Show the latest, and keep any the candidate already started.
+const openRoles=()=>{
+  const open=roles().filter(c=>!c.off);
+  return open.filter(c=>!c.src||apps[c.id]||all('subs')[sidOf(c.id)]||
+    !open.some(x=>x.co===c.co&&x.src===c.src&&(x.at||0)>(c.at||0)));
+};
+// Relevant Tryouts published today come first, newest at the top. The rest keep their order by affinity.
+const publishedToday=x=>x.s>0&&Date.now()-(x.c.at||0)<DAY?x.c.at:0;
+const ranked=()=>openRoles().map(c=>matchRole(c,me)).sort((a,z)=>publishedToday(z)-publishedToday(a)||z.s-a.s);
 const date=s=>new Date(s.at+(by(s.role)?.days||7)*DAY).toLocaleDateString(lang=='es'?'es-ES':'en-GB',{day:'numeric',month:'long'});
 const left=m=>{const s=Math.max(0,Math.ceil((m.end-Date.now())/1e3)),p=n=>String(n).padStart(2,'0');return`${s>=86400?Math.floor(s/86400)+' '+t(s<172800?'oneDay':'d')+' · ':''}${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`};
 const backToList=k=>`<button class="backlist" data-view="${k}">${icon('back')}${t(k==='feed'?'backFeed':'backMine')}</button>`;
@@ -104,8 +112,8 @@ const FL=[
   </div></div>`,
 (c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${materialAction(c)}${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib">${challengeClock(m)}<div style="height:22px"></div>${bibIn(c)}</div></div>`,
 videoForm,
-(c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
-const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
+(c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${route==='both'?'':btn('seeAsCompany','seeAsCompany','line',s.id)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
+const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',openRoles().filter(c=>!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
 shareZip:shareCandidateZip,linkAssistant(){return linkAssistant('me')},
@@ -144,6 +152,12 @@ scope(v){refreshExplorer({rec:+v,detail:false,fid:null})},
 resetfilters(){refreshExplorer({filter:{},jobQuery:'',filtersOpen:true,fid:null})},
 view(v){if(v==='portfolio'&&U.folio?.mode!=='editing')return portfolioPage();goU({v,app:null,detail:false});if(v==='net'&&me.registered&&!window.claude)AU.refreshPeople()},
 pick(v){if(U.v==='prof'){U.rec=1;U.filter={};U.jobQuery=''}if(!me.known.includes(v))me.known.push(v);keepMe();refreshExplorer({v:'feed',fid:v,detail:true},true)},
+// Both platforms share this browser. Open the company inbox on the submission that has just arrived.
+seeAsCompany(v){
+  const s=all('subs')[v];
+  Object.assign(C,{ws:by(s.role).co,v:'home',rid:s.role,sid:v,cur:0,tab:'interview',mode:'',cotxt:'',query:'',reviewFilter:'',pub:null});
+  go('company');
+},
 gofeed(){goU({v:'feed',app:null,fid:null,detail:false})},
 openm(v){goU({v:'mine',app:null,sid:v,detail:true})},
 area(v){const i=me.areas.indexOf(v);i<0?me.areas.push(v):me.areas.splice(i,1);U.fid=null;keepMe();draw()},deltag(v){me.tags.splice(+v,1);U.fid=null;keepMe();draw();$('#newtag',P.me).focus()},myh(v){me.hours=+v;U.fid=null;keepMe();draw()},
@@ -175,7 +189,8 @@ if(m.attach&&(!m.cvName?.trim()||!m.cvText?.trim())){U.msg='cvRequired';draw();r
 m.resume=m.attach?{name:m.cvName.trim(),cv:m.cvText.trim(),tags:[...new Set([...(m.cvText===me.cvText?me.tags:[]),...Object.keys(WORDS).filter(k=>WORDS[k].test(m.cvText))])]}:null;
 // The first answer always requires a walkthrough, even for roles with no questions.
 m.qs=[b(...T.walkthrough),...c.qs];m.own=m.qs.length;
-if(!c.manual&&c.qs.length===1)m.qs.push(EXQ[1]);
+// The sample question only belongs to the sample Tryouts. A published one asks what its company approved.
+if(!c.manual&&!c.at&&c.qs.length===1)m.qs.push(EXQ[1]);
 m.step=2;m.qi=m.videoFlow?Math.min(m.qi,m.qs.length-1):0;m.videoFlow=true;U.msg='';keepMe();draw();up('me');$('#theq',P.me)?.focus({preventScroll:true})},
 sim(){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:startupWork[U.app]?.[2]||EXA[m.qi<m.own?0:m.qi-m.own+1]||EXA[0],s:1};keepMe();draw()},
 async next(){const id=U.app,m=apps[id],c=by(id);

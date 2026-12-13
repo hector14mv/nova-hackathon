@@ -42,6 +42,8 @@ Use this version when the slides and demo share five minutes. It follows the sam
 
 ### 1:10–3:40 | Live demo
 
+This table uses the guided demo, which fits in two and a half minutes. To present from the regular platform, follow the [five-minute run](BUILD_DAY.md#five-minute-presentation).
+
 | Clock | Operator | Speaker |
 | --- | --- | --- |
 | 1:10–1:35 | Show the role, click **Generate Tryout** and review the draft. | “I’m playing the hiring team at Prosper AI. I start from the job description. A Claude agent designs the exercise and has to pass our checks before I see it.” With the offline file, or after **Use the prepared example**, say “This one is a prepared example.” |

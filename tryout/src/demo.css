@@ -260,3 +260,32 @@
 .pitchBuild [role=status] h2{margin-block:14px 20px}
 .linkCode{display:inline-block;font-size:20px!important;font-weight:750;letter-spacing:.06em;padding:2px 8px}
 @media(prefers-reduced-motion:no-preference){.agentRun .now i{animation:agentSpin .9s linear infinite}@keyframes agentSpin{to{transform:rotate(1turn)}}}
+
+/* The generation pop-up on the company platform. */
+.maker{width:min(720px,94vw);max-height:92dvh;overflow:hidden;background:var(--white);color:var(--ink);border:1px solid var(--rule);padding:26px;border-radius:22px}
+.maker[open]{display:flex;flex-direction:column}
+.maker::backdrop{background:#0b153ec7;backdrop-filter:blur(5px)}
+.maker header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.maker header div{display:grid;min-width:0}
+.maker header div span{color:var(--soft);font-size:15px}
+.makerClock{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums}
+.maker h2{font-size:28px;line-height:1.15;margin-bottom:18px;outline:none}
+.maker .kicker{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-weight:650}
+.maker .kicker .ic{width:18px;height:18px}
+.maker .agentProof{margin:-8px 0 8px}
+.maker dl{margin:16px 0 0;display:grid;gap:4px}
+.maker dt{font-weight:650;margin-top:10px}
+.maker dd{margin:0}
+.maker dd ul{margin:0;padding-left:20px}
+.makerBody{min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:10px}
+.maker>*{flex:none}
+.maker>.makerBody{flex:0 1 auto}
+.maker button{min-height:44px}
+.maker>.row{margin-top:22px}
+.generate{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;font-size:18px}
+.generate .ic{width:22px;height:22px}
+.picked .sheet>.generate{width:100%}
+.picked summary{cursor:pointer;padding:10px 0;font-weight:650}
+.picked .vacancy{margin-top:0}
+.published{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+@media(prefers-reduced-motion:no-preference){.maker[open]{animation:makerIn .22s ease-out}@keyframes makerIn{from{opacity:0;transform:translateY(10px)}}}

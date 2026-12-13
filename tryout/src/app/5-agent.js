@@ -41,11 +41,11 @@ async function agentDraft(input,progress,{signal,onChange}={}){
   }catch(error){throw {code:signal?.aborted?'cancelled':error?.code||'http'}}
 }
 const agentStep=s=>`<li class="${s.ok?'':'retry'}">${icon(s.ok?'check':'refresh')}<span><code>${esc(s.tool)}</code> ${s.ok?'':`<b>${t('agentRejected')}</b> `}${esc(s.note)}</span></li>`;
-function agentProgress(p){
+function agentProgress(p,lines=2){
   return `<div class="agentRun"><ol>${agentStages.map(k=>{
     const now=p.stage===k,past=!now&&p.seen.includes(k);
     return `<li class="${now?'now':past?'past':''}" ${now?'aria-current="step"':''}>${past?icon('check'):'<i aria-hidden="true"></i>'}${t(agentLabel[k])}</li>`;
-  }).join('')}</ol>${p.log.length?`<ul class="agentLog">${p.log.slice(-2).map(agentStep).join('')}</ul>`:''}</div>`;
+  }).join('')}</ol>${p.log.length?`<ul class="agentLog">${p.log.slice(-lines).map(agentStep).join('')}</ul>`:''}</div>`;
 }
 // Update the list in place, so the page does not replay its entrance on every event.
 function refreshProgress(pane,progress){

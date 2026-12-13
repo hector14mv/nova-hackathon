@@ -116,7 +116,7 @@ try{
   await importing.click('#fetchJob');
   assert.equal(await importing.getAttribute('#job-0 .companyMark','data-brand'),'pillar');
   await importing.click('#job-0');
-  assert.equal(await importing.getAttribute('.snapshot .companyMark','data-brand'),'pillar');
+  assert.equal(await importing.getAttribute('.picked .companyMark','data-brand'),'pillar');
   await importing.close();
 
   const board=await open('#company');
@@ -210,7 +210,7 @@ try{
   await p.waitForTimeout(1200);
   await click('#capture-stop');
   await p.waitForSelector('#next:enabled');
-  for(const s of ['#next','#sim','#next','#sim','#next'])await click(s);
+  for(const s of ['#next','#sim','#next'])await click(s);
   await p.waitForSelector('#me .receipt');
   await click(brief);
   assert.equal(await p.locator('#me .steps button').count(),1);

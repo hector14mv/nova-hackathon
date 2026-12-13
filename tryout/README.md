@@ -187,7 +187,7 @@ Run `npm run test:browser` to exercise the web demo and a real MCP client agains
 
 ## Import a job
 
-In New role, paste [Prosper Careers](https://www.getprosper.ai/careers), filter by Madrid and select AI Product Manager. Review the posting and use the prepared exercise, write your own, or generate one with Claude. The original posting, company website and editable summary travel with the published challenge. The employer is not part of this demo.
+In New role, paste [Prosper Careers](https://www.getprosper.ai/careers), filter by Madrid and select AI Product Manager. Click **Generate Tryout with our AI**. A pop-up shows the real progress, then the draft. Approve it there or open the full editor. You can also write your own. If another Tryout from the same company and posting is open, candidates see the latest one. The original posting, company website and editable summary travel with the published challenge. The employer is not part of this demo.
 
 The web server supports public HTTPS pages with job links or JobPosting structured data, embedded boards and direct Ashby, Greenhouse and Lever postings. The reader does not run scripts, authenticate or bypass access controls. Verify the title and company before publishing. If a listing cannot be read, paste the description. The standalone artifact uses prepared examples and manual text instead of the server reader.
 
@@ -213,6 +213,7 @@ Prototype built at the Claude Community × Nova Hackathon, December 2026.
 | `src/app/` | The interface, Spanish and English: text, sample data, shared store, company, candidate. `build.mjs` joins them in file name order |
 | `api/job.js`, `src/careers.js` | Provider adapters, HTTPS page reader and vacancy extraction |
 | `api/verify.js`, `api/network.js` | Provider session binding and opt-in public directory |
+| `src/app/6-maker.js` | The generation pop-up in the company platform |
 | `agents/` | The generation agent: schemas, prompts, tools, the fixed demo scenario and the SDK call |
 | `api/generate-tryout.js` | Access checks, limits and the progress stream for the web app and MCP |
 | `mcp.mjs`, `mcp-bridge.mjs`, `mcp-sessions.mjs` | MCP tools, the local handoff and the linked roles |

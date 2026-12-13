@@ -4,20 +4,20 @@
 
 ## Five-minute presentation
 
-Use one tab. Run `npm run demo` in `tryout/` to build the [presentation kit](tryout/README.md). Open [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation in the kit. The same application travels between both workspaces. A live Claude agent writes the challenge. The rest of the run uses temporary data, simulated verification and prepared media. It never contacts an employer.
+Use one tab of the regular platform. Run `npm run dev` in `tryout/` and open [Tryout](http://127.0.0.1:18432/). Before going on stage, click **Reset demo** on the home page and confirm so both registrations start empty. A live Claude agent writes the Tryout. Verification is simulated, and nothing ever reaches a real employer.
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00–0:50 | As Prosper AI, show the Barcelona AI Product Manager job description. Click **Generate Tryout**, narrate the steps while the agent works (about 30 seconds), then open **Generated live** to show its tool calls. | This agent reads the job, designs an exercise and checks it with our tools. If a check fails, it has to fix the draft. I review it before publishing. The same agent works from an assistant via MCP. |
-| 0:50–1:35 | Publish in the simulation. Upload your CV, paste its text or use the included sample and check your name. | The percentage shows how many of the six Tryout keywords appear in my profile. I can see which ones are missing. |
-| 1:35–2:15 | Start the Tryout and compare both visit types. | Would you expand voice reminders? For follow-ups, missed visits fall from 16% to 9%, at an extra 48 minutes of front desk work per 200 appointments. |
-| 2:15–3:15 | Click **Record my video**, explain your decision in 20 to 30 seconds and send it with the CV and memo. **Load sample submission** is the backup. | I would test follow-ups only, with a stopping rule based on reception capacity. |
-| 3:15–4:25 | Review the submission as the company. Play the clip, inspect the memo and CV, and send the interview invitation. | We have a concrete trade-off to discuss before our first conversation. |
-| 4:25–5:00 | Return as the candidate and accept the invitation. | My résumé helped me find the role. My work gave the team a reason to talk. |
+| 0:00–0:35 | **I’m hiring**. Register Prosper AI with the sample details and simulate the verification. **New role → Try Prosper AI careers → AI Product Manager, Barcelona**. | This is the real careers page, read a second ago. |
+| 0:35–1:30 | **Generate Tryout with our AI**. Narrate the steps in the pop-up, usually 30 to 50 seconds. Read the result, open **Generated live** if there is time, then **Approve and publish**. | The agent reads the job, invents the data and checks its own draft. If a check fails, it has to fix it. Nothing goes live until I approve it. |
+| 1:30–2:15 | **See it as a candidate**. Upload the CV, pick interests and simulate the verification. The new Tryout is the first in the list. | My CV suggests what fits me. It stays in this browser until I attach it. |
+| 2:15–3:30 | Start it. In **Your work**, add your own or **Fill in an example**, tick **Attach my name and résumé** and record **Camera only** for 20 to 30 seconds. Answer the last question and send it. | Here is how I would decide, in my own words. |
+| 3:30–4:30 | **See it as the company**. Play the video you have just recorded, then **Invite to interview**. | We have something concrete to talk about before our first conversation. |
+| 4:30–5:00 | Exit, **I’m a candidate → Submissions** and accept. | My résumé helped me find the role. My work gave the team a reason to talk. |
 
-If the connection is slow, choose **Use the prepared example**. The screen labels it, so say it too. The offline file always uses it.
+**Backup.** If generation fails, the pop-up says why and offers **Use a prepared example**, which is labelled. Say so too. Without internet, use [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation from `npm run demo`. Both tell the same story with a prepared example.
 
-You can also upload a clip you filmed earlier with **Upload a video**, or replace it before submitting. The first recording asks for camera and microphone access, so do it once on the presenting computer before the demo. **Screen + camera** also needs the macOS screen recording permission. Do not reload between recording and the company review: the guided demo lives in memory. Files must be playable and at most three minutes and 100 MB. If time is short, use the built-in CV and play only the first few seconds of the video. Restarting the guided demo resets just this run. Rehearse once offline with audio enabled. Prosper AI and the other employers are not participants. The challenge, application and interview are fictional.
+You can also upload a clip you filmed earlier with **Upload a video**, or replace it before submitting. The first recording asks for camera and microphone access, so do it once on the presenting computer before the demo. **Screen + camera** also needs the macOS screen recording permission. On the platform the video is saved in the browser and survives a reload. The guided demo lives in memory, so do not reload it. Files must be playable and at most three minutes and 100 MB. If time is short, use the built-in CV and play only the first few seconds of the video. Restarting the guided demo resets just this run. Rehearse once offline with audio enabled. Prosper AI and the other employers are not participants. The challenge, application and interview are fictional.
 
 ## Optional questions after the pitch
 

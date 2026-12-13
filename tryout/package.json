@@ -12,7 +12,7 @@
     "test": "node --test test/*.test.mjs",
     "mcp": "node mcp.mjs",
     "mcp:config": "node scripts/mcp-config.mjs",
-    "test:browser": "npm run build && node test/browser.mjs && node test/recording.browser.mjs && node test/mcp.browser.mjs",
+    "test:browser": "npm run build && node test/browser.mjs && node test/recording.browser.mjs && node test/platform.browser.mjs && node test/mcp.browser.mjs",
     "agent": "node scripts/generate-tryout.mjs",
     "test:live": "npm run build && node test/live.browser.mjs"
   },

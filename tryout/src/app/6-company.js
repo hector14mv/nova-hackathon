@@ -15,17 +15,17 @@ if(s.st===1)return`<p class="note" role="status">${s.direct?t('directChat'):s.ac
 return`<div class="row">${rehearsing?'':btn('contact','contactNow','line')}${btn('meet','meet','go')}</div>`};
 const VC={
 home:desk,
-roles(){const r=mineOf(C.ws);return top(t('rolesS'),t('rolesp'),btn('gonew','newS','go'))+(C.pub&&by(C.pub)?`<p class="note" role="status" style="margin-bottom:18px"><b>${t('pubd')}</b>${listedRoles().ids.includes(C.pub)&&mcpFeedback?' '+t(mcpFeedback):''}</p>`:'')+(r.length?`<div class="rows">${r.map(c=>{const s=subsOf(c.id),p=s.filter(x=>!x.st).length;return`<div><span class="kind">${t(c.type)}</span><div><h2>${esc(L(c.role))}</h2><p class="hint">${esc(placeOf(c))}</p><p>${esc(L(c.title))}</p><p class="${p?'wait':'hint'}">${c.off?t('off'):p?`${p} ${t('pend')}`:s.length?t('allr'):t('none')}</p></div><div class="row">${s.length?btn('subs','seeSubs','go',c.id):''}${btn('see','seeCh','line',c.id)}</div></div>`}).join('')}</div>`:`<p>${t('hnonep')}</p>`)+assistantLink('co')},
+roles(){const r=mineOf(C.ws);return top(t('rolesS'),t('rolesp'),btn('gonew','newS','go'))+(C.pub&&by(C.pub)?`<div class="note published" role="status"><p><b>${t('pubd')}</b>${listedRoles().ids.includes(C.pub)&&mcpFeedback?' '+t(mcpFeedback):''}</p>${route==='both'?'':`<button class="go" data-go="candidate">${t('seeAsCandidate')}</button>`}</div>`:'')+(r.length?`<div class="rows">${r.map(c=>{const s=subsOf(c.id),p=s.filter(x=>!x.st).length;return`<div><span class="kind">${t(c.type)}</span><div><h2>${esc(L(c.role))}</h2><p class="hint">${esc(placeOf(c))}</p><p>${esc(L(c.title))}</p><p class="${p?'wait':'hint'}">${c.off?t('off'):p?`${p} ${t('pend')}`:s.length?t('allr'):t('none')}</p></div><div class="row">${s.length?btn('subs','seeSubs','go',c.id):''}${btn('see','seeCh','line',c.id)}</div></div>`}).join('')}</div>`:`<p>${t('hnonep')}</p>`)+assistantLink('co')},
 see(){const c=by(C.rid),s=subsOf(c.id);return top(esc(L(c.role)),'',s.length?btn('subs','seeSubs','go',c.id):'')+`<div class="two"><div>${bib(c)}${zips(c)}${mcpListing(c)}<div class="mat">${c.off?`<p>${t('offp')}</p>`:''}${btn('off',c.off?'puton':'takeoff','line')}</div></div><div class="form">${look(c,'look')}<div><h2>${t('requiredClip')}</h2><p>${t(settings(c).policy)} · ${t(settings(c).answers)} · ${t(settings(c).format)}</p><ul class="qs">${c.qs.map(q=>`<li>${esc(L(q))}</li>`).join('')}</ul></div>${mats(c)}${check(c)}${modelView(c)}${guide(c)}</div></div>`},
-new(){if(C.busy)return top(t('newh'))+`<div class="bib" style="max-width:640px"><h2 role="status">${t(C.fix?'fixing':'reading')}</h2><p>${t('readp')}</p>${C.progress?agentProgress(C.progress):''}<div class="clock" data-el aria-hidden="true"></div><p style="margin-top:0" aria-hidden="true">${t('sec')}</p><div style="margin-top:18px">${btn('stop','stop','white')}</div></div>`;
-if(C.res)return vRes();
+new(){if(C.res)return vRes();
+if(C.source)return vPicked();
 return top(t('newh'),t('newp'))+(['mcpLoading','mcpInvalid'].includes(C.msg)?mcpNotice(C.msg):'')+`<div class="two"><div class="form"><div class="row">${btn('blank','manualStart','go')}<label class="file">${t('externalDraft')}<input type="file" id="draftfile" accept=".json"></label></div>${importer()}<div><label for="jd">${t('jd')}</label><textarea id="jd" class="big" placeholder="${t('jdph')}">${esc(L(C.jd))}</textarea></div><div class="row"><label class="file">${t('upjd')}<input type="file" id="jdfile" accept=".pdf,.docx,.txt,.md"></label></div><div><span class="lab">${t('exj')}</span><div class="chips">${JD.map((j,i)=>!j.c.src?'':`<button id="exj${i}" data-a="exj" data-v="${i}" ${press(C.ex==i)}>${companyMark(j.c)}${esc(j.c.co)}, ${esc(L(j.c.role))}</button>`).join('')}</div></div>
-<div class="pair"><label>${t('hours')}<select id="challenge-hours" data-s="hours">${durationOptions(C.hours)}</select></label><div><span class="lab">${t('days')}</span>${opts([3,7,14],C.days,'days',n=>`${n} ${t('d')}`)}</div></div>${msg(C)}${C.source?'':`<div class="row">${btn('gen','gen','go','',C.loading)}${C.ex!=null?btn('ready','ready','line'):''}</div>`}</div>
-${C.source?`<aside class="snapshot">${jobDetails(C.source)}<div class="form">${C.ex!=null?btn('ready','ready','go'):''}${btn('manual','manual','line')}${btn('gen','gen','line')}</div></aside>`:`<div class="field"><h2>${t('what')}</h2>${['data','design','eng','sales','growth'].map(k=>`<p style="margin-top:12px"><b>${t(k)}.</b> ${t('w_'+k)}.</p>`).join('')}</div>`}</div>`},
+<div class="pair"><label>${t('hours')}<select id="challenge-hours" data-s="hours">${durationOptions(C.hours)}</select></label><div><span class="lab">${t('days')}</span>${opts([3,7,14],C.days,'days',n=>`${n} ${t('d')}`)}</div></div>${msg(C)}<div class="row">${generateButton(C.loading)}${C.ex!=null?btn('ready','ready','line'):''}</div></div>
+<div class="field"><h2>${t('what')}</h2>${['data','design','eng','sales','growth'].map(k=>`<p style="margin-top:12px"><b>${t(k)}.</b> ${t('w_'+k)}.</p>`).join('')}</div></div>`},
 subs:desk,
 ppl(){const l=mineOf(C.ws).flatMap(c=>subsOf(c.id).filter(s=>s.st==1).map(s=>[s,c]));return top(t('pplh'),l.length?t('pplp'):t('pple'))+(l.length?`<ul class="queue">${l.map(([s,c])=>`<li>${portrait(s)}<div><b>${esc(displayName(s))}</b><p>${esc(L(c.role))}. ${esc(L(s.head))}</p></div><span class="${s.acc||sampleOf(s)?'done':'wait'}">${t(news('co',s)?'newMail':s.direct?'directChat':s.acc?'p1':'p0')}</span>${btn('open','talk','line',s.id)}</li>`).join('')}</ul>`:'')}};
 const publishLabel=c=>proofFor('co',c.co.trim())==='approved'?'pub':'verifyBeforePublish';
-const vRes=()=>{const c=C.res;return top(t('rev'),C.msg?t(C.msg):c.manual?t('manualTip'):'',btn('pub',publishLabel(c),'go'))+`${agentProof(agentRuns.get(c))}<div class="two"><div>${bib(c,'poster')}<div class="row" style="margin-top:16px">${btn('redo','redo','line')}</div><div class="form" style="margin-top:22px">${area('note','adj',C.note,2).replace('<textarea',`<textarea placeholder="${t('adjph')}"`)}${msg(C)}<div>${btn('adj','adjb')}</div></div>${zips(c)}</div>
+const vRes=()=>{const c=C.res;return top(t('rev'),C.msg?t(C.msg):c.manual?t('manualTip'):'',btn('pub',publishLabel(c),'go'))+`${agentProof(agentRuns.get(c))}${exampleNote(c)}<div class="two"><div>${bib(c,'poster')}<div class="row" style="margin-top:16px">${btn('redo','redo','line')}</div><div class="form" style="margin-top:22px">${area('note','adj',C.note,2).replace('<textarea',`<textarea placeholder="${t('adjph')}"`)}${msg(C)}<div>${btn('adj','adjb')}</div></div>${zips(c)}</div>
 <div class="form"><div><label for="e-co">${t('company')}</label><input type="text" id="e-co" data-e="co" value="${esc(c.co)}"></div>${sourceFields(c)}<div><label for="e-title">${t('title')}</label><input type="text" id="e-title" data-e="title" value="${esc(L(c.title))}"></div><div><label for="e-task">${t('task')}</label><textarea id="e-task" data-e="task" rows="5">${esc(L(c.task))}</textarea></div>${editor(c)}${modelEditor(c)}${materialPicker(c)}${mats(c)}${check(c)}${c.manual?'':guide(c)}${mcpCreateOption(c)}<div>${btn('pubBottom',publishLabel(c),'go')}</div></div></div>`};
 const coHtml=()=>{if(C.join)return registration('co');const s=mineOf(C.ws).flatMap(c=>subsOf(c.id)),real=mineOf(C.ws).some(c=>c.src);const main=VC[C.v]();return shell([['home','candidates',s.filter(x=>!x.st).length],['roles','rolesS'],['new','newS'],['ppl','ppl',s.filter(x=>news('co',x)).length]],C.v=='see'?'roles':C.v=='subs'?'home':C.v,0,`<strong>${esc(C.ws)}</strong>${statusControl('co',C.ws)}${real?`<p class="hint">${t('demo')}</p>`:''}`,main)};
 async function doGuide(c){C.gw=1;draw();const g=cleanGuide(await ask('guide',{challenge:JSON.stringify(compact(c,lang)),facts:factsText(c,lang).join('\n')||'None.'},c.hours));if(g){c.guide=g;if(c.pid&&by(c.pid))put('roles',c.pid,{guide:g})}if(C.res==c||!C.res)C.gw=0;draw()}
@@ -38,7 +38,7 @@ async function agentGenerate(kind,input,from,dead){
     jobDescription:(jd.length>=40?jd:[base?.role,base?.title,base?.task].map(L).join('. ')).slice(0,9000)};
   if(kind!=='challenge')request.revision={challenge:JSON.parse(input.challenge),note:input.note||input.problem};
   try{
-    const {challenge,run}=await agentDraft(request,C.progress,{signal:c.signal,onChange:()=>{if(!dead())refreshProgress('co',C.progress)}});
+    const {challenge,run}=await agentDraft(request,C.progress,{signal:c.signal,onChange:()=>{if(!dead())drawMaker()}});
     const {employer,...draft}=challenge;
     return {...draft,co:from?.co||employer||C.ws,run};
   }catch(error){
@@ -47,7 +47,7 @@ async function agentGenerate(kind,input,from,dead){
     return {absent};
   }finally{C.progress=null}
 }
-async function gen(kind,input,keep){Object.assign(C,{busy:1,fix:0,t0:Date.now(),msg:'',agentMsg:''});draw();up('co');const from=keep||C.source||(C.ex!=null?JD[C.ex].c:null),run=C.run=(C.run||0)+1,dead=()=>!C.busy||C.run!=run,a=(k,i)=>ask(k,i,C.hours,c=>C.ctl=c);
+async function gen(kind,input,keep){Object.assign(C,{busy:1,fix:0,t0:Date.now(),msg:'',agentMsg:'',maker:'working'});draw();const from=keep||C.source||(C.ex!=null?JD[C.ex].c:null),run=C.run=(C.run||0)+1,dead=()=>!C.busy||C.run!=run,a=(k,i)=>ask(k,i,C.hours,c=>C.ctl=c);
 const create=async(k,i)=>{
   const made=hasAgent()?await agentGenerate(k,i,from,dead):{absent:true};
   if(dead()||!made.absent)return made.title?made:null;
@@ -56,7 +56,7 @@ const create=async(k,i)=>{
 let v=await create(kind,input);if(dead())return;
 if(v?.code){v.check=await checkCode(v.code);if(dead())return;if(v.check.ran&&!v.check.ok){C.fix=1;draw();const z=await create('fix',{challenge:JSON.stringify(compact(v,lang)),problem:v.check.problem});if(dead())return;if(z?.code){z.check=await checkCode(z.code);if(dead())return;if(z.check.ok)v=z}}}
 const proof=v?.run;if(v)delete v.run;
-C.busy=0;if(v){C.res={...v,...(from?.src?{src:from.src,co:from.co,role:from.role,place:from.place,site:from.site,about:from.about,summary:from.summary||summaryOf(C.jd)}:{co:v.co||from?.co||C.ws}),hours:C.hours,days:C.days};if(!C.res.qs.length)C.res.qs=[''];if(proof)agentRuns.set(C.res,proof);else if(hasAgent())C.msg='agentApi'}else{C.res=keep||null;C.msg=C.agentMsg||why}
+C.busy=0;C.maker=v?'ready':'failed';if(v){C.res={...v,...(from?.src?{src:from.src,co:from.co,role:from.role,place:from.place,site:from.site,about:from.about,summary:from.summary||summaryOf(C.jd)}:{co:v.co||from?.co||C.ws}),hours:C.hours,days:C.days};if(!C.res.qs.length)C.res.qs=[''];if(proof)agentRuns.set(C.res,proof);else if(hasAgent())C.msg='agentApi'}else{C.res=keep||null;C.msg=C.agentMsg||why}
 draw();up('co');if(v&&!v.guide)doGuide(C.res)}
 const goC=o=>{Object.assign(C,{tab:'interview',cur:0,msg:'',mode:'',cotxt:''},o);draw();up('co')},curS=()=>all('subs')[C.sid];
 const AC={
@@ -90,7 +90,7 @@ useReference(){
  C.res.model={answer,keys:[...keys],ok:0,edited:1};
  draw();$('#e-manswer',P.co)?.focus();
 },mok(){if(!modelOf(C.res))return;C.res.model={...C.res.model,ok:1,edited:0};if(C.msg==='approveModel')C.msg='';draw()},mdraft(){C.msg='';doModel(C.res)},zipc(){const c=shown('co');save(zipName(c,''),candidateZip(c,lang))},zipe(){const c=shown('co');save(zipName(c,lang=='es'?'-solo-empresa':'-company-only'),companyZip(c,lang))},
-stop(){C.ctl?.abort();C.busy=0;draw()},redo(){goC({res:null,gw:0,mw:0})},
+stop(){C.ctl?.abort();C.busy=0;C.maker='';draw()},redo(){goC({res:null,gw:0,mw:0})},
 async pub(){const c=C.res,company=c.co.trim();
 // Plain manual drafts may omit a model. Once drafted or edited, it needs explicit approval.
 const needsApproval=()=>{

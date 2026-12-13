@@ -81,7 +81,7 @@ function refreshExplorer(patch,keepList=false){
   const gap=first.getBoundingClientRect().top-header.getBoundingClientRect().bottom;
   if(gap<0)pane.scrollTop+=gap;
 }
-function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co);if(l&&U.app){
+function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',makerBox);if(l&&U.app){
  const m=apps[U.app];l.textContent=expired(m)?t('expired'):left(m);
  if(expired(m)){l.classList.add('expired');for(const button of $$('#next,#submit,[data-pitch=send],[data-pitch=prepare],[data-pitch=screen],#pitch-video',P.me))button.disabled=true}
 }if(e)e.textContent=Math.floor((Date.now()-C.t0)/1e3);
@@ -91,7 +91,7 @@ for(const p in P){const on=route==p||route=='both'&&p!='home',el=P[p];el.hidden=
 const a=el.contains(document.activeElement)?document.activeElement:null,id=a?.id,sel=a&&a.matches('textarea,input[type=text]')?[a.selectionStart,a.selectionEnd]:null,nt=$('#newtag',el)?.value,y=el.scrollTop,jobs=$('.jobResults',el)?.scrollTop;
 $$('audio,video',el).forEach(m=>m.pause());el.innerHTML=x;const log=$('#peer-log',el);if(log)log.scrollTop=log.scrollHeight;if(p==='co'){bindPlayer();filterJobs()}else if(p==='me')bindExplorer();last[p]=x;el.scrollTop=y;if(jobs&&$('.jobResults',el))$('.jobResults',el).scrollTop=jobs;if(nt&&$('#newtag',el))$('#newtag',el).value=nt;const f=id&&$('#'+CSS.escape(id),el);if(f){f.focus({preventScroll:true});if(sel&&f.setSelectionRange)f.setSelectionRange(...sel)}
 const key=p=='co'?[C.v,C.rid,C.sid,!!C.res,C.busy].join():p=='me'?[U.v,U.app,apps[U.app]?.step,apps[U.app]?.qi,U.fid,U.sid].join():'';if(views[p]&&views[p]!=key&&!matchMedia('(prefers-reduced-motion:reduce)').matches)($('.explorer #det',el)||$('main',el))?.animate([{opacity:.4},{opacity:1}],{duration:160,easing:'ease-out'});views[p]=key||'h';
-const li=$('.people',el),se=$('.people [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-4}tick()}
+const li=$('.people',el),se=$('.people [aria-pressed=true]',el);if(se)li.scrollLeft=se.offsetLeft-4}drawMaker();tick()}
 const go=h=>{sure=0;location.hash=h;
  if(rehearsing||h==='demo')return;
  if(h==='home'){U.join=C.join=null}
