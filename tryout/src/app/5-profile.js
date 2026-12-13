@@ -60,12 +60,21 @@ function careerPreferences(){
     ${me.cvText?`<div>${btn('readme',U.busy==='me'?'readingme':'careerAnalyze','line','',U.busy)}<p class="hint">${t('cvHint')}</p></div>`:''}
   </section>`;
 }
+function profileInvite(people){
+  return `<section class="profileInvite">
+    <div><h1>${t(people?'peopleForYou':'startCV')}</h1>
+      <p>${t(people?'profileEmpty':'profileLead')}</p>
+      ${btn('register','joinTryout','go')}
+    </div>
+    ${people?`<div class="peersArt" aria-hidden="true">${community.slice(0,6).map(peerPortrait).join('')}</div>`:'<div class="deskArt" aria-hidden="true"></div>'}
+  </section>`;
+}
 function professionalProfile(){
-  if(!me.registered)return top(t('profileEmpty'),'',btn('register','joinTryout','go'));
+  if(!me.registered)return profileInvite(false);
   const links=socialIcons(me.card);
   return `<div class="career">
     <header class="careerHero">
-      <div class="careerSky" aria-hidden="true">${clouds}${clouds}<i></i>${skyline}</div>
+      <div class="careerSky" aria-hidden="true"></div>
       <div class="careerIdentity">
         ${peerPortrait(me.card)}
         <div class="careerName"><h1>${esc(me.name)}</h1><p>${esc(me.career.title||me.card.headline||me.areas.map(t).join(' · '))}</p></div>

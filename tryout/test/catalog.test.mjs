@@ -35,3 +35,18 @@ test('different CVs get explainable recommendations prioritising their chosen fi
   const engineer=startupRoles.find(c=>c.type==='eng');
   assert.equal(matchRole(engineer,{areas:['sales'],tags:['ai'],hours:3}).s,0);
 });
+
+test('skill coverage counts distinct canonical tags and stays separate from ranking',()=>{
+  const profile={areas:['eng'],hours:1,tags:['AI','IA','SQL','api']};
+  const role={type:'eng',hours:2,tags:['ai','IA','sql','Testing','']};
+  const result=matchRole(role,profile);
+  assert.equal(result.percent,67);
+  assert.deepEqual(result.tags,['ai','sql']);
+  assert.deepEqual(result.missing,['testing']);
+  assert.equal(matchRole({...role,hours:1},{...profile,areas:[]}).percent,67);
+  assert.equal(matchRole({...role,tags:['AI','SQL']},profile).percent,100);
+  assert.equal(matchRole({...role,tags:['voz']},profile).percent,0);
+  assert.equal(matchRole({...role,tags:[]},profile).percent,null);
+  assert.equal(matchRole(role,{...profile,tags:[]}).percent,null);
+  for(const c of startupRoles)assert.ok(Number.isInteger(matchRole(c,profile).percent));
+});

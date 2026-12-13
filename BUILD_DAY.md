@@ -1,21 +1,21 @@
 # Tryout · Claude Community × Nova Hackathon
 
-**One question for the audience** — How would you spot a good product analyst before the first interview?
+**One question for the audience** — How would you spot a good AI product manager before the first interview?
 
 ## Five-minute presentation
 
-Use one tab. Run `npm run demo` in `tryout/` to build the [presentation kit](tryout/README.md). Open [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation in the kit. Use the fictional CV in the kit. The same application travels between both workspaces. This run uses temporary data, local verification and prepared media. It never contacts an employer.
+Use one tab. Run `npm run demo` in `tryout/` to build the [presentation kit](tryout/README.md). Open [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation in the kit. The same application travels between both workspaces. This run uses temporary data, local verification and prepared media. It never contacts an employer.
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00–0:35 | Upload `CV-Lucia-Vega.pdf` or choose Lucía's prepared CV. | A CV tells us where Lucía worked. We want to see how she would make a decision here. |
-| 0:35–1:15 | Review the skills found in her CV and the suggested Labhouse Product Data Analyst role. Open the challenge. | She works with SQL and experiments. An app team needs to decide whether to roll out a new welcome screen. |
-| 1:15–2:15 | Show the experiment, load the prepared submission and send it with the CV, memo and required video. | Activations rose from 24% to 29%. Paid subscriptions fell from 38 to 36. A new campaign could explain the difference. Lucía recommends another test by channel. |
-| 2:15–3:35 | Switch to the company. Play the short narrated walkthrough, inspect the memo and open the attached CV. | The hiring team can see the work and hear the reasoning behind it before deciding whom to meet. |
-| 3:35–4:25 | Invite Lucía to an interview. Send the proposed question about the next experiment. Switch back to Lucía and accept. | The first conversation starts with a concrete decision the candidate has already made. |
-| 4:25–5:00 | Leave the reply on screen. | The CV got Lucía to the right problem. Her work gave both people a reason to talk. |
+| 0:00–0:50 | As Prosper AI, show the Barcelona AI Product Manager job description. Click **Generate Tryout** and review the draft. | We can start with the job description, create a challenge manually or use an assistant via MCP. This demo uses a prepared exercise. |
+| 0:50–1:35 | Publish in the simulation. Upload your CV, paste its text or use the included sample and check your name. | The percentage shows how many of the six challenge keywords appear in my profile. I can see which ones are missing. |
+| 1:35–2:15 | Start the challenge and compare both visit types. | Would you expand voice reminders? For follow-ups, missed visits fall from 16% to 9%, at an extra 48 minutes of front desk work per 200 appointments. |
+| 2:15–3:15 | Load the prepared submission and send it with your CV, memo and required video. | I would test follow-ups only, with a stopping rule based on reception capacity. |
+| 3:15–4:25 | Review the submission as the company. Play the clip, inspect the memo and CV, and send the interview invitation. | We have a concrete trade-off to discuss before our first conversation. |
+| 4:25–5:00 | Return as the candidate and accept the invitation. | My résumé helped me find the role. My work gave the team a reason to talk. |
 
-To present your own video, choose **Add my video** instead of loading the sample, or use **Replace video** before submitting. Files must be playable and at most three minutes and 100 MB. If time is short, use the built-in CV and play only the first few seconds of the video. Restarting the guided demo resets just this run. Rehearse once offline with audio enabled. Labhouse and the other employers are not participants. The challenge, application and interview are fictional.
+To present your own video, choose **Add my video** instead of loading the sample, or use **Replace video** before submitting. Files must be playable and at most three minutes and 100 MB. If time is short, use the built-in CV and play only the first few seconds of the video. Restarting the guided demo resets just this run. Rehearse once offline with audio enabled. Prosper AI and the other employers are not participants. The challenge, application and interview are fictional.
 
 ## Optional questions after the pitch
 

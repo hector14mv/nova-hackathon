@@ -14,9 +14,9 @@ npm ci
 npm run dev
 ```
 
-Open [the five-minute demo](http://127.0.0.1:18432/#demo). Follow [Lucía's application](BUILD_DAY.md) from a fictional CV through a practical product decision to an interview invitation. No API key, account or camera is needed. The hiring team is simulated. Nothing is sent to Labhouse.
+Open [the five-minute demo](http://127.0.0.1:18432/#demo). Start as Prosper AI, generate a prepared challenge for an AI Product Manager, then switch to the [candidate journey](BUILD_DAY.md). Upload your résumé, see the skill match and send a fictional application. No API key, account or camera is needed. Nothing is sent to Prosper AI.
 
-For a presentation without Wi-Fi, run `npm run demo` in `tryout/`. Extract `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. The kit includes a [one-page speaker guide](tryout/src/demo/Guion-5-minutos.pdf), [CV](tryout/src/demo/CV-Lucia-Vega.pdf) and [decision memo](tryout/src/demo/Decision-Lucia-Vega.pdf). Use the built-in video or attach your own. Reload to rehearse again without affecting other profiles.
+For a presentation without Wi-Fi, run `npm run demo` in `tryout/`. Extract `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. The kit includes a [one-page speaker guide](tryout/src/demo/Guion-Prosper.pdf), [CV](tryout/src/demo/CV-Lucia-Vega.pdf) and [decision memo](tryout/src/demo/Decision-Prosper-es.pdf). Use the built-in video or attach your own. Reload to rehearse again without affecting other profiles.
 
 ## Explore the full product
 

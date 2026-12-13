@@ -12,7 +12,7 @@ const html=read('public/index.html').toString('utf8')
 if(!html.includes('data-guided>'))throw Error('Missing guided demo entry');
 const pack=[
   {path:'Tryout.html',text:html},
-  ...['Guion-5-minutos.pdf','CV-Lucia-Vega.pdf','Decision-Lucia-Vega.pdf'].map(path=>({path,bytes:read('src/demo/'+path)}))
+  ...['Guion-Prosper.pdf','CV-Lucia-Vega.pdf','Decision-Prosper-es.pdf'].map(path=>({path,bytes:read('src/demo/'+path)}))
 ];
 mkdirSync(out,{recursive:true});
 for(const f of pack)writeFileSync(new URL(f.path,out),f.bytes??f.text);

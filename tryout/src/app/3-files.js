@@ -11,10 +11,38 @@ async function matchesCV(file){
   const bytes=new Uint8Array(await file.arrayBuffer());
   return source.every((b,i)=>b===bytes[i]);
 }
-const lib=src=>new Promise((ok,ko)=>{if($(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.append(s)});
-const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
-async function readFile(f){if(f.size>8e6)throw Error('size');const n=f.name.toLowerCase();let x='';
-if(n.endsWith('.pdf')){if(await matchesCV(f))return rehearsalDocs.text.trim();await lib(CDN+'pdf.js/3.11.174/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;for(let i=1;i<=Math.min(d.numPages,8);i++){const c=await(await d.getPage(i)).getTextContent();x+=c.items.map(k=>k.str+(k.hasEOL?'\n':'')).join('')+'\n'}}
-else if(n.endsWith('.docx')){await lib(CDN+'mammoth/1.8.0/mammoth.browser.min.js');x=(await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value}
-else if(/\.(txt|md|markdown|rtf)$/.test(n)||f.type.startsWith('text/'))x=await f.text();
-x=x.replace(/\n{3,}/g,'\n\n').trim();if(x.length<20)throw Error('empty');return x.slice(0,9000)}
+const documentReaders=/*DOCUMENT_READERS*/{};
+const readerUrls=new Map();
+async function readerUrl(key){
+  if(!readerUrls.has(key)){
+    const bytes=Uint8Array.from(atob(documentReaders[key]),c=>c.charCodeAt(0));
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const source=await new Response(stream).arrayBuffer();
+    readerUrls.set(key,URL.createObjectURL(new Blob([source],{type:'text/javascript'})));
+  }
+  return readerUrls.get(key);
+}
+async function readFile(f){
+  if(f.size>8e6)throw Error('size');
+  const n=f.name.toLowerCase();
+  let x='';
+  if(n.endsWith('.pdf')){
+    if(await matchesCV(f))return rehearsalDocs.text.trim();
+    const pdf=await import(await readerUrl('pdf'));
+    pdf.GlobalWorkerOptions.workerSrc=await readerUrl('worker');
+    const task=pdf.getDocument({data:await f.arrayBuffer(),isEvalSupported:false});
+    try{
+      const doc=await task.promise;
+      for(let i=1;i<=Math.min(doc.numPages,8);i++){
+        const content=await(await doc.getPage(i)).getTextContent();
+        x+=content.items.map(k=>k.str+(k.hasEOL?'\n':'')).join('')+'\n';
+      }
+    }finally{await task.destroy()}
+  }else if(n.endsWith('.docx')){
+    await import(await readerUrl('docx'));
+    x=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+  }else if(/\.(txt|md|markdown|rtf)$/.test(n)||f.type.startsWith('text/'))x=await f.text();
+  x=x.replace(/\n{3,}/g,'\n\n').trim();
+  if(x.length<20)throw Error('empty');
+  return x.slice(0,9000);
+}

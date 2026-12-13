@@ -7,37 +7,47 @@ function canSave(){return dl||!window.claude}
 async function save(name,data){if(dl){try{await dl.save({filename:name,data})}catch(e){console.warn('save',e?.code);if(e?.code!='declined'){C.msg=U.msg='nosave';draw()}}return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 const zipName=(c,k)=>`${slug(L(c.title))}${k}.zip`,shown=p=>p=='co'?(C.v=='new'?C.res:by(C.rid)):by(U.app||U.fid);
 const themeRoot=document.documentElement;
-const themeMedia=matchMedia('(prefers-color-scheme:dark)');
-const setTheme=value=>themeRoot.dataset.theme=choice(value,['light','dark'],themeMedia.matches?'dark':'light');
-setTheme(load('tryout-theme',''));
-themeMedia.onchange=()=>{setTheme(load('tryout-theme',''));draw()};
+const setTheme=value=>themeRoot.dataset.theme=choice(value,['light','dark'],'dark');
+setTheme(load('tryout-theme','dark'));
 function themeSwitch(){
   const night=themeRoot.dataset.theme==='dark',label=t(night?'dayMode':'night');
   return `<button class="themeSwitch" data-theme-toggle role="switch" aria-checked="${night}" aria-label="${t('night')}" title="${label}"><svg aria-hidden="true" viewBox="0 0 24 24">${night?'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>':'<path d="M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z"/>'}</svg></button>`;
 }
 const startPage=()=>`
   <div class="doors">
-    <div class="sky">${clouds.repeat(4)}${skyline}</div>
     <header>
-      <label class="workspace">${t('workspace')}<select id="ws">${teams().map(x=>`<option ${x===C.ws?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
-      ${themeSwitch()}<button id="rst"  data-rst><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7" /></svg>${t(sure===2?'networkFail':sure?'rst2':'rst')}</button>
-      <button data-lang="${lang=='es'?'en':'es'}" id="lg"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>${lang=='es'?'English':'Español'}</button>
+      ${wordmark}
+      <div class="homeTools">
+        ${themeSwitch()}
+        <button data-lang="${lang=='es'?'en':'es'}" id="lg">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+          ${lang=='es'?'English':'Español'}
+        </button>
+      </div>
     </header>
     <main>
-      <div class="title">${wordmark}</div>
-      <h1>${t('lh')}</h1>
+      <h1>${t('lh').split('|').map(line=>`<span>${line}</span>`).join(' ')}</h1>
+      <p>${t('homeLead')}</p>
       <div class="choose">
-        ${[['co','company',office],['me','candidate',player]].map(([k,route,icon])=>`
-          <section class="half">
-            ${icon}
-            <h2>${t('p'+k)}</h2>
-            <p>${t('l'+k)}</p>
-            <button id="in${k}" data-go="${route}">${t('in'+k)}<svg aria-hidden="true" viewBox="0 0 12 10"><path fill="currentColor" d="M0 4h8V2H6V0h2v2h2v2h2v2h-2v2H8v2H6V8h2V6H0Z"/></svg></button>
-          </section>`).join('')}
+        ${[['me','candidate'],['co','company']].map(([k,route])=>`
+          <button id="in${k}" data-go="${route}">${t('in'+k)}
+            <svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </button>`).join('')}
       </div>
       <button id="shortDemo" data-go="demo">${icon('play')}${t('guidedDemo')}</button>
-      <button id="both" data-go="both"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>${t('both')}</button>
     </main>
+    <div class="courtPhoto" aria-hidden="true">
+      <svg viewBox="0 0 480 320" fill="none" stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M304 169Q352 155 344 108T305 85Q292 103 313 103T353 54" stroke-dasharray="5 6"/>
+        <path d="M341 61l13-11 5 16"/>
+        <path d="M257 167c2-29 46-29 47 2 1 32-48 34-48 0 0-19 22-29 38-20"/>
+      </svg>
+    </div>
+    <footer>
+      <label class="workspace">${t('workspace')}<select id="ws">${teams().map(x=>`<option ${x===C.ws?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
+      <button id="both" data-go="both"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M12 4v16"/></svg>${t('both')}</button>
+      <button id="rst" data-rst>${icon('refresh')}${t(sure===2?'networkFail':sure?'rst2':'rst')}</button>
+    </footer>
   </div>`;
 const P={home:$('#home'),co:$('#co'),me:$('#me')},HTML={home:startPage,co:()=>rehearsing?pitchPage():coHtml(),me:()=>rehearsing?pitchPage():meHtml()};
 let sure=0,route='home';const last={},views={};

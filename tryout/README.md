@@ -2,12 +2,12 @@
 
 ## Present in five minutes
 
-From this directory, run `npm run demo`. Unzip `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. For the local web version use [#demo](http://127.0.0.1:18432/#demo) or the five-minute button on the landing page. Read the [timed walkthrough](../BUILD_DAY.md) and [Spanish speaker sheet](src/demo/Guion-5-minutos.pdf).
+From this directory, run `npm run demo`. Unzip `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. For the local web version use [#demo](http://127.0.0.1:18432/#demo) or the five-minute button on the landing page. Read the [timed walkthrough](../BUILD_DAY.md) and [Spanish speaker sheet](src/demo/Guion-Prosper.pdf).
 
-1. Upload [Lucía's fictional CV](src/demo/CV-Lucia-Vega.pdf) or use the included copy. This route accepts the exact sample PDF only. Its text was extracted in advance for offline use. The regular sign-up accepts other CVs.
-2. Review the matching skills and start the Labhouse Product Data Analyst challenge. Identity verification is simulated. Opening and problem are fixed for the presentation.
-3. Load the sample [memo](src/demo/Decision-Lucia-Vega.pdf) and narrated clip, or choose **Add my video** to pair your own clip with the memo. Replacing the clip still runs the standard video checks. Click **Submit application**.
-4. Switch to the employer, play the video, inspect the attachment, open the résumé and send the proposed interview invitation. Return as Lucía and reply.
+1. Start as Prosper AI. Generate a Tryout from the prepared Barcelona AI Product Manager description, review the exercise and publish it inside this session. The loading sequence reveals a fixed draft. The regular company workspace also supports manual authoring and MCP drafts.
+2. Upload a résumé or paste its text. PDF.js and Mammoth are bundled for offline reading. Use a text-based PDF or DOCX, plain text or [Lucía's cached sample PDF](src/demo/CV-Lucia-Vega.pdf). Check your name and matching skills. The percentage counts distinct challenge keywords detected in the profile, including incidental mentions, rounded to the nearest integer. It is independent of recommendation order and is hidden when skills are unavailable.
+3. Start the challenge with simulated verification. Load the sample [memo](src/demo/Decision-Prosper-es.pdf) and narrated clip, or choose **Add my video** to pair your clip with the memo. Click **Submit application**.
+4. Switch to the employer, play the video, inspect the attachment, open the résumé and send the proposed interview invitation. Return as the candidate and reply.
 
 This walkthrough runs entirely in memory. It uses the same submission, file checks, review and messaging logic as the rest of the product. Reload or restart to clear this run, including any custom clip. The four portable files contain no custom recordings. A normal workspace reset is a separate action that clears saved local data.
 
@@ -23,7 +23,7 @@ This walkthrough runs entirely in memory. It uses the same submission, file chec
 
 The local demo profile starts with five finished cases in **Submissions**. **Show examples** is also available in **Portfolio**. Candidates who register with their own CV start with these examples off. Switching them on or off does not change application records, published jobs, hiring counts or saved projects. Each example includes a narrated clip with a transcript, a ZIP, a decision, a lesson and fictional feedback. The original opening stays available. A case becomes a saved project only after the candidate explicitly saves a copy.
 
-The sample text and data are in `src/app/3-completed.js`. The ten clips under `src/case-media` use the original portfolio artwork and local synthetic voices. The checked-in files work offline. To regenerate them on macOS, install Chrome and FFmpeg with ffprobe, enable the Mónica and Samantha voices, and run `node scripts/render-cases.mjs` before rebuilding.
+The sample text and data are in `src/app/3-completed.js`. The ten portfolio clips under `src/case-media` use the original portfolio artwork and local synthetic voices. The checked-in files work offline. To regenerate them on macOS, install Chrome and FFmpeg with ffprobe, enable the Mónica and Samantha voices, and run `node scripts/render-cases.mjs` before rebuilding.
 
 ## Registration and people
 

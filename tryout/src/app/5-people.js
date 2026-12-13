@@ -131,7 +131,7 @@ function directory(matches,tab){
   </section>`;
 }
 function networkView(){
-  if(!me.registered)return top(t('peopleForYou'),t('profileEmpty'),btn('register','joinTryout','go'));
+  if(!me.registered)return profileInvite(true);
   const allPeople=connections(me.card);
   const group=status=>allPeople.filter(x=>relation(x.person.id)?.status===status);
   const received=group('received'),sent=group('sent'),friends=group('connected');

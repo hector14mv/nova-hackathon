@@ -9,7 +9,7 @@
 .caseIntro{color:var(--soft);margin:-4px 0 18px;font-size:15px}
 #me .sampleListing .byline .ic{margin-left:auto}
 #me .sampleListing .byline em{background:var(--field);color:var(--soft);font-size:11px;padding:3px 7px;font-style:normal;border-radius:6px}
-#me .sampleListing[aria-pressed=true] .byline em{background:var(--paper)}
+#me .sampleListing[aria-pressed=true] .byline em{background:var(--sun);color:var(--night)}
 .sampleSheet .caseTop,.caseMeta{justify-content:space-between}
 #me .caseMeta small{font-size:13px;font-weight:550;margin:0}
 #me .caseMeta{margin-top:7px;gap:5px}

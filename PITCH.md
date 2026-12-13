@@ -14,44 +14,42 @@ Use this version when the slides and demo share five minutes. It follows the sam
    npm run demo
    ```
 
-2. Extract `tryout/demo/Tryout-demo.zip`. Open the extracted `Tryout.html` in Chrome, select English and open the guided demo. Check audio and rehearse offline through the accepted invitation. Restart before presenting. Keep the demo open next to the slides. Reloading clears the run.
-3. Use the built-in [CV](tryout/src/demo/CV-Lucia-Vega.pdf), [decision memo](tryout/src/demo/Decision-Lucia-Vega.pdf) and video. The guided upload expects that exact CV. The case and interview are fictional. Labhouse is not a partner. No live API key is needed.
-4. If two people present, let one speak while the other drives the same laptop. Agree on “Let's meet Lucía” as the switch cue. If slides are unavailable, open on Lucía's CV and use the same spoken lines.
+2. Extract `tryout/demo/Tryout-demo.zip`. Open the extracted `Tryout.html` in Chrome, select English in the guided demo. Check audio and rehearse offline through the accepted invitation. Restart before presenting. Keep the demo open next to the slides. Reloading clears the run.
+3. Prepare your résumé or use the [sample](tryout/src/demo/CV-Lucia-Vega.pdf). The offline kit also reads text-based PDFs and DOCX files. Have the [decision memo](tryout/src/demo/Decision-Prosper-en.pdf) ready. The exercise, generation and interview are simulated. Prosper AI is not a partner.
+4. For two presenters, agree on “Let’s write the challenge” as the cue to switch to the product. Use the same laptop for both roles.
 
 ## Stage script
 
 ### 0:00–0:35 | Problem
 
-**On screen:** Tryout yellow bib on blue. *Would you hire Lucía?*
+**On screen** — *Would you hire me?*
 
-> You're hiring your first product analyst. Lucía knows SQL and has worked on experiments. Would you hire her? What would you want to see before you decide?
+> You're looking for an AI Product Manager. My CV says I’ve run experiments. Would you trust me to decide whether to roll out an AI agent to a second clinic?
 >
-> Lucía has a problem too. She doesn't know anyone on your team. How does she get you to reply?
-
-Pause for a beat. Keep the same two people throughout.
+> I don’t know anyone on your team. How can I show you what I’d do?
 
 ### 0:35–0:55 | Users
 
-**On screen:** Two bibs. *Startup founder hiring an analyst* and *Lucía Vega, product analyst looking for an introduction*.
+**On screen** — *A founder hiring a product manager. A candidate looking for an introduction.*
 
-> We're starting with small startups in Spain where the founder still does the hiring. The founder needs to see how someone thinks. Lucía needs a way to show it, even without a referral.
+> We're starting with small startups in Spain where the founder still does the hiring. The founder needs to see how someone thinks. I need a way to show it, even without a referral.
 
 ### 0:55–1:10 | Product
 
-**On screen:** *What if your work was your introduction?*
+**On screen** — *What if your work was your introduction?*
 
-> Tryout turns a job description into a short challenge. Candidates explain their decisions. The hiring team can start a conversation about the work. Let's meet Lucía.
+> Tryout turns a job description into a short challenge. Candidates explain their decisions. The hiring team can start a conversation about the work. Let’s write the challenge.
 
 ### 1:10–3:40 | Live demo
 
 | Clock | Operator | Speaker |
 | --- | --- | --- |
-| 1:10–1:35 | Choose the prepared CV. Show the matched skills and open the Labhouse Product Data Analyst challenge. | “This is a fictional application. Lucía's experience with SQL and experiments brings her to a question this team needs to answer.” |
-| 1:35–2:00 | Show the welcome screen experiment. Pause for a show of hands. | “Each version had a thousand installs. Activation went from 24% to 29%. Paid subscriptions went from 38 to 36. Hands up if you'd ship the new screen.” |
-| 2:00–2:25 | Load the prepared memo and clip. Submit the application. | “Lucía would wait. A new campaign brought in 65% of the new version's traffic. She wants to compare the screens separately for paid and organic visitors.” |
-| 2:25–2:55 | Switch to the employer. Play a few seconds of the video, pause it and open the memo. | “Here's what caught my attention. She spotted a possible explanation for the numbers and designed a way to test it.” |
-| 2:55–3:20 | Send the proposed interview invitation with the question about the next experiment. | “I already know what I want to ask her. How would she set up that second test?” |
-| 3:20–3:40 | Return as Lucía. Accept and leave her reply on screen. | “Two minutes ago, these people were strangers. Now they have something meaningful to talk about.” |
+| 1:10–1:35 | Show the role, click **Generate Tryout** and review the draft. | “I’m playing the hiring team at Prosper AI. I can start from the job description, write the challenge manually or use an assistant via MCP. Here’s a prepared example.” |
+| 1:35–2:00 | Publish inside the simulation. Upload your CV and check the match. | “Now I’m applying. This percentage tells me how many of the six keywords appear on my résumé.” |
+| 2:00–2:25 | Start the challenge and show the pilot results. | “Missed follow-ups went from 16% to 9%. First visits got slightly worse. Would you expand the calls?” |
+| 2:25–2:50 | Load and submit the example, then switch to the employer. | “I’d expand follow-ups only and set a limit on extra work at reception. Here’s my decision and a short explanation.” |
+| 2:50–3:20 | Play the clip. Open the CV and invite the candidate. | “As the hiring team, I have a question. How would you set that limit?” |
+| 3:20–3:40 | Return as the candidate and accept. | “Two minutes ago, these people were strangers. Now they have something meaningful to talk about.” |
 
 **If you run late**, skip video playback and opening the CV again. Keep the video attached. Protect the invitation and reply. If the browser fails, open the extracted memo, ask the audience for its decision and describe the remaining steps as a walkthrough.
 
@@ -79,14 +77,14 @@ Keep the blue court, yellow bib and bold type. Use one sentence or decision per 
 | --- | --- |
 | 1. Cover | Combine with the problem. Remove the three blocks on the right and “Get met”. |
 | 2. Problem | Keep one human tension. Drop blanket claims about AI writing every CV and guaranteed replies. |
-| 3. Users | Replace the lists of job titles and career stages with the founder and Lucía. |
+| 3. Users | Replace the lists of job titles and career stages with the founder and the applicant. |
 | 4. Map | Remove the six-step diagram and small AI labels. Use the product question as the transition into the live case. |
 | 5. Business | Lead with the proposed payer and unit. Keep “Sourcing finds the people. Tryout shows how they work.” for a Nova follow-up. |
 | 6. Next steps | Remove the feature wishlist, “Tonight” and the placeholder link. Ask for one real opening from each pilot team. |
 
 ## Jury questions and evidence
 
-- **Why networking?** The submission gives a stranger a concrete reason to reply. Point to the actual question and Lucía's answer. The interview invitation is the payoff.
+- **Why networking?** The submission gives a stranger a concrete reason to reply. Point to the actual question and the candidate’s answer. The interview invitation is the payoff.
 - **What did the Nova data change?** In the simulated kit, R023 (CTO, P25) describes relying on trusted introductions and rarely answering cold messages. That suggests a question for the pilot. Would a relevant work sample earn a response without a referral? The kit's 200 responses are simulated. Do not present them as customer interviews or market validation. If possible, ask a founder in the room what made them reply to the last stranger they interviewed.
 - **What does Claude do?** In the [full app](tryout/README.md), it can draft a challenge from a job posting and suggest evidence and an interview question from written work and skills. The guided run uses prepared materials and local matching. Show a live model call only if tested and available. The hiring team decides whom to invite.
 - **Could AI do the work?** Ask the candidate to explain a trade-off and adapt the plan to a new constraint. Video and follow-up questions give the interviewer more evidence. They cannot prove authorship.

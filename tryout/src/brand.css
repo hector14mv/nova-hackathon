@@ -1,0 +1,80 @@
+/* The two photographs are embedded once, including in the offline presentation. */
+:root{--court-photo:/*court*/;--desk-photo:/*desk*/}
+.wordmark{
+  display:inline-flex;align-items:center;gap:.18em;color:var(--sun);white-space:nowrap;
+  font:italic 900 25px/1 "Arial Black","Helvetica Neue",Arial,sans-serif;letter-spacing:-.065em;
+}
+.wordmark svg{width:1.13em;flex:none}
+.doors{
+  --gutter:clamp(24px,6vw,148px);
+  display:grid;grid-template:"head head" auto "main photo" 1fr "foot foot" auto / 52% 48%;
+  position:relative;min-height:100dvh;color:var(--chalk);background:var(--blue);
+}
+.doors :is(header,footer),.homeTools,.doors button,.workspace,.choose{display:flex;align-items:center}
+.doors header{grid-area:head;justify-content:space-between;padding:clamp(22px,4vh,58px) var(--gutter) 0;z-index:1}
+.doors .wordmark{font-size:clamp(32px,3vw,54px)}
+.doors button{gap:10px;background:transparent;color:inherit;justify-content:center;padding:0 12px;font-weight:700}
+.homeTools{background:var(--night);padding:3px 7px;border-radius:32px;border:1px solid #ffffff36}
+.homeTools .themeSwitch{padding:0}
+.homeTools #lg{font-size:14px;padding-right:15px}
+.homeTools #lg:before{content:"";height:18px;border-left:1px solid #ffffff59;margin-right:5px}
+.doors main{align-self:center;z-index:1;margin:clamp(24px,4vh,74px) 0 clamp(24px,4vh,74px) var(--gutter)}
+.doors h1{font-size:clamp(54px,min(6.5vw,11vh),154px);line-height:.96;letter-spacing:-.048em;font-weight:800}
+.doors h1 span{display:block;width:fit-content;position:relative}
+.doors h1 span:last-child:after{
+  content:"";position:absolute;top:102%;inset-inline:1% -2%;height:.18em;
+  background:var(--sun);clip-path:polygon(0 53%,18% 21%,42% 6%,68% 3%,92% 20%,100% 38%,91% 37%,96% 55%,70% 41%,41% 47%,17% 69%,1% 100%,4% 76%);
+}
+.doors main p{margin:clamp(34px,4.7vh,76px) 0 clamp(26px,4vh,56px);font-size:clamp(18px,1.45vw,28px);line-height:1.45;max-width:min(38vw,42ch);letter-spacing:-.016em}
+.choose{gap:14px}
+.choose button{gap:clamp(16px,2.1vw,48px);font-size:clamp(16px,1.2vw,22px);min-height:clamp(56px,4.4vw,82px);padding:0 clamp(18px,1.8vw,40px);border:1.5px solid var(--chalk);border-radius:8px;letter-spacing:-.02em}
+.choose #inme{background:var(--sun);color:var(--night);border-color:var(--sun)}
+.choose .ic{width:1.3em;height:1.3em;transition:transform .18s var(--ease)}
+.doors #shortDemo{padding:0;margin-top:clamp(16px,3vh,42px);gap:12px}
+#shortDemo .ic{width:32px;height:32px;border:1.5px solid;border-radius:50%;padding:7px;fill:currentColor}
+.courtPhoto{grid-area:1/2/3/3;margin-left:-12%;container-type:size;position:relative;overflow:hidden;clip-path:polygon(19% 0,100% 0,100% 100%,0 100%)}
+.courtPhoto svg{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:none;
+  width:max(150cqh,136cqw);background:var(--court-photo) center/cover;
+}
+.doors footer{grid-area:foot;flex-wrap:wrap;gap:8px 26px;background:var(--night);padding:18px var(--gutter);font-size:15px;border-top:1px solid #ffffff26}
+.workspace{gap:14px;margin:0 auto 0 0;color:#d9e2ff;font-weight:500}
+.workspace select{width:auto;max-width:230px;color:var(--chalk);background:#ffffff0d;border:1px solid #ffffff52;cursor:pointer;font-size:15px;font-weight:700;color-scheme:dark}
+.workspace option{background:var(--night)}
+.doors footer button{padding-inline:0}
+.doors footer .ic{width:18px}
+#rst{color:#d9e2ff;font-weight:500}
+@media(hover:hover){
+  .choose button:hover .ic{transform:translateX(4px)}
+  .choose #inco:hover{background:#ffffff20}
+  .doors :is(#shortDemo,#lg,#both,#rst,.themeSwitch):hover{color:var(--sun)}
+}
+@media(max-width:1030px){
+  .doors{--gutter:4vw}
+  .choose{gap:10px}
+  .choose button{gap:10px;padding:0 14px}
+}
+@media(max-width:899px){
+  .doors{grid-template:"head" auto "main" auto "photo" 1fr "foot" auto / 1fr;--gutter:6vw}
+  .doors header{padding-top:16px}
+  .doors .wordmark{font-size:29px}
+  .homeTools{padding:0;border:0;background:transparent}
+  .homeTools #lg{padding:0;gap:7px}
+  .homeTools #lg .ic{display:none}
+  .doors main{margin:30px var(--gutter) 0}
+  .doors h1{font-size:min(12.8vw,82px)}
+  .doors main p{max-width:43ch;font-size:17px;margin:24px 0 20px}
+  .choose{max-width:480px}
+  .choose button{flex:1;padding:0 5px;font-size:clamp(14px,3.8vw,17px);min-height:50px;gap:6px}
+  .doors #shortDemo{margin:10px 0 0;font-size:15px}
+  #shortDemo .ic{width:26px;height:26px;padding:5px}
+  .courtPhoto{grid-area:photo;min-height:clamp(200px,55vw,350px);margin:-12px 0 0;clip-path:polygon(0 20%,100% 0,100% 100%,0 100%)}
+  .courtPhoto svg{width:max(150cqh,110cqw);top:50%}
+  .doors footer{gap:8px 16px;padding:12px var(--gutter);justify-content:space-between;font-size:14px}
+  .workspace{font-size:14px;gap:8px}
+  .workspace select{max-width:41vw;font-size:14px;padding-inline:8px}
+}
+@media(max-width:560px){
+  .workspace{width:100%;justify-content:space-between}
+  .doors #rst{margin:auto}
+}

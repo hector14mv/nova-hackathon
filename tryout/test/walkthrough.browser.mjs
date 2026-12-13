@@ -1,10 +1,21 @@
 import assert from 'node:assert/strict';
+import { zip } from '../src/engine.js';
 import { readFileSync } from 'node:fs';
 
 const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
 const cv=read('demo/CV-Lucia-Vega.pdf');
-const memo=read('demo/Decision-Lucia-Vega.pdf');
+const memo=read('demo/Decision-Prosper-es.pdf');
 const custom=read('case-media/discovery-es.mp4');
+
+function docxProfile(){
+  const body=['Alex Alba','AI Product Manager','SQL, analytics, voice, health, experiments']
+    .map(line=>`<w:p><w:r><w:t>${line}</w:t></w:r></w:p>`).join('');
+  const buffer=Buffer.from(zip([{
+    path:'word/document.xml',
+    text:`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`
+  }]));
+  return {name:'profile.docx',mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',buffer};
+}
 
 // Exercise the presentation from the public controls, with no camera or hosted services.
 export async function checkWalkthrough(open){
@@ -17,11 +28,21 @@ export async function checkWalkthrough(open){
     assert.ok(box.y>=0&&box.y+box.height<=page.viewportSize().height+1,selector+' must be above the fold');
     assert.equal(await page.locator('.pane:visible').evaluate(e=>e.scrollWidth-e.clientWidth),0);
   }
+  async function launch(){
+    await visible(action('generate'));
+    assert.match(await page.innerText('.pitchBrief'),/Prosper AI[\s\S]*AI Product Manager/);
+    await click('generate');
+    await page.waitForSelector('.pitchBuild [role=status]');
+    assert.equal(await page.locator(action('publish')).count(),0);
+    await visible(action('publish'));
+    assert.match(await page.innerText('.pitchBuild'),/recordatorio|reminder/);
+    await click('publish');
+  }
   const state=()=>page.evaluate(()=>JSON.stringify({...localStorage}));
   const uploaded=async selector=>Buffer.from(await page.locator(selector).evaluate(async el=>
     Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer()))));
   const requests=[];
-  page.on('request',req=>{if(req.url().includes('/api/'))requests.push(req.url())});
+  page.on('request',req=>{if(req.url().includes('/api/')||req.url().startsWith('https:'))requests.push(req.url())});
   await page.setViewportSize({width:1366,height:768});
   await page.evaluate(()=>{
     localStorage.setItem('tryout-me',JSON.stringify({name:'Existing profile',id:'existing',registered:true}));
@@ -33,6 +54,7 @@ export async function checkWalkthrough(open){
   });
   const before=await state();
   await page.reload();
+  await launch();
   await visible(action('sample'));
   assert.doesNotMatch(await page.innerText('body'),/Existing profile/);
   const [pdf]=await Promise.all([page.waitForEvent('download'),click('download')]);
@@ -43,16 +65,16 @@ export async function checkWalkthrough(open){
   assert.equal(await page.locator(action('start')).count(),0);
   await page.setInputFiles('#pitch-cv',{...input,buffer:cv});
   await visible(action('start'));
-  assert.match(await page.innerText('.pitchPerson'),/Lucía Vega/);
+  assert.equal(await page.inputValue('#pitch-name'),'Lucía Vega');
   assert.match(await page.innerText('.pitchMatches'),/SQL/);
-  assert.match(await page.innerText('.pitchMatchJob'),/Labhouse/);
+  assert.match(await page.innerText('.pitchMatchJob'),/Prosper AI/);
   assert.doesNotMatch(await page.innerText('.pitchMatchJob'),/65 %|1\.000|290/);
   await click('start');
   await visible(action('prepare'));
-  assert.match(await page.innerText('.pitchExperiment'),/290/);
+  assert.match(await page.innerText('.pitchExperiment'),/32 \/ 200/);
   await click('prepare');
   await visible(action('send')+':enabled');
-  assert.deepEqual(await uploaded('#me .pitch video'),read('case-media/activation-es.mp4'));
+  assert.deepEqual(await uploaded('#me .pitch video'),read('case-media/prosper-es.mp4'));
   await page.setInputFiles('#pitch-video',{name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.from('bad')});
   await page.waitForSelector('#me [role=alert]');
   assert.ok(await page.isDisabled(action('send')),'a rejected replacement must not silently submit the sample');
@@ -68,7 +90,7 @@ export async function checkWalkthrough(open){
   assert.deepEqual(readFileSync(await result.path()),memo);
   await page.click('#section-resume');
   assert.match(await page.innerText('#co .resume'),/Faro Lectura/);
-  assert.match(await page.innerText('#co .pitchResponse'),/65 %/);
+  assert.match(await page.innerText('#co .pitchResponse'),/dieciséis/);
   await page.click('#meet');await visible('#reply');
   await page.fill('#cotxt','Lucía, can we compare the acquisition channels?');
   await page.click('#reply');await visible(action('candidate'));await click('candidate');
@@ -78,20 +100,42 @@ export async function checkWalkthrough(open){
   assert.match(await page.innerText('#me .thread'),/cohort breakdown/);
   assert.equal(await page.innerText('#me .pitchInbox h1'),'Entrevista aceptada');
   await page.click('.pitchInbox [data-pitch=restart]');
+  await launch();
   await visible(action('sample'));
   assert.equal(await state(),before);
   assert.deepEqual(await page.evaluate(()=>indexedDB.databases()),[]);
   assert.deepEqual(requests,[]);
   await page.click('#me [data-lang=en]');
   await page.click('#me .themeSwitch');
-  await click('sample');await click('start');
+  const own=docxProfile();
+  await page.setInputFiles('#pitch-cv',own);
+  await visible(action('start'));
+  assert.equal(await page.inputValue('#pitch-name'),'Alex Alba');
+  assert.match(await page.innerText('.pitchMatches'),/100% match/);
+  await click('start');
   await page.setInputFiles('#pitch-video',{name:'another.mp4',mimeType:'video/mp4',buffer:custom});
   await page.waitForSelector(action('send')+':enabled');
   await click('send');await click('review');
   assert.deepEqual(await uploaded('#co video'),custom);
+  await page.click('#section-resume');
+  assert.match(await page.innerText('#co .resume'),/Alex Alba/);
+  const [cvDownload]=await Promise.all([page.waitForEvent('download'),click('download')]);
+  assert.deepEqual(readFileSync(await cvDownload.path()),own.buffer);
   await page.click('#co #meet');await page.click('#co #reply');
   await click('candidate');await click('accept');
   assert.equal(await page.innerText('#me .pitchInbox h1'),'Interview accepted');
+  assert.equal(await state(),before);
+  assert.deepEqual(requests,[]);
+  await click('restart');
+  await launch();
+  const document=await page.context().browser().newPage();
+  await document.setContent('<h1>Alex Alba</h1><p>AI Product Manager</p><p>SQL, voice, health, experiments</p>');
+  const buffer=await document.pdf();
+  await document.close();
+  await page.setInputFiles('#pitch-cv',{...input,buffer});
+  await visible(action('start'));
+  assert.equal(await page.inputValue('#pitch-name'),'Alex Alba');
+  assert.match(await page.innerText('.pitchMatches'),/83%/);
   assert.equal(await state(),before);
   assert.deepEqual(requests,[]);
   await page.close();

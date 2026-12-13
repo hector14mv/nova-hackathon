@@ -43,7 +43,7 @@ function localProfile(value){
 function profileResult(){
   const matches=ranked().filter(x=>x.s>0);
   return `<div class="recommend" role="status"><b>${matches.length?matches.length+' '+t(matches.length===1?'cvOne':'cvCount'):t('cvNone')}</b>
-    ${matches.slice(0,3).map(({c,tags})=>`<button data-a="pick" data-v="${c.id}">${companyMark(c)}<span>${who(c)} · ${esc(placeOf(c))}<small>${esc(tags.map(tagL).join(', ')||t(c.type))}</small></span></button>`).join('')}</div>`;
+    ${matches.slice(0,3).map(fit=>{const {c,tags}=fit;return `<button data-a="pick" data-v="${c.id}">${companyMark(c)}<span>${who(c)} · ${esc(placeOf(c))}<small>${esc(tags.map(tagL).join(', ')||t(c.type))}</small></span>${matchBadge(fit)}</button>`}).join('')}</div>`;
 }
 const ranked=()=>roles().filter(c=>!c.off).map(c=>matchRole(c,me)).sort((a,z)=>z.s-a.s);
 const date=s=>new Date(s.at+(by(s.role)?.days||7)*DAY).toLocaleDateString(lang=='es'?'es-ES':'en-GB',{day:'numeric',month:'long'});
@@ -56,7 +56,8 @@ function listing(c,selected,submission,match){
   return `<button id="${submission?'m':'f'}${id}" data-a="${submission?'openm':'pick'}" data-v="${id}" ${press(selected)} class="listing">
     <span class="byline">${companyMark(c)}${esc(c.co)}${fresh?`<em>${t('fresh')}</em>`:''}${submission?icon('next'):''}</span>
     <b>${esc(title)}</b>
-    ${match?.s?`<small class="matchReasons">${icon('spark')}${esc([...(match.ar?[t(c.type)]:[]),...match.tags.map(tagL)].slice(0,3).join(' · '))}</small>`:''}
+    ${matchBadge(match)}
+    ${U.rec===1&&match?.s?`<small class="matchReasons">${icon('spark')}${esc([...(match.ar?[t(c.type)]:[]),...match.tags.map(tagL)].slice(0,3).join(' · '))}</small>`:''}
     ${!submission&&c.id==='bcn'?voiceArt:''}
     ${!submission?`<small>${t(settings(c).kind)} · ${t(settings(c).deadline)}</small>`:''}
     ${!submission&&all('subs')[sidOf(c.id)]?`<small>${t('seemine')}</small>`:''}
@@ -77,10 +78,10 @@ const VU={
 feed:discover,portfolio:renderPortfolio,
 mine(){const l=candidateHistory(),w=Object.keys(apps).filter(id=>!apps[id].done&&by(id)&&!by(id).off&&!all('subs')[sidOf(id)]);if(!l.length&&!w.length)return top(t('timeline'),'',caseOptions())+`<div class="sheet"><p>${t('minee')}</p><div style="margin-top:14px">${btn('gofeed','feedh','go')}</div></div>`;
 const s=l.find(x=>x.id==U.sid)||l[0],c=s&&by(s.role);if(s){U.sid=s.id;if(!s.preview&&(U.detail||P.me.clientWidth>860))see('me',s)}
-return top(t('timeline'),'',caseOptions())+`<div class="feed ${U.detail?'detail':''}"><div class="list">${l.map(x=>x.preview?sampleListing(x,x===s):listing(by(x.role),x===s,x)).join('')}${w.map(id=>`<button id="start${id}" data-a="start" data-v="${id}">${esc(by(id).co)}<b>${esc(L(by(id).title))}</b><small>${t('mw')}</small></button>`).join('')}</div>${s?.preview?sampleDetail(s):s?`<div id="det" class="sheet">${backToList('mine')}<div class="row" style="flex-wrap:nowrap;align-items:flex-start">${mini(s.n)}<div><h2>${t(s.direct?'directChat':s.acc?'chat':'m'+s.st)}</h2><p>${who(c)}</p>${apps[c.id]?.example?`<small>${t('sampleApp')}</small>`:''}</div></div>
+return top(t('timeline'),'',caseOptions())+`<div class="feed ${U.detail?'detail':''}"><div class="list">${l.map(x=>x.preview?sampleListing(x,x===s):listing(by(x.role),x===s,x,matchRole(by(x.role),me))).join('')}${w.map(id=>`<button id="start${id}" data-a="start" data-v="${id}">${esc(by(id).co)}<b>${esc(L(by(id).title))}</b>${matchBadge(matchRole(by(id),me))}<small>${t('mw')}</small></button>`).join('')}</div>${s?.preview?sampleDetail(s):s?`<div id="det" class="sheet">${backToList('mine')}<div class="row" style="flex-wrap:nowrap;align-items:flex-start">${mini(s.n)}<div><h2>${t(s.direct?'directChat':s.acc?'chat':'m'+s.st)}</h2><p>${who(c)}</p>${apps[c.id]?.example?`<small>${t('sampleApp')}</small>`:''}</div></div>
 ${projectEntry(s)}
 ${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${esc(c.co)}.`:`${t('rby')} ${date(s)}.`}</p>`:s.st==2?`${thread(s,c,'me')}<h3 style="margin-top:18px">${t('told')}</h3><blockquote>${esc(L(s.why))}</blockquote>`:`${thread(s,c,'me')}${demoNote(c)}<div class="form" style="margin-top:16px">${s.direct?`<p class="hint">${t('chatHint')}</p>`:s.acc||resumeOf(s)?'':`<p class="hint">${t('accp')}</p>`}${area('metxt','yourm',U.metxt||(s.direct||s.acc?'':t('accdef')),2)}<div>${btn('tell',s.direct||s.acc?'sendm':resumeOf(s)?'pitchAccept':'acc','go')}</div></div>`}
-${jobDetails(c)}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
+${jobDetails(c,matchRole(c,me))}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
 net:networkView,
 prof:professionalProfile};
 const steps=n=>`<ol class="steps">${['s1','s2','s3','s4'].map((k,i)=>`<li ${i==n?'aria-current="step"':''}>${i+1}. ${t(k)}</li>`).join('')}</ol>`;
@@ -88,7 +89,7 @@ const FL=[0,
 (c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib"><p style="margin:0;font-weight:600">${t('tl')}</p><div class="clock" data-left></div><div style="height:22px"></div>${bibIn(c)}</div></div>`,
 videoForm,
 (c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
-const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m.step)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app))}</details>`+FL[m.step](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
+const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m.step)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[m.step](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
 register(){beginRegistration('me',me.id)},

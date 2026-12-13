@@ -31,7 +31,7 @@
 .portfolio .folioHead{justify-content:space-between;gap:16px 28px;flex-wrap:wrap;margin-bottom:28px}
 .portfolio .folioHead>div{flex:1;min-width:min(100%,360px)}
 .portfolio .folioHeading{gap:14px;flex-wrap:wrap}
-.portfolio .folioHeading>span{font-size:14px;color:var(--act);font-weight:700;gap:5px;border-radius:8px;background:light-dark(#e4e9ff,#253664);padding:5px 10px}
+.portfolio .folioHeading>span{font-size:14px;color:var(--night);font-weight:700;gap:5px;border-radius:6px;background:var(--sun);padding:5px 10px}
 .portfolio .folioHeading .ic{height:16px;width:16px}
 .portfolio .folioHead p{color:var(--soft);margin-top:8px}
 .portfolio .folioNotice{font-size:15px;color:light-dark(#08614e,#a8efda);font-weight:660;margin-bottom:16px}
@@ -43,7 +43,7 @@
 .portfolio .folioHint>.ic{margin-top:2px;width:17px;height:17px}
 .portfolio .folioDanger{color:light-dark(#a32338,#ffafaf)}
 .portfolioLayout,.folioDetail,.folioEditor,.folioExport{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,29cqw,350px);gap:clamp(20px,2.4cqw,34px);align-items:start}
-.portfolio :is(.folioEmpty,.projectTile,.folioSources,.folioFields,.folioManage){background:var(--paper);border:1px solid var(--rule);border-radius:18px;min-width:0}
+.portfolio :is(.folioEmpty,.projectTile,.folioSources,.folioFields,.folioManage){background:var(--paper);border:1px solid var(--rule);border-radius:12px;min-width:0}
 .portfolioLayout h2 span{font-size:15px;color:var(--soft);font-weight:600;letter-spacing:0;margin-left:4px}
 .folioSources{padding:24px}
 .folioSources h2{margin-bottom:14px}

@@ -23,6 +23,20 @@ function companyMark(c){
 function safeSite(value){
   try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:''}catch{return ''}
 }
+function matchBadge(fit){
+  if(!me.registered||fit?.percent==null)return '';
+  return `<span class="matchBadge">${icon('spark')}${fit.percent}% ${t('matchLabel')}</span>`;
+}
+function matchBreakdown(fit){
+  if(!me.registered||!fit)return '';
+  if(fit.percent==null)return `<p class="hint">${t('matchEmpty')}</p>`;
+  const count=t('matchCount').replace('{hit}',fit.tags.length).replace('{total}',fit.tags.length+fit.missing.length);
+  return `<div class="matchBreakdown">
+    <div>${matchBadge(fit)}<strong>${count}</strong></div>
+    ${fit.tags.length?careerChips(fit.tags.map(tagL)):''}
+    ${fit.missing.length?`<small>${t('matchMissing')} · ${esc(fit.missing.map(tagL).join(', '))}</small>`:''}
+  </div>`;
+}
 function jobDetails(c,match,canSaveRole=false){
 
   const key=sourceKey(c),about=L(c.about)||L(employers[c.co]?.about),summary=L(c.summary)||L(jobsInfo[key]?.[1]),site=safeSite(c.site||employers[c.co]?.site);
@@ -30,7 +44,7 @@ function jobDetails(c,match,canSaveRole=false){
   return `<section class="vacancy">
     <div class="byline">${companyMark(c)}<span>${esc(c.co)}<small class="unofficial">${t('demo')}</small></span>${canSaveRole?jobMarker(c,true):''}</div>
     <h2>${esc(L(c.role))}</h2><p class="hint">${esc(placeOf(c))}</p>
-    ${match?.s?`<div class="why"><b>${t('reasons')}</b><div class="skills">${[...(match.ar&&!match.tags.includes(c.type)?[t(c.type)]:[]),...match.tags.map(tagL)].map(label=>`<span>✓ ${esc(label)}</span>`).join('')}</div></div>`:''}
+    ${matchBreakdown(match)}
     ${about?`<p>${esc(about)}</p>`:''}${summary?`<p>${esc(summary)}</p>`:''}
     <div class="sources">${link(c.src,'seejob')}${link(site,key?.startsWith('startup-')?'startupCareers':'companySite')}${key==='bcn'?link('https://www.getprosper.ai/use-cases','sourceCase'):''}</div>
     ${key?.startsWith('startup-')?`<p class="hint">${t('jobSnapshot')}</p>`:''}

@@ -83,7 +83,7 @@ function discover(){
     ${saved?'':`<p class="grp" role="status">${matches.length} · ${t(rec?'suggested':'allJobs')}</p>`}</div>`;
   const item=matches.find(x=>x.c.id===U.fid)||matches[0],c=item?.c;
   U.fid=c?.id;
-  const rows=matches.map(x=>`<div class="jobRow">${listing(x.c,x.c===c,null,rec?x:null)}${jobMarker(x.c)}</div>`).join('');
+  const rows=matches.map(x=>`<div class="jobRow">${listing(x.c,x.c===c,null,x)}${jobMarker(x.c)}</div>`).join('');
   const empty=saved?`<div class="emptySaved">${icon('bookmark')}<p>${t('emptySaved')}</p>${btn('scope','seeChallenges','line','0')}</div>`:`<p>${t(rec&&!total&&!U.jobQuery?.trim()?'nofits':'noResults')}</p>`;
   return `<header class="exploreHeader">
       ${top(t('explore'),'',`<button class="line" data-view="prof">${t('cvRank')}</button>`)}
@@ -95,7 +95,7 @@ function discover(){
 }
 function previewChallenge(c,item){
   const done=all('subs')[sidOf(c.id)],cfg=settings(c),ready=me.registered&&proofFor('me',me.id)==='approved';
-  return `<div id="det">${backToList('feed')}${mcpReview(c)}${jobDetails(c,U.rec===1?item:null,true)}
+  return `<div id="det">${backToList('feed')}${mcpReview(c)}${jobDetails(c,item,true)}
     <div class="bib"><div class="byline">${t(cfg.kind)} · ${t(cfg.sector)}</div>
     <h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p>
     <div class="facts"><div><b>${c.hours} h</b>${t('max')}</div><div><b>${t(cfg.deadline)}</b>${t('windowTitle')}</div></div></div>

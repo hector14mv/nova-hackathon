@@ -58,7 +58,7 @@ function registration(side){
   const title={cv:'startCV',interests:'whoAreYou',business:'createCompany',verify:company?'verifyCo':'verifyMe'}[f.step];
   const body={cv:cvStep,interests:interestsStep,business:companyStep,verify:verificationStep}[f.step](f,side);
   return shell([],null,0,'',`<section class="signup">
-    <div class="pass"><div class="passArt">${clouds}${company?office:player}</div>
+    <div class="pass"><div class="passArt ${company?'deskPhoto':''}" aria-hidden="true"></div>
     <div><div class="passSteps" aria-label="${index+1} ${t('of')} ${steps.length}">${steps.map((k,i)=>`<span class="${i<=index?'active':''}"></span>`).join('')}</div>
     <h1>${t(title)}</h1></div></div>
     <div class="sheet">${body}${f.step==='cv'||f.step==='business'?joinButton('close',f.fromHome?'later':'gateBack','joblink'):''}</div>

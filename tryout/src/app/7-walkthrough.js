@@ -1,8 +1,7 @@
 // A disposable presentation of one real application flow. No profile, uploads or messages leave this tab.
-const pitch={side:'me',busy:false,custom:false};
-const pitchCase=completedCases.find(x=>x.key==='activation');
-const pitchRole=()=>by(pitchCase.role);
-const pitchSubmission=()=>all('subs')[sidOf(pitchCase.role)];
+const pitch={side:'co',phase:'brief',busy:false,custom:false};
+const pitchRole=()=>by('bcn');
+const pitchSubmission=()=>all('subs')[sidOf(pitchRole().id)];
 const pitchButton=(action,label,style='go',mark='',disabled=false)=>
  `<button type="button" class="${style}" data-pitch="${action}" ${pitch.busy||disabled?'disabled':''}>${t(label)}${mark?icon(mark):''}</button>`;
 function pitchUpload(id,key,accept){
@@ -15,7 +14,7 @@ function pitchRoleMark(c,large=false){
   </div></div>`;
 }
 function pitchHeader(step){
-  const progress=['pitchStepCV','pitchStepJob','pitchStepWork','pitchStepReview','pitchStepChat'];
+  const progress=['pitchCreate','pitchStepCV','pitchStepJob','pitchStepWork','pitchStepReview','pitchStepChat'];
   return `<header class="pitchHeader">
     <div class="pitchLogo">${wordmark}</div>
     <ol>${progress.map((label,i)=>`<li ${i===step?'aria-current="step"':''} class="${i<step?'past':''}">
@@ -25,22 +24,48 @@ function pitchHeader(step){
       <button data-go="home">${t('exit')}</button></div>
   </header>`;
 }
+function pitchBuilder(c){
+  const ready=pitch.phase==='draft';
+  return `<div class="pitchBuilder">
+    <section class="pitchPanel pitchBrief">
+      <div class="kicker">${icon('mine')}${t('pitchBrief')}</div>
+      ${pitchRoleMark(c,true)}
+      <p>${esc(L(employers[c.co].about))}</p>
+      <p>${esc(L(jobsInfo[c.id][1]))}</p>
+      ${careerChips(c.tags.map(tagL))}
+      <a href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">${t('pitchLink')} ↗</a>
+    </section>
+    <section class="pitchPanel pitchBuild ${ready?'ready':''}" aria-live="polite">
+      ${ready?`<div class="kicker">${icon('check')}${t('pitchReady')}</div>
+        <h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p><p><strong>${esc(L(c.deliver))}</strong></p>
+        <ul>${c.look.map(x=>`<li>${icon('check')}${esc(L(x))}</li>`).join('')}</ul>
+        ${pitchButton('publish','pitchPublish','go','next')}`:
+        pitch.busy?`<div role="status"><div class="kicker">${icon('spark')} Tryout</div>
+          <h2>${t(pitch.phase)}</h2><progress max="3" value="${pitch.step}"></progress></div>`:
+        `<div class="kicker">${icon('spark')}${t('pitchCompany')}</div>
+        <h2>${t('pitchBuild')}</h2><p>${t('pitchBuildLead')}</p>
+        ${pitchButton('generate','pitchGenerate','go','spark')}
+        <small>${t('pitchOther')}</small>`}
+    </section>
+  </div>`;
+}
 function pitchIntro(){
   return `<div class="pitchIntro">
     <div class="pitchEntry">
       <div class="kicker">${icon('prof')}${t('pitchCandidate')}</div>
       <h1>${t('pitchIntro')}</h1>
       <p>${t('pitchLead')}</p>
-      <div class="row">${pitchUpload('cv','pitchUpload','.pdf')}${pitchButton('sample','pitchFixture','line')}</div>
-      ${msg(U)}<small>${t('pitchOnly')}</small>
+      <div class="row">${pitchUpload('cv','pitchUpload','.pdf,.docx,.txt,.md,.rtf')}${pitchButton('sample','pitchFixture','line')}</div>
+      <small>${t('pitchOnly')}</small>
+      <details class="pitchPaste"><summary>${t('pitchPaste')}</summary>
+        <textarea id="pitch-text" aria-label="${t('pitchPaste')}" rows="4" maxlength="9000"></textarea>
+        ${pitchButton('paste','pitchRead','line')}</details>
+      ${pitch.busy?`<p role="status">${t('pitchReading')}</p>`:''}${msg(U)}
     </div>
     <div class="pitchArt">
-      <div class="pitchSky" aria-hidden="true">${clouds}${clouds}${skyline}</div>
       <div class="pitchDoc">
-        <div class="docTop"><div><b>Lucía Vega</b><span>Product Data Analyst</span></div>
-          <div class="pitchBars" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-        <div class="docLines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="pitchDocTools"><span>CV-Lucia-Vega.pdf</span>${pitchButton('download','pitchDownload','line','download')}</div>
+        <div class="pitchDocTools"><div class="docTop"><b>Lucía Vega</b><span>Product Data Analyst</span></div>
+          ${pitchButton('download','pitchDownload','line','download')}</div>
       </div>
     </div>
   </div>`;
@@ -50,33 +75,34 @@ function pitchOpening(c){
   return `<div class="pitchMatch">
     <aside class="pitchPanel pitchPerson">
       <div class="kicker">${icon('mine')}${t('pitchFrom')}</div>
-      <div class="pitchName"><span class="portrait" aria-hidden="true">LV</span><div><h2>${esc(me.name)}</h2><p>${esc(profile.title)}</p></div></div>
+      <div class="pitchName"><span class="portrait" aria-hidden="true">${esc(me.name.split(/\s+/).slice(0,2).map(x=>x[0]).join(''))}</span><div>
+        <label>${t('pitchName')}<input id="pitch-name" maxlength="64" value="${esc(me.name)}"></label><p>${esc(profile.title)}</p></div></div>
       <p>${esc(profile.bio)}</p>
-      <div class="pitchHistory">${profile.experience.map(item=>`<div><b>${esc(item.org)}</b>
+      <div class="pitchHistory">${profile.experience.slice(0,2).map(item=>`<div><b>${esc(item.org)}</b>
         <p>${esc(item.title)}</p><small>${esc(item.period)}</small></div>`).join('')}</div>
     </aside>
     <section class="pitchPanel pitchMatchJob">
       <div class="kicker">${icon('spark')}${t('pitchYourRole')}</div>
       ${pitchRoleMark(c,true)}
-      <p>${esc(L(c.about))} <a href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">${t('pitchLink')} ↗</a></p>
-      <div class="pitchMatches"><strong>${t('pitchMatched')}</strong>${careerChips(fit.tags.map(tagL))}</div>
+      <p>${esc(L(jobsInfo[c.id][1]))} <a href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">${t('pitchLink')} ↗</a></p>
+      <div class="pitchMatches">${matchBreakdown(fit)}</div>
       <div class="pitchProblem"><h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p>
         <small>${t('pitchEffort')}</small></div>
-      <div class="pitchBegin">${pitchButton('start','pitchStart','go','next')}<small>${t('pitchVerify')}</small></div>
+      ${msg(U)}<div class="pitchBegin">${pitchButton('start','pitchStart','go','next')}<small>${t('pitchVerify')}</small></div>
     </section>
   </div>`;
 }
 function pitchExperiment(c){
-  const [,control,variant]=L(pitchCase.content).split('\n').map(line=>line.split(','));
-  const format=n=>Number(n).toLocaleString(lang==='es'?'es-ES':'en-GB');
+  const rows=L(c.mats[1].text).trim().split('\n').slice(1).map(row=>row.split(','));
   return `<section class="pitchPanel pitchExperiment">
-    ${pitchRoleMark(c)}<h1>${t('pitchHeading')}</h1>
-    <p>${t('pitchTask')}</p>
+    ${pitchRoleMark(c)}<h1>${esc(L(c.title))}</h1>
+    <p>${esc(L(c.task))}</p><p>${esc(L(c.deliver))}</p>
     <table aria-label="${t('pitchLabel')}"><thead><tr>
-      <th>${t('pitchDataset')}</th><th>${t('pitchCurrent')}</th><th>${t('pitchVariant')}</th></tr></thead>
-      <tbody>${['pitchInstalls','pitchActive','pitchPaid'].map((k,i)=>`<tr><th scope="row">${t(k)}</th>
-        <td>${format(control[i+1])}</td><td>${format(variant[i+1])}</td></tr>`).join('')}</tbody></table>
-    <div class="pitchAside">${t('pitchSource')}</div>
+      <th>${t('pitchVisit')}</th><th>${t('pitchMissed')}</th><th>${t('pitchHandoffs')}</th></tr></thead>
+      <tbody>${rows.map(([visit,channel,total,missed,handoffs])=>`<tr>
+        <th scope="row">${t(visit==='first'?'pitchFirst':'pitchFollow')} · ${channel==='sms'?'SMS':t('pitchVoice')}</th>
+        <td>${esc(missed)} / ${esc(total)}</td><td>${esc(handoffs)}</td></tr>`).join('')}</tbody></table>
+    <div class="pitchAside">${esc(L(c.mats[0].text))}</div>
   </section>`;
 }
 function pitchWork(c,m){
@@ -125,43 +151,60 @@ function pitchPage(){
   const c=pitchRole(),m=apps[c.id],s=pitchSubmission(),company=pitch.side==='co';
   const step=company?3:s?.st?4:m?2:me.registered?1:0;
   let content;
-  if(company)content=`<div class="pitchReview"><div class="pitchCompany">${pitchRoleMark(c)}<small>${t('pitchCompany')}</small></div>${review(s,c)}</div>`;
+  const creating=company&&pitch.phase!=='published';
+  if(creating)content=pitchBuilder(c);
+  else if(company)content=`<div class="pitchReview"><div class="pitchCompany">${pitchRoleMark(c)}<small>${t('pitchCompany')}</small></div>${review(s,c)}</div>`;
   else if(s)content=pitchInbox(c,s);
   else if(m)content=pitchWork(c,m);
   else content=me.registered?pitchOpening(c):pitchIntro();
-  return `<div class="pitch">${pitchHeader(step)}<main tabindex="-1">${content}</main>
+  return `<div class="pitch">${pitchHeader(creating?0:step+1)}<main tabindex="-1">${content}</main>
     <footer><span>${t('pitchDemoNote')}</span><span>${t('pitchLocal')}</span></footer></div>`;
 }
 async function preparePitch(c,m,clip){
   if(!m.file){
-    const sample=startupWork[c.id];
-    Object.assign(m,{built:b(...T.pitchDecision),cut:sample[1],attach:true,cvName:me.name,cvText:me.cvText});
-    await addMedia(new File([bundledPDF('memo')],'Decision-Lucia-Vega.pdf',{type:'application/pdf'}),'file');
+    const {built,cut}=SSUBS[0];
+    Object.assign(m,{built,cut,attach:true,cvName:me.name,cvText:me.cvText});
+    await addMedia(new File([bundledPDF('prosper'+lang)],'Decision-Prosper-AI.pdf',{type:'application/pdf'}),'file');
     if(!m.file)return;
   }
   if(m.step===1)await AU.submit();
   if(!m.videoFlow)return;
-  const file=clip||new File([caseBytes(pitchCase.key+'-'+lang)],'activation-'+lang+'.mp4',{type:'video/mp4'});
+  const file=clip||new File([caseBytes('prosper-'+lang)],'prosper-'+lang+'.mp4',{type:'video/mp4'});
   await addMedia(file,'clip');
   if(U.msg||!m.ans[0]?.v)return;
   pitch.custom=clip?.name||'';
-  m.ans[0].t=clip?'':b(...['es','en'].map(l=>pitchCase.steps.map(([,text])=>text[l]).join(' ')));
-  m.ans[1]={t:startupWork[c.id][2],s:1};
+  m.ans[0].t=clip?'':b(...['es','en'].map(l=>SSUBS[0].qa.map(([,text])=>text[l]).join(' ')));
+  m.ans[1]={t:SSUBS[0].qa[0][1],s:1};
+  if(m.qs.length>2)m.ans[2]={t:SSUBS[0].cut,s:1};
 }
 async function pitchAction(action,file){
   if(!rehearsing||pitch.busy)return;
   if(action==='restart'){location.reload();return}
-  if(action==='download')return save('CV-Lucia-Vega.pdf',bundledPDF('cv'));
+  if(action==='download')return pitch.cv?save(pitch.cv.name,pitch.cv):save('CV-Lucia-Vega.pdf',bundledPDF('cv'));
   const c=pitchRole(),m=apps[c.id],s=pitchSubmission();
   if(action==='memo')return downloadWork(c.id,{dataset:{preview:''}});
   pitch.busy=true;U.msg='';
   try{
-    if(action==='cv'||action==='sample'){
-      const pdf=file||new File([bundledPDF('cv')],'CV-Lucia-Vega.pdf',{type:'application/pdf'});
-      if(!await matchesCV(pdf)){U.msg='pitchWrong';return}
-      localProfile(rehearsalDocs.text);
-      me.name=cvDisplayName(me.cvText);me.registered=true;U.msg='';
+    if(action==='generate'&&pitch.phase==='brief'){
+      // Rehearse a fixed brief locally so timing and materials are reproducible.
+      pitch.step=0;
+      for(const phase of ['pitchAnalyze','pitchDesign','pitchAssess']){
+        pitch.phase=phase;pitch.step++;draw();
+        $('.pitchBuild',P.co)?.scrollIntoView({block:'nearest'});
+        await new Promise(resolve=>setTimeout(resolve,750));
+      }
+      pitch.phase='draft';
+    }else if(action==='publish'&&pitch.phase==='draft'){
+      pitch.phase='published';pitch.side='me';
+    }else if(['cv','sample','paste'].includes(action)){
+      const cv=action==='paste'?new File([$('#pitch-text',P.me).value],'CV.txt',{type:'text/plain'}):
+        file||new File([bundledPDF('cv')],'CV-Lucia-Vega.pdf',{type:'application/pdf'});
+      draw();
+      try{localProfile(await readFile(cv))}catch{U.msg='pitchWrong';return}
+      pitch.cv=cv;me.name=cvDisplayName(me.cvText)||'';me.registered=true;U.msg='';
     }else if(action==='start'&&me.registered){
+      me.name=$('#pitch-name',P.me).value.trim();
+      if(!me.name){U.msg='pitchNeedName';return}
       await verification('me',me.id,'simulate');
       await AU.start(c.id);
     }else if((action==='prepare'||action==='clip')&&m&&!m.done){
@@ -182,6 +225,7 @@ async function pitchAction(action,file){
     pitch.busy=false;draw();
     if(!U.msg){
       up(pitch.side);$('main',P[pitch.side])?.focus({preventScroll:true});
+      if(action==='generate')$('.pitchBuild',P.co)?.scrollIntoView({block:'nearest'});
     }else $('[role=alert]',P.me)?.scrollIntoView({block:'nearest'});
   }
 }
