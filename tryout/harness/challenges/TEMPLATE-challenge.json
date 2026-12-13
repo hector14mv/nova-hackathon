@@ -1,0 +1,15 @@
+{
+  "company": "Lumen Clinics",
+  "unofficial": false,
+  "lang": "en",
+  "title": "Why do patients stop after the first visit?",
+  "paragraph": "Fictional case. Many patients of our physiotherapy clinics do not come back after the first visit. Using one year of bookings, find what drives it and say what we should try first. One page, with the number you would track.",
+  "params": { "countries": ["ES"], "languages": ["Spanish", "English"], "workPermit": "EU", "fields": ["data"], "minYears": 0 },
+  "format": "pdf",
+  "hours": 2,
+  "openFiles": ["files/bookings.csv", "files/data-dictionary.md"],
+  "solution": "solution.md",
+  "answers": "answers",
+  "shortlist": 3,
+  "votes": 3
+}

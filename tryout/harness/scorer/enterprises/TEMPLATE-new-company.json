@@ -1,0 +1,11 @@
+{
+  "name": "Lumen Clinics (fictional) — Junior Data Analyst",
+  "company": "Lumen Clinics",
+  "lang": "en",
+  "hours": 2,
+  "jd": "Lumen Clinics, Junior Data Analyst, Valencia (hybrid).\n\nLumen runs 14 physiotherapy clinics. You will turn booking and attendance data into decisions for clinic managers: why patients drop out after the first visit, which reminders work, where waiting lists grow.\n\nWe look for: solid SQL or Python, clear writing for non-technical managers, care with messy data, and the judgement to say what the data cannot prove.",
+  "type": "data",
+  "deadline": "weekWindow",
+  "replyDays": 7,
+  "eligibility": { "location": "Valencia, 2 days a week on site", "languages": "Spanish, English" }
+}

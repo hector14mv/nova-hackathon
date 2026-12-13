@@ -4,3 +4,8 @@ node_modules
 .vercel
 public/index.html
 dev.pid
+harness/out/
+harness/.cache/
+harness/hackathon/events/my-*.json
+harness/fixtures/challenges/my-*
+harness/challenges/my-*/

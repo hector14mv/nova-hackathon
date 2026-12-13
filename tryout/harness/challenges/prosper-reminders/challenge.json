@@ -1,0 +1,31 @@
+{
+  "company": "Prosper AI",
+  "unofficial": true,
+  "lang": "en",
+  "title": "Should we expand reminder calls?",
+  "paragraph": "A fictional clinic tested a voice agent for appointment reminders. On Monday it decides whether to add another site. Compare the pilot groups and address the workload at reception. A one-page recommendation, a metric and a stopping rule.",
+  "params": {
+    "countries": [
+      "ES"
+    ],
+    "languages": [
+      "English",
+      "Spanish"
+    ],
+    "workPermit": "EU",
+    "fields": [
+      "product"
+    ],
+    "minYears": 2
+  },
+  "format": "any",
+  "hours": 2,
+  "openFiles": [
+    "files/pilot.md",
+    "files/appointments.txt"
+  ],
+  "solution": "solution.md",
+  "answers": "answers",
+  "shortlist": 3,
+  "votes": 3
+}

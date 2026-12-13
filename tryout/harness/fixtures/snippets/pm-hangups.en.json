@@ -1,0 +1,669 @@
+{
+  "challenge": "pm-hangups",
+  "lang": "en",
+  "crit": [
+    "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+    "Insight: finds the real problem hidden in the materials, not the obvious one",
+    "Evidence: backs every claim with a figure from the materials",
+    "Decisions: says what they left out and why, and the scope fits the time box",
+    "Clarity: a non-expert understands the problem, the answer and the proof in one read"
+  ],
+  "model": "claude-opus-5-5",
+  "at": "2026-12-12T21:07:09.773Z",
+  "cells": [
+    {
+      "3": [
+        "My memo gives a clear recommendation for the operations review.",
+        "I finish with the change I think Northvale should make first.",
+        "I hand in the memo that was asked for, with a recommended fix."
+      ],
+      "5": [
+        "My recommendation, up front: keep the identity check, but have the agent name the clinic and the reason for the call before asking for date of birth.",
+        "I recommend that on Monday Northvale changes only the identity prompt, explaining why date of birth is needed, and leaves the voice alone for now."
+      ],
+      "8": [
+        "First sentence of my memo: reorder the identity step so the reason for the call comes first, aiming to cut identity-check hang-ups from 30%."
+      ],
+      "10": [
+        "Recommendation first: move the date-of-birth question after the agent names the clinic and reason, and A/B test it for two weeks, aiming to cut identity-check hang-ups from 30% toward 20%.",
+        "I open with my decision: explain the call before verifying identity, and count it a success if identity-check hang-ups drop from 30% toward 20% within two weeks.",
+        "My memo leads with one change: context before the date-of-birth prompt. I will call it working if hang-ups on those calls fall from 30% toward 20% without adding more than 1 turn."
+      ]
+    },
+    {
+      "3": [
+        "I looked past the obvious complaint to find the real cause.",
+        "I think the real problem is not the one the team is arguing about.",
+        "I tried to find what actually changed for patients, not just what they complained about."
+      ],
+      "5": [
+        "I think the voice complaints are a distraction. The hidden cause is the order of the script: a verification demand arrives before any context.",
+        "What patients react to is being asked for personal details by an unknown caller, not how the assistant sounds."
+      ],
+      "8": [
+        "The hidden driver is the identity step. v2 asks for it on 75% of calls, and asking before explaining the call makes patients suspicious.",
+        "I believe the voice is a red herring. Calls with an identity check hang up at 30%, because the request comes with no context.",
+        "The obvious suspect is the voice, but the real change is that v2 runs the identity check on 75% of calls before saying why it is calling."
+      ],
+      "10": [
+        "The voice complaints are a distraction. v2 triggers the identity check on 75% of calls versus 26% otherwise, and those calls hang up at 30% because patients hear a date-of-birth request with no context.",
+        "I think the real cause is script order, not tone. Identity-check calls hang up at 30% versus 13%, and v2 uses that step on 75% of calls.",
+        "Patients are not rejecting the voice. They are rejecting an unexplained identity demand that v2 makes on 75% of calls, which pushes hang-ups to 30% against 13%."
+      ]
+    },
+    {
+      "3": [
+        "I support my diagnosis with numbers from the call log.",
+        "I back my claims with data from the log and the transcripts.",
+        "I checked my conclusion against the evidence in the materials."
+      ],
+      "5": [
+        "Calls with an identity check hang up far more often than calls without one, and Transcript A shows a patient leaving right after the date-of-birth request.",
+        "In the log, the identity step lines up with both more hang-ups and longer calls, and the transcripts show the same pattern.",
+        "I tied each claim to a source. The log shows hang-ups rising with the identity check, and Call A shows a patient asking who is calling before hanging up."
+      ],
+      "8": [
+        "Calls with an identity check end in hang-up 30% of the time, and Transcript A shows a patient asking 'Who is this?' before hanging up.",
+        "The log shows v2 runs the identity check on 75% of calls, which matches the rise in hang-ups after the rollout.",
+        "Identity-check calls run longer, averaging 15 turns, which fits the confused back-and-forth in Transcript A."
+      ],
+      "10": [
+        "Identity-check calls hang up 30% of the time versus 13% without, and they run 15 turns versus 11.",
+        "v2 uses the identity check on 75% of calls against 26% otherwise, and those calls hang up at 30% against 13%.",
+        "Spanish calls hang up at 35% versus 17%, but identity-check calls show their own gap of 30% versus 13%."
+      ]
+    },
+    {
+      "3": [
+        "I state what I left out of the analysis and why.",
+        "I kept my scope narrow to fit the deadline.",
+        "I explain which questions I set aside for later."
+      ],
+      "5": [
+        "I left the voice rollback out of scope because nothing in the log isolates the voice, and I kept the plan to a single change.",
+        "I cleaned the duplicates and bad turn counts but did not rebuild the export, since the hang-up flags were untouched by those problems."
+      ],
+      "8": [
+        "I removed 36 duplicate rows and kept the voice question out of scope, since nothing in the log isolates the voice.",
+        "I left 60 blank turn values out of the averages rather than guessing them, and noted that this does not affect hang-up flags.",
+        "I excluded 24 turn values that were ten times too high and set aside the Spanish issue for a later, separate fix."
+      ],
+      "10": [
+        "I dropped 36 duplicates, excluded 24 tenfold turn values, and parked the Spanish issue as a separate fix so Monday gets 1 change.",
+        "I lowercased 48 call_reason values and left 60 blank turns out of averages. I skipped the voice question because the log cannot isolate it.",
+        "Within the time box I cleaned 36 duplicates and 48 capitalised reasons, but deferred the per-reason v1 versus v2 split and named it as the first check."
+      ]
+    },
+    {
+      "3": [
+        "I wrote the memo so anyone can follow it.",
+        "I kept the language plain and avoided jargon.",
+        "My memo is short and easy to read in one pass."
+      ],
+      "5": [
+        "In plain words: patients get a call from a robot asking for their birthday before it says why, so they hang up.",
+        "Simply put, people hang up because a stranger asks for personal details before explaining the call. Saying who we are first should fix that.",
+        "Think of it like a cold call that opens by asking for your birthday. Most people would say no and hang up."
+      ],
+      "8": [
+        "Put simply, 30% of calls that open by asking for a birthday end with the patient hanging up, because it sounds like a stranger fishing for details.",
+        "In everyday terms, the new script asks for a birthday on 75% of calls before saying why, and that puts people off.",
+        "Here is the short version: calls that ask for a birthday first drag on to about 15 back-and-forths, and many patients give up."
+      ],
+      "10": [
+        "Put simply, calls that ask for a birthday first lose 30% of patients, against 13% when they do not, so explaining the call before asking should win people back.",
+        "In plain terms, the new script asks for a birthday on 75% of calls, up from 26%, and people hang up on unexplained requests.",
+        "Short version: asking for a birthday stretches calls from 11 to 15 exchanges and nearly doubles hang-ups. Say who we are first."
+      ]
+    }
+  ],
+  "flagged": [],
+  "checks": {
+    "written": 60,
+    "figuresOk": 55,
+    "blindAgrees": 59,
+    "kept": 55
+  },
+  "items": [
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "My memo gives a clear recommendation for the operations review.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "I finish with the change I think Northvale should make first.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "I hand in the memo that was asked for, with a recommended fix.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "My recommendation, up front: keep the identity check, but have the agent name the clinic and the reason for the call before asking for date of birth.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "The first line of my memo says to reorder the v2 opening so patients hear why we are calling before any identity question.",
+      "figuresOk": false,
+      "blind": 5,
+      "keep": false
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "I recommend that on Monday Northvale changes only the identity prompt, explaining why date of birth is needed, and leaves the voice alone for now.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "My opening recommendation is to say the clinic and the purpose before asking for date of birth, and to judge the change within two weeks.",
+      "figuresOk": false,
+      "blind": 5,
+      "keep": false
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "First sentence of my memo: reorder the identity step so the reason for the call comes first, aiming to cut identity-check hang-ups from 30%.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "I recommend a single script change for Monday: explain the call, then ask for date of birth, tested as an A/B over two weeks.",
+      "figuresOk": false,
+      "blind": 8,
+      "keep": false
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "Recommendation first: move the date-of-birth question after the agent names the clinic and reason, and A/B test it for two weeks, aiming to cut identity-check hang-ups from 30% toward 20%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "I open with my decision: explain the call before verifying identity, and count it a success if identity-check hang-ups drop from 30% toward 20% within two weeks.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "My memo leads with one change: context before the date-of-birth prompt. I will call it working if hang-ups on those calls fall from 30% toward 20% without adding more than 1 turn.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I looked past the obvious complaint to find the real cause.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I think the real problem is not the one the team is arguing about.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I tried to find what actually changed for patients, not just what they complained about.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "The real problem is not the new voice. v2 asks for date of birth before patients know who is calling, so the call sounds like a scam.",
+      "figuresOk": false,
+      "blind": 5,
+      "keep": false
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "I think the voice complaints are a distraction. The hidden cause is the order of the script: a verification demand arrives before any context.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "What patients react to is being asked for personal details by an unknown caller, not how the assistant sounds.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "The hidden driver is the identity step. v2 asks for it on 75% of calls, and asking before explaining the call makes patients suspicious.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "I believe the voice is a red herring. Calls with an identity check hang up at 30%, because the request comes with no context.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "The obvious suspect is the voice, but the real change is that v2 runs the identity check on 75% of calls before saying why it is calling.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "The voice complaints are a distraction. v2 triggers the identity check on 75% of calls versus 26% otherwise, and those calls hang up at 30% because patients hear a date-of-birth request with no context.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "I think the real cause is script order, not tone. Identity-check calls hang up at 30% versus 13%, and v2 uses that step on 75% of calls.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "Patients are not rejecting the voice. They are rejecting an unexplained identity demand that v2 makes on 75% of calls, which pushes hang-ups to 30% against 13%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I support my diagnosis with numbers from the call log.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I back my claims with data from the log and the transcripts.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I checked my conclusion against the evidence in the materials.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "Calls with an identity check hang up far more often than calls without one, and Transcript A shows a patient leaving right after the date-of-birth request.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "In the log, the identity step lines up with both more hang-ups and longer calls, and the transcripts show the same pattern.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "I tied each claim to a source. The log shows hang-ups rising with the identity check, and Call A shows a patient asking who is calling before hanging up.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "Calls with an identity check end in hang-up 30% of the time, and Transcript A shows a patient asking 'Who is this?' before hanging up.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "The log shows v2 runs the identity check on 75% of calls, which matches the rise in hang-ups after the rollout.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "Identity-check calls run longer, averaging 15 turns, which fits the confused back-and-forth in Transcript A.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "Identity-check calls hang up 30% of the time versus 13% without, and they run 15 turns versus 11.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "v2 uses the identity check on 75% of calls against 26% otherwise, and those calls hang up at 30% against 13%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "Spanish calls hang up at 35% versus 17%, but identity-check calls show their own gap of 30% versus 13%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I state what I left out of the analysis and why.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I kept my scope narrow to fit the deadline.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I explain which questions I set aside for later.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I parked the Spanish-line translations as a separate fix. I did not finish the v1 versus v2 split within each call reason, so I flag it as the first check before Monday.",
+      "figuresOk": false,
+      "blind": 5,
+      "keep": false
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I left the voice rollback out of scope because nothing in the log isolates the voice, and I kept the plan to a single change.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I cleaned the duplicates and bad turn counts but did not rebuild the export, since the hang-up flags were untouched by those problems.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I removed 36 duplicate rows and kept the voice question out of scope, since nothing in the log isolates the voice.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I left 60 blank turn values out of the averages rather than guessing them, and noted that this does not affect hang-up flags.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I excluded 24 turn values that were ten times too high and set aside the Spanish issue for a later, separate fix.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I dropped 36 duplicates, excluded 24 tenfold turn values, and parked the Spanish issue as a separate fix so Monday gets 1 change.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I lowercased 48 call_reason values and left 60 blank turns out of averages. I skipped the voice question because the log cannot isolate it.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "Within the time box I cleaned 36 duplicates and 48 capitalised reasons, but deferred the per-reason v1 versus v2 split and named it as the first check.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I wrote the memo so anyone can follow it.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I kept the language plain and avoided jargon.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "My memo is short and easy to read in one pass.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "In plain words: patients get a call from a robot asking for their birthday before it says why, so they hang up.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "Simply put, people hang up because a stranger asks for personal details before explaining the call. Saying who we are first should fix that.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "Think of it like a cold call that opens by asking for your birthday. Most people would say no and hang up.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "Put simply, 30% of calls that open by asking for a birthday end with the patient hanging up, because it sounds like a stranger fishing for details.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "In everyday terms, the new script asks for a birthday on 75% of calls before saying why, and that puts people off.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "Here is the short version: calls that ask for a birthday first drag on to about 15 back-and-forths, and many patients give up.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "Put simply, calls that ask for a birthday first lose 30% of patients, against 13% when they do not, so explaining the call before asking should win people back.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "In plain terms, the new script asks for a birthday on 75% of calls, up from 26%, and people hang up on unexplained requests.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "Short version: asking for a birthday stretches calls from 11 to 15 exchanges and nearly doubles hang-ups. Say who we are first.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    }
+  ]
+}

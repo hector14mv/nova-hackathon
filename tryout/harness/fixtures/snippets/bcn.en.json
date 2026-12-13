@@ -1,0 +1,671 @@
+{
+  "challenge": "bcn",
+  "lang": "en",
+  "crit": [
+    "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+    "Insight: finds the real problem hidden in the materials, not the obvious one",
+    "Evidence: backs every claim with a figure from the materials",
+    "Decisions: says what they left out and why, and the scope fits the time box",
+    "Clarity: a non-expert understands the problem, the answer and the proof in one read"
+  ],
+  "model": "claude-opus-5-5",
+  "at": "2026-12-12T21:00:10.316Z",
+  "cells": [
+    {
+      "3": [
+        "My recommendation comes first, with a clear decision on the pilot.",
+        "I give a direct answer on whether to expand the reminder calls.",
+        "I open with my decision on Monday's expansion."
+      ],
+      "5": [
+        "I recommend expanding voice reminders on Monday, but only for follow-up appointments. First visits stay on text messages.",
+        "My answer is yes: expand on Monday for follow-ups only, tracked by one metric and stopped by a clear rule.",
+        "Decision first: add the site for follow-up reminders by voice, keep first visits on SMS, and run it as a test we can stop."
+      ],
+      "8": [
+        "I recommend expanding voice reminders on Monday for follow-ups only, where missed visits dropped to 9%.",
+        "Yes to Monday, follow-ups only: voice cut missed follow-up visits to 18, so that is where I expand.",
+        "I expand voice on Monday for follow-ups and keep first visits on SMS, because follow-up misses fell to 9% with voice."
+      ],
+      "10": [
+        "I expand voice on Monday for follow-ups only, where missed visits fell from 16% to 9%. Metric: missed visits per scheduled appointment. Stop rule: switch back to SMS any day handoffs exceed front desk capacity.",
+        "Yes, follow-ups only: missed visits fell from 32 to 18. I track missed visits per scheduled appointment and switch to SMS any day handoffs pass desk capacity.",
+        "I recommend voice for follow-ups on Monday, cutting misses from 16% to 9%. I measure missed visits per scheduled appointment and stop for the day if handoffs exceed front desk capacity."
+      ]
+    },
+    {
+      "3": [
+        "The overall result hides something important.",
+        "I looked beyond the headline number.",
+        "The real issue is not the one on the surface."
+      ],
+      "5": [
+        "Split by visit type, voice helps follow-ups but not first visits, and the overall average hides that first visits got worse.",
+        "The hidden cost is at the front desk: almost all the extra handoffs come from first visits, not follow-ups.",
+        "The blended result looks like a win, but it mixes two groups moving in opposite directions."
+      ],
+      "8": [
+        "The overall drop hides that first-visit misses rose to 26 with voice.",
+        "First visits drive the hidden workload: they produced 46 handoffs with voice.",
+        "The headline improvement to 11% hides that voice made first visits worse."
+      ],
+      "10": [
+        "The overall drop from 14% to 11% hides that first-visit misses rose from 24 to 26 with voice.",
+        "First-visit handoffs jumped from 12 to 46 with voice, so the extra desk load and the worse results sit in the same group.",
+        "Follow-ups improved from 32 to 18 missed visits while first visits slipped from 24 to 26, so one average hides two opposite stories."
+      ]
+    },
+    {
+      "3": [
+        "I support my points with the pilot data.",
+        "Every claim I make comes from the materials.",
+        "I checked my statements against the numbers provided."
+      ],
+      "5": [
+        "I tie each claim to a row in the pilot table, using missed visits and handoff counts rather than impressions.",
+        "I turn handoffs into front desk time using the minutes per handoff given in the pilot notes.",
+        "Each statement cites the appointments, missed or handoffs columns, so a reader can check it against the table."
+      ],
+      "8": [
+        "Each handoff takes 6 minutes at the front desk, which I use to turn handoffs into staff time.",
+        "Voice added 42 handoffs across the pilot compared with SMS.",
+        "Every row covers 200 appointments, so I compare the counts directly without rescaling."
+      ],
+      "10": [
+        "Voice raised handoffs from 20 to 62; at 6 minutes each, that is 4.2 more front desk hours over the pilot.",
+        "Every row is 200 appointments, so the 42 extra handoffs under voice compare directly with SMS.",
+        "Voice handoffs total 62 against 20 for SMS, which at 6 minutes each adds 4.2 hours of front desk work."
+      ]
+    },
+    {
+      "3": [
+        "I chose to leave some things out.",
+        "I kept the scope narrow on purpose.",
+        "I made trade-offs about what to include."
+      ],
+      "5": [
+        "I leave out answer rate, because it can rise without one more patient showing up.",
+        "I don't claim cause, since group assignment was not recorded; I treat the pilot as a signal, not proof.",
+        "I keep the next test to follow-ups only and add nothing else, so it fits the time before Monday."
+      ],
+      "8": [
+        "I leave first visits out of the expansion because they generated 46 of the voice handoffs.",
+        "I skip causal claims because assignment was not recorded, and keep the test to 200 follow-up appointments per group."
+      ],
+      "10": [
+        "I leave first visits out, since they produced 46 of 62 voice handoffs, and drop answer rate because it can rise without anyone more showing up."
+      ]
+    },
+    {
+      "3": [
+        "I explain this in plain language.",
+        "I keep the write-up simple for any reader.",
+        "I avoid jargon so anyone can follow."
+      ],
+      "5": [
+        "I write the problem, the answer and the proof as short plain sentences, so a clinic manager can follow without a stats background.",
+        "In one line: phone calls work for returning patients, and texts stay for new ones.",
+        "I say what went wrong, what I would do and why, in everyday words with no technical terms."
+      ],
+      "8": [
+        "In plain terms: with a phone call, missed follow-up visits dropped to 9%.",
+        "Simply put, the extra calls cost the front desk 4.2 hours.",
+        "Put plainly, each call passed to the desk takes 6 minutes of a receptionist's time."
+      ],
+      "10": [
+        "In plain terms: out of 200 returning patients, 18 missed with a call versus 32 with a text.",
+        "Put simply, calls cut missed follow-ups from 16% to 9%, but cost the front desk 4.2 extra hours.",
+        "Simply: the phone agent sent 62 patients to the desk instead of 20, each taking 6 minutes."
+      ]
+    }
+  ],
+  "flagged": [],
+  "checks": {
+    "written": 60,
+    "figuresOk": 57,
+    "blindAgrees": 60,
+    "kept": 57
+  },
+  "items": [
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "My recommendation comes first, with a clear decision on the pilot.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "I give a direct answer on whether to expand the reminder calls.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "I open with my decision on Monday's expansion.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "I recommend expanding voice reminders on Monday, but only for follow-up appointments. First visits stay on text messages.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "My answer is yes: expand on Monday for follow-ups only, tracked by one metric and stopped by a clear rule.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "Decision first: add the site for follow-up reminders by voice, keep first visits on SMS, and run it as a test we can stop.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "I recommend expanding voice reminders on Monday for follow-ups only, where missed visits dropped to 9%.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "Yes to Monday, follow-ups only: voice cut missed follow-up visits to 18, so that is where I expand.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "I expand voice on Monday for follow-ups and keep first visits on SMS, because follow-up misses fell to 9% with voice.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "I expand voice on Monday for follow-ups only, where missed visits fell from 16% to 9%. Metric: missed visits per scheduled appointment. Stop rule: switch back to SMS any day handoffs exceed front desk capacity.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "Yes, follow-ups only: missed visits fell from 32 to 18. I track missed visits per scheduled appointment and switch to SMS any day handoffs pass desk capacity.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "I recommend voice for follow-ups on Monday, cutting misses from 16% to 9%. I measure missed visits per scheduled appointment and stop for the day if handoffs exceed front desk capacity.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "The overall result hides something important.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I looked beyond the headline number.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "The real issue is not the one on the surface.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "Split by visit type, voice helps follow-ups but not first visits, and the overall average hides that first visits got worse.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "The hidden cost is at the front desk: almost all the extra handoffs come from first visits, not follow-ups.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "The blended result looks like a win, but it mixes two groups moving in opposite directions.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "The overall drop hides that first-visit misses rose to 26 with voice.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "First visits drive the hidden workload: they produced 46 handoffs with voice.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "The headline improvement to 11% hides that voice made first visits worse.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "The overall drop from 14% to 11% hides that first-visit misses rose from 24 to 26 with voice.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "First-visit handoffs jumped from 12 to 46 with voice, so the extra desk load and the worse results sit in the same group.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "Follow-ups improved from 32 to 18 missed visits while first visits slipped from 24 to 26, so one average hides two opposite stories.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I support my points with the pilot data.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "Every claim I make comes from the materials.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I checked my statements against the numbers provided.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "I tie each claim to a row in the pilot table, using missed visits and handoff counts rather than impressions.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "I turn handoffs into front desk time using the minutes per handoff given in the pilot notes.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "Each statement cites the appointments, missed or handoffs columns, so a reader can check it against the table.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "Each handoff takes 6 minutes at the front desk, which I use to turn handoffs into staff time.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "Voice added 42 handoffs across the pilot compared with SMS.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "Every row covers 200 appointments, so I compare the counts directly without rescaling.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "Voice raised handoffs from 20 to 62; at 6 minutes each, that is 4.2 more front desk hours over the pilot.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "Every row is 200 appointments, so the 42 extra handoffs under voice compare directly with SMS.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "Voice handoffs total 62 against 20 for SMS, which at 6 minutes each adds 4.2 hours of front desk work.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I chose to leave some things out.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I kept the scope narrow on purpose.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I made trade-offs about what to include.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I leave out answer rate, because it can rise without one more patient showing up.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I don't claim cause, since group assignment was not recorded; I treat the pilot as a signal, not proof.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I keep the next test to follow-ups only and add nothing else, so it fits the time before Monday.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I limit the next test to 2 weeks, the same length as the pilot, and leave out answer rate since it does not show attendance.",
+      "figuresOk": false,
+      "blind": 8,
+      "keep": false
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I leave first visits out of the expansion because they generated 46 of the voice handoffs.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I skip causal claims because assignment was not recorded, and keep the test to 200 follow-up appointments per group.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I leave first visits out, since they produced 46 of 62 voice handoffs, and drop answer rate because it can rise without anyone more showing up.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I scope the test to 2 weeks on follow-ups, leaving first visits out because their handoffs rose from 12 to 46, and I skip answer rate.",
+      "figuresOk": false,
+      "blind": 10,
+      "keep": false
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I keep the test to 2 weeks with 200 follow-up appointments per group, and avoid causal claims because group assignment was not recorded.",
+      "figuresOk": false,
+      "blind": 10,
+      "keep": false
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I explain this in plain language.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I keep the write-up simple for any reader.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I avoid jargon so anyone can follow.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "I write the problem, the answer and the proof as short plain sentences, so a clinic manager can follow without a stats background.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "In one line: phone calls work for returning patients, and texts stay for new ones.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "I say what went wrong, what I would do and why, in everyday words with no technical terms.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "In plain terms: with a phone call, missed follow-up visits dropped to 9%.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "Simply put, the extra calls cost the front desk 4.2 hours.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "Put plainly, each call passed to the desk takes 6 minutes of a receptionist's time.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "In plain terms: out of 200 returning patients, 18 missed with a call versus 32 with a text.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "Put simply, calls cut missed follow-ups from 16% to 9%, but cost the front desk 4.2 extra hours.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "Simply: the phone agent sent 62 patients to the desk instead of 20, each taking 6 minutes.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    }
+  ]
+}

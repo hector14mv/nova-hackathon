@@ -1,0 +1,674 @@
+{
+  "challenge": "fellow-reschedule",
+  "lang": "en",
+  "crit": [
+    "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+    "Insight: finds the real problem hidden in the materials, not the obvious one",
+    "Evidence: backs every claim with a figure from the materials",
+    "Decisions: says what they left out and why, and the scope fits the time box",
+    "Clarity: a non-expert understands the problem, the answer and the proof in one read"
+  ],
+  "model": "claude-opus-5-5",
+  "at": "2026-12-12T21:11:38.212Z",
+  "cells": [
+    {
+      "3": [
+        "I give a clear recommendation on which change to ship first.",
+        "My note ends with a decision rather than a list of options.",
+        "I hand in the one-page note that was asked for, with my choice stated."
+      ],
+      "5": [
+        "Ship this first: the agent reads back the name and date of birth a patient already gave, instead of asking for them again.",
+        "My recommendation opens the note: change the agent's prompt so it keeps details from the patient's opening turn and confirms them.",
+        "In my first sentence I decide to ship a read-back step for details already given, and I say when we would roll it back."
+      ],
+      "8": [
+        "My first line is the recommendation: ship the prompt change that reads back details from the opening turn, which takes 2 days.",
+        "I decide in the opening sentence to ship the read-back fix and test it on half of the roughly 900 weekly reschedule calls.",
+        "Recommendation up front: ship the read-back change now and judge it within 2 weeks against a control group."
+      ],
+      "10": [
+        "First line: ship the 2-day prompt change that reads back opening details, test it on half of the roughly 900 weekly calls, and roll back if completion falls below control.",
+        "I decide up front to ship the read-back fix in 2 days and judge it within 2 weeks, with half of about 900 weekly calls as control.",
+        "My note opens with the decision: a read-back change built in 2 days, measured over 2 weeks on half of the roughly 900 weekly calls, with a rollback rule."
+      ]
+    },
+    {
+      "3": [
+        "I looked past the complaints to find the underlying problem.",
+        "I tried to find the real cause rather than the surface symptom.",
+        "I dug for the problem hidden behind what patients say."
+      ],
+      "5": [
+        "The real problem is not general forgetfulness: the agent ignores details when a patient packs several into one turn, then asks for each again.",
+        "The agent only listens for one detail per turn, so patients who answer everything at once get re-asked.",
+        "I found the break is the identity step failing to capture combined answers, not the booking lookup patients blame."
+      ],
+      "8": [
+        "Re-asking happened in 100% of calls where the patient gave several details in one turn, so the agent fails to capture combined answers.",
+        "The agent's flow expects one detail per turn; Maria gave two at turn 2 and was asked for both again.",
+        "Calls with combined answers broke at turn 3.2 on average, which points to the identity step, not to booking."
+      ],
+      "10": [
+        "The hidden cause is combined answers: patients giving several details at once were re-asked 100% of the time against 33% otherwise.",
+        "Combined answers break the identity step early, at turn 3.2 against 6.4, so the fault is capturing details, not booking.",
+        "Patients who said several things at once were always re-asked, 100% versus 33%, and broke at turn 3.2, so the agent mishandles combined answers."
+      ]
+    },
+    {
+      "3": [
+        "I back my claims with counts from the call table.",
+        "My conclusions rest on the data, not on impressions.",
+        "I checked the table before making any claim."
+      ],
+      "5": [
+        "I base the break point on the call table rather than only the transcripts, after removing duplicate rows and setting aside blank break turns.",
+        "I cleaned the table openly: I dropped repeated rows, merged capitalised entry paths and excluded blank break turns from averages.",
+        "I compared calls where the agent re-asked with calls where it did not, on both completion and requests for a person."
+      ],
+      "8": [
+        "When the agent re-asked a known detail, only 6% of calls completed.",
+        "I removed 4 repeated rows before counting anything.",
+        "Of patients who were re-asked, 94% asked to speak to a person."
+      ],
+      "10": [
+        "After removing 4 repeated rows and setting aside 6 blank break turns, re-asked calls completed 6% of the time against 57%.",
+        "Re-asked patients asked for a human in 94% of calls against 29%, and completed only 6% against 57%.",
+        "I merged 6 capitalised entry paths and dropped 4 repeated rows; then re-asked calls showed 6% completion against 57%."
+      ]
+    },
+    {
+      "3": [
+        "I list what I chose to leave out.",
+        "I kept the scope narrow on purpose.",
+        "I say which ideas I set aside."
+      ],
+      "5": [
+        "I left out entry path effects and corrections handling because the sample is too small, and I chose a flow change over a booking-system change.",
+        "I set aside after-hours tuning and corrections handling so the sprint covers one change only.",
+        "I dropped the booking-query rework because it does not touch re-asking and would not fit this sprint."
+      ],
+      "8": [
+        "I chose the prompt change because it takes 2 days, while the booking-query change takes 2 weeks and would use the whole sprint.",
+        "I left out entry path analysis because 30 calls are too few to split by path.",
+        "I skipped corrections handling for now, since the flow change fits the 2-day build and nothing else does."
+      ],
+      "10": [
+        "I skipped the booking-query change, which takes 2 weeks against 2 days, and left out entry path tuning because 30 calls are too few to split.",
+        "With 2 days for a flow change and 2 weeks for a booking change, I picked the flow change and dropped after-hours tuning given only 30 calls.",
+        "I left out entry path and corrections work since 30 calls cannot support them, and chose the 2-day change over the 2-week one."
+      ]
+    },
+    {
+      "3": [
+        "I wrote the note in plain words.",
+        "I kept the note short and easy to follow.",
+        "I avoided jargon so anyone can read it."
+      ],
+      "5": [
+        "In plain terms: the patient says their name and birthday in one breath, the agent asks for both again, and the patient gives up.",
+        "Simply put, the agent does not hear everything you say at once, so it asks again and annoys you.",
+        "Think of a receptionist who asks your name right after you said it; that is what callers hit."
+      ],
+      "8": [
+        "In plain terms: Maria said her name and birthday together, the agent asked for both again at turn 2, and she asked for a person.",
+        "Simply put, of callers the agent re-asked, 94% wanted a person instead.",
+        "Plainly: when the agent asks again, only 6% of those callers end up rebooked."
+      ],
+      "10": [
+        "Simply put: when the agent asks again, only 6% of callers get rebooked and 94% ask for a person.",
+        "In plain words: re-asked callers finish 6% of the time against 57% for others, so repeating questions loses bookings.",
+        "Put simply, saying several things at once gets you re-asked every time, 100% against 33%, and those callers want a person 94% of the time."
+      ]
+    }
+  ],
+  "flagged": [],
+  "checks": {
+    "written": 60,
+    "figuresOk": 60,
+    "blindAgrees": 60,
+    "kept": 60
+  },
+  "items": [
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "I give a clear recommendation on which change to ship first.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "My note ends with a decision rather than a list of options.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 3,
+      "text": "I hand in the one-page note that was asked for, with my choice stated.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "Ship this first: the agent reads back the name and date of birth a patient already gave, instead of asking for them again.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "My recommendation opens the note: change the agent's prompt so it keeps details from the patient's opening turn and confirms them.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 5,
+      "text": "In my first sentence I decide to ship a read-back step for details already given, and I say when we would roll it back.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "My first line is the recommendation: ship the prompt change that reads back details from the opening turn, which takes 2 days.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "I decide in the opening sentence to ship the read-back fix and test it on half of the roughly 900 weekly reschedule calls.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 8,
+      "text": "Recommendation up front: ship the read-back change now and judge it within 2 weeks against a control group.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "First line: ship the 2-day prompt change that reads back opening details, test it on half of the roughly 900 weekly calls, and roll back if completion falls below control.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "I decide up front to ship the read-back fix in 2 days and judge it within 2 weeks, with half of about 900 weekly calls as control.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 0,
+      "crit": "Delivers: hands in exactly what was asked, and it works or decides: a running fix, a prototype, or the recommendation in the first sentences",
+      "level": 10,
+      "text": "My note opens with the decision: a read-back change built in 2 days, measured over 2 weeks on half of the roughly 900 weekly calls, with a rollback rule.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I looked past the complaints to find the underlying problem.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I tried to find the real cause rather than the surface symptom.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 3,
+      "text": "I dug for the problem hidden behind what patients say.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "The real problem is not general forgetfulness: the agent ignores details when a patient packs several into one turn, then asks for each again.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "The agent only listens for one detail per turn, so patients who answer everything at once get re-asked.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 5,
+      "text": "I found the break is the identity step failing to capture combined answers, not the booking lookup patients blame.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "Re-asking happened in 100% of calls where the patient gave several details in one turn, so the agent fails to capture combined answers.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "The agent's flow expects one detail per turn; Maria gave two at turn 2 and was asked for both again.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 8,
+      "text": "Calls with combined answers broke at turn 3.2 on average, which points to the identity step, not to booking.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "The hidden cause is combined answers: patients giving several details at once were re-asked 100% of the time against 33% otherwise.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "Combined answers break the identity step early, at turn 3.2 against 6.4, so the fault is capturing details, not booking.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 1,
+      "crit": "Insight: finds the real problem hidden in the materials, not the obvious one",
+      "level": 10,
+      "text": "Patients who said several things at once were always re-asked, 100% versus 33%, and broke at turn 3.2, so the agent mishandles combined answers.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I back my claims with counts from the call table.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "My conclusions rest on the data, not on impressions.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 3,
+      "text": "I checked the table before making any claim.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "I base the break point on the call table rather than only the transcripts, after removing duplicate rows and setting aside blank break turns.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "I cleaned the table openly: I dropped repeated rows, merged capitalised entry paths and excluded blank break turns from averages.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 5,
+      "text": "I compared calls where the agent re-asked with calls where it did not, on both completion and requests for a person.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "When the agent re-asked a known detail, only 6% of calls completed.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "I removed 4 repeated rows before counting anything.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 8,
+      "text": "Of patients who were re-asked, 94% asked to speak to a person.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "After removing 4 repeated rows and setting aside 6 blank break turns, re-asked calls completed 6% of the time against 57%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "Re-asked patients asked for a human in 94% of calls against 29%, and completed only 6% against 57%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 2,
+      "crit": "Evidence: backs every claim with a figure from the materials",
+      "level": 10,
+      "text": "I merged 6 capitalised entry paths and dropped 4 repeated rows; then re-asked calls showed 6% completion against 57%.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I list what I chose to leave out.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I kept the scope narrow on purpose.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 3,
+      "text": "I say which ideas I set aside.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I left out entry path effects and corrections handling because the sample is too small, and I chose a flow change over a booking-system change.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I set aside after-hours tuning and corrections handling so the sprint covers one change only.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 5,
+      "text": "I dropped the booking-query rework because it does not touch re-asking and would not fit this sprint.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I chose the prompt change because it takes 2 days, while the booking-query change takes 2 weeks and would use the whole sprint.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I left out entry path analysis because 30 calls are too few to split by path.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 8,
+      "text": "I skipped corrections handling for now, since the flow change fits the 2-day build and nothing else does.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I skipped the booking-query change, which takes 2 weeks against 2 days, and left out entry path tuning because 30 calls are too few to split.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "With 2 days for a flow change and 2 weeks for a booking change, I picked the flow change and dropped after-hours tuning given only 30 calls.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 3,
+      "crit": "Decisions: says what they left out and why, and the scope fits the time box",
+      "level": 10,
+      "text": "I left out entry path and corrections work since 30 calls cannot support them, and chose the 2-day change over the 2-week one.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I wrote the note in plain words.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I kept the note short and easy to follow.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 3,
+      "text": "I avoided jargon so anyone can read it.",
+      "figuresOk": true,
+      "blind": 3,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "In plain terms: the patient says their name and birthday in one breath, the agent asks for both again, and the patient gives up.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "Simply put, the agent does not hear everything you say at once, so it asks again and annoys you.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 5,
+      "text": "Think of a receptionist who asks your name right after you said it; that is what callers hit.",
+      "figuresOk": true,
+      "blind": 5,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "In plain terms: Maria said her name and birthday together, the agent asked for both again at turn 2, and she asked for a person.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "Simply put, of callers the agent re-asked, 94% wanted a person instead.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 8,
+      "text": "Plainly: when the agent asks again, only 6% of those callers end up rebooked.",
+      "figuresOk": true,
+      "blind": 8,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "Simply put: when the agent asks again, only 6% of callers get rebooked and 94% ask for a person.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "In plain words: re-asked callers finish 6% of the time against 57% for others, so repeating questions loses bookings.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    },
+    {
+      "ci": 4,
+      "crit": "Clarity: a non-expert understands the problem, the answer and the proof in one read",
+      "level": 10,
+      "text": "Put simply, saying several things at once gets you re-asked every time, 100% against 33%, and those callers want a person 94% of the time.",
+      "figuresOk": true,
+      "blind": 10,
+      "keep": true
+    }
+  ]
+}

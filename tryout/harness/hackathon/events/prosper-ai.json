@@ -1,0 +1,48 @@
+{
+  "name": "Prosper AI hiring hackathon (unofficial demo)",
+  "company": "Prosper AI",
+  "lang": "en",
+  "unofficial": true,
+  "src": "public job postings on jobs.ashbyhq.com/prosper-ai",
+  "start": "2027-01-16T10:00:00",
+  "durationHours": 24,
+  "challengeHours": 2,
+  "participants": 40,
+  "filters": { "countries": ["ES"], "languages": ["English", "Spanish"], "workPermit": "EU" },
+  "roles": [
+    {
+      "id": "pm-hangups",
+      "role": "AI Product Manager",
+      "hires": 2,
+      "type": "product",
+      "mode": "default",
+      "problem": {
+        "text": "Fictional case. Our voice agent confirms appointments by phone for a network of clinics. Since a new script went live, more calls end with the patient hanging up before confirming. We need to know why, and what to change first.",
+        "context": "We can share a call log (one row per call: script version, call reason, number of turns, whether the patient hung up) and three short transcripts. The decision is for next Monday's operations review."
+      },
+      "filters": { "fields": ["product"], "minYears": 2 }
+    },
+    {
+      "id": "fellow-reschedule",
+      "role": "Excellence Fellowship (AI Product Management)",
+      "hires": 1,
+      "type": "product",
+      "mode": "guided",
+      "problem": {
+        "text": "Fictional case. Patients who call a dental chain to reschedule often get stuck: the agent keeps asking for information they already gave. We want a fellow who can find where the conversation breaks and propose the smallest fix.",
+        "context": "Early-career role. Two hours, no code needed."
+      },
+      "answers": [
+        "The decision: which one change to ship first, and how we would know within two weeks that it worked.",
+        "Material: 30 calls summarised as a table (turn where it broke, what the patient said, what the agent asked next) plus two full transcripts.",
+        "A strong answer names the exact turn where calls break, backs it with counts from the table, proposes one fix with a stop rule, and says what it leaves out."
+      ],
+      "filters": { "fields": ["product", "data", "operations"], "minYears": 0 }
+    }
+  ],
+  "weights": { "delivers": 30, "insight": 25, "evidence": 20, "decisions": 15, "clarity": 10 },
+  "replyDays": 7,
+  "shortlistPerHire": 3,
+  "minutesPerReview": 20,
+  "candidatesPerChallenge": 15
+}

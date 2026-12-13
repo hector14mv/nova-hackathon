@@ -1,0 +1,12 @@
+{
+  "name": "Karumi (unofficial demo) — AI/ML Harness Engineer",
+  "company": "Karumi",
+  "lang": "en",
+  "hours": 2,
+  "example": "karumi",
+  "type": "eng",
+  "deadline": "dayWindow",
+  "format": "zipFile",
+  "replyDays": 5,
+  "eligibility": { "location": "Madrid or New York", "minYears": 2 }
+}

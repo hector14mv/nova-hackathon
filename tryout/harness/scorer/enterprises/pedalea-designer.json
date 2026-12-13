@@ -1,0 +1,18 @@
+{
+  "name": "Pedalea (fictional) — Product designer, company-written criteria",
+  "company": "Pedalea",
+  "lang": "es",
+  "hours": 1,
+  "example": "design",
+  "type": "design",
+  "criteria": [
+    "Una mano: la acción principal está abajo, es grande y se usa con una mano",
+    "Qué hacer ahora: el texto dice que la estación está llena, dónde hay sitio y cuánto se tarda",
+    "Tiempo: quita el miedo a seguir pagando y ofrece los 10 minutos gratis sin buscarlos",
+    "Caso incómodo: el nombre largo de la estación funciona con el texto al 130 %",
+    "Renuncia: dice qué quitó, como el mapa obligatorio o el código de error, y por qué"
+  ],
+  "deadline": "shortWindow",
+  "replyDays": 3,
+  "pool": 0
+}

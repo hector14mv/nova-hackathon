@@ -1,0 +1,12 @@
+{
+  "name": "Prosper AI (unofficial demo) — AI Product Manager, reminder-call pilot",
+  "company": "Prosper AI",
+  "lang": "en",
+  "hours": 2,
+  "seedRole": "bcn",
+  "type": "product",
+  "deadline": "weekWindow",
+  "replyDays": 7,
+  "eligibility": { "location": "Madrid or remote (Spain)", "languages": "English, Spanish", "workPermit": "EU" },
+  "pool": 24
+}

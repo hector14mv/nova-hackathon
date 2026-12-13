@@ -1,0 +1,28 @@
+{
+  "name": "Lumen Clinics hiring hackathon (fictional)",
+  "company": "Lumen Clinics",
+  "lang": "en",
+  "start": "2027-02-06T10:00:00",
+  "durationHours": 24,
+  "challengeHours": 2,
+  "participants": 20,
+  "filters": { "countries": ["ES"], "languages": ["Spanish", "English"], "workPermit": "EU" },
+  "roles": [
+    {
+      "id": "lumen-dropout",
+      "role": "Junior Data Analyst",
+      "hires": 1,
+      "type": "data",
+      "mode": "guided",
+      "problem": {
+        "text": "Fictional case. Many patients of our physiotherapy clinics stop coming after the first visit. We want to know why, and what to try first to keep them.",
+        "context": "We have one year of bookings: clinic, therapist, day and hour of the first visit, how the patient booked, and whether they came back."
+      },
+      "filters": { "fields": ["data"], "minYears": 0 }
+    }
+  ],
+  "weights": { "delivers": 30, "insight": 25, "evidence": 20, "decisions": 15, "clarity": 10 },
+  "replyDays": 7,
+  "shortlistPerHire": 3,
+  "candidatesPerChallenge": 10
+}

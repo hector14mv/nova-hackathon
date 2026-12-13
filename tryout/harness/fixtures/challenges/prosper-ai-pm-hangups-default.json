@@ -1,0 +1,243 @@
+{
+  "at": "2026-12-12T21:05:18.094Z",
+  "model": "claude-opus-5-5",
+  "mode": "default",
+  "qa": [],
+  "trace": [
+    {
+      "step": "challenge (Claude)",
+      "ok": true,
+      "ms": 33112
+    },
+    {
+      "step": "marking guide (Claude)",
+      "ok": true,
+      "ms": 15401
+    },
+    {
+      "step": "model answer (Claude)",
+      "ok": true,
+      "ms": 8158
+    }
+  ],
+  "c": {
+    "type": "product",
+    "co": "Prosper AI",
+    "role": "AI Product Manager",
+    "title": "Why patients hang up now",
+    "task": "Northvale Clinics is an invented clinic network. It uses a voice agent to confirm appointments by phone. Since script v2 started rolling out, more calls end with the patient hanging up before confirming. Use the call log and the notes to work out why, and pick the one change you would make first for Monday's operations review.",
+    "deliver": "A one-page memo with your diagnosis, the evidence behind it, the first change you recommend, how you will check it worked within two weeks, and what the data cannot tell you.",
+    "look": [
+      "Compares v1 and v2 within the same call reasons and steps, not only overall hang-up rates, before naming a cause",
+      "Handles the messy rows openly and says how cleaning them changed or did not change the conclusion",
+      "Proposes one concrete script change with a clear success metric, and weighs what that change costs, such as privacy or call length"
+    ],
+    "qs": [
+      "Which colleague theory in the Northvale notes did you reject, and what specific number in the call log made you reject it?"
+    ],
+    "tags": [
+      "analytics",
+      "voice",
+      "ai",
+      "health",
+      "experiments",
+      "copy"
+    ],
+    "mats": [
+      {
+        "name": "northvale_calls.csv",
+        "kind": "csv",
+        "spec": {
+          "rows": 1200,
+          "columns": [
+            {
+              "name": "call_id",
+              "type": "id",
+              "prefix": "NV",
+              "about": "Unique call identifier"
+            },
+            {
+              "name": "call_date",
+              "type": "date",
+              "from": "2026-09-01",
+              "to": "2026-10-31",
+              "about": "Date of the call. v1 and v2 ran side by side during a gradual rollout."
+            },
+            {
+              "name": "script_version",
+              "type": "category",
+              "values": [
+                "v1",
+                "v2"
+              ],
+              "weights": [
+                1,
+                1
+              ],
+              "about": "Script version used on the call"
+            },
+            {
+              "name": "call_reason",
+              "type": "category",
+              "values": [
+                "confirm",
+                "reschedule",
+                "prep_instructions",
+                "cancel_request"
+              ],
+              "weights": [
+                5,
+                2,
+                2,
+                1
+              ],
+              "about": "Main purpose of the call as tagged by the agent"
+            },
+            {
+              "name": "language",
+              "type": "category",
+              "values": [
+                "english",
+                "spanish"
+              ],
+              "weights": [
+                3,
+                1
+              ],
+              "about": "Language the call was held in"
+            },
+            {
+              "name": "identity_check",
+              "type": "yesno",
+              "p": 0.25,
+              "about": "Whether the agent asked the patient to confirm identity details before reading the appointment"
+            },
+            {
+              "name": "turns",
+              "type": "number",
+              "min": 2,
+              "max": 20,
+              "dec": 0,
+              "cap": 40,
+              "about": "Number of back-and-forth turns in the call"
+            },
+            {
+              "name": "hung_up",
+              "type": "yesno",
+              "p": 0.12,
+              "about": "Whether the patient hung up before the appointment was confirmed or handled"
+            }
+          ],
+          "effects": [
+            {
+              "when": "script_version",
+              "equals": "v2",
+              "column": "identity_check",
+              "factor": 3
+            },
+            {
+              "when": "identity_check",
+              "equals": "yes",
+              "column": "hung_up",
+              "factor": 2.3
+            },
+            {
+              "when": "identity_check",
+              "equals": "yes",
+              "column": "turns",
+              "factor": 1.4
+            },
+            {
+              "when": "language",
+              "equals": "spanish",
+              "column": "hung_up",
+              "factor": 1.3
+            }
+          ],
+          "traps": [
+            {
+              "kind": "duplicates",
+              "column": "call_id",
+              "pct": 3
+            },
+            {
+              "kind": "missing",
+              "column": "turns",
+              "pct": 5
+            },
+            {
+              "kind": "outliers",
+              "column": "turns",
+              "pct": 2
+            },
+            {
+              "kind": "mixed_case",
+              "column": "call_reason",
+              "pct": 4
+            }
+          ]
+        }
+      },
+      {
+        "name": "v2_change_note_and_messages.md",
+        "kind": "doc",
+        "text": "# Northvale Clinics: Script v2 change note\n\nv2 rolled out gradually from early September. Some lines still run v1.\n\n**What changed from v1 to v2**\n- New greeting: \"Hi, this is Northvale's automated assistant, calling on behalf of your clinic.\" In v1 it was \"Hi, this is Northvale calling.\"\n- Identity step: before reading appointment details, the agent may ask for date of birth. In v1 this happened only when the number did not match the record.\n- New voice (warmer tone, slightly slower).\n- Closing now offers to send directions by text.\n\n**Messages from the ops channel**\n\n> **Dana (Ops lead):** Patients hate the new voice. Two complaints this week said it sounds fake. Roll back the voice.\n\n> **Marco (Compliance):** The identity step stays. We cannot read appointment details to the wrong person.\n\n> **Priya (Patient services):** Hang-ups are a Spanish-line problem. The translations feel stiff.\n\n> **Dana:** Whatever we do, Monday needs one change, not five.\n\n> **Theo (Data):** Log export attached. Heads up: the export job ran twice on some days, and turn counts were not always recorded."
+      },
+      {
+        "name": "three_transcripts.md",
+        "kind": "doc",
+        "text": "# Northvale Clinics: three v2 transcripts (names changed)\n\n**Call A (confirm, english, hung up)**\nAgent: Hi, this is Northvale's automated assistant, calling on behalf of your clinic.\nPatient: Okay?\nAgent: Before I continue, can you tell me your date of birth?\nPatient: Why do you need that? Who is this?\nAgent: I need to verify your identity. Please say your date of birth.\nPatient: No thanks. *(hangs up)*\n\n**Call B (reschedule, spanish, completed)**\nAgent: Hola, le habla el asistente automático de Northvale, en nombre de su clínica.\nPatient: Sí, quiero cambiar la cita.\nAgent: Claro. ¿Qué día le viene mejor?\nPatient: El jueves.\nAgent: Listo, jueves a las diez. ¿Le envío indicaciones por mensaje?\nPatient: No, gracias.\n\n**Call C (confirm, english, completed)**\nAgent: Hi, this is Northvale's automated assistant, calling on behalf of your clinic.\nPatient: Sure.\nAgent: Can you confirm your date of birth?\nPatient: March 3rd, 1961.\nAgent: Thanks. You have an appointment Tuesday at 9. Can you make it?\nPatient: Yes.\nAgent: Great. Want directions by text?\nPatient: Sure."
+      }
+    ],
+    "code": null,
+    "hours": 2,
+    "days": 7,
+    "deadline": "dayWindow",
+    "format": "allFormats",
+    "policy": "bothVideo",
+    "answers": "flexReply",
+    "guide": {
+      "rubric": [
+        {
+          "what": "Like-for-like comparison before blaming",
+          "weak": "Compares overall v1 and v2 hang-up rates and names a cause. Never splits by identity check, call reason or language. Accepts the voice or Spanish theory because a colleague said it.",
+          "strong": "Shows v2 asks for identity in 75% of calls versus 26% elsewhere. Shows hang-ups at 30% with the check versus 13% without. Repeats the comparison within call reasons and languages before concluding."
+        },
+        {
+          "what": "Honest handling of messy rows",
+          "weak": "Ignores the duplicates, empty turns, inflated turns and capitalised call reasons, or deletes rows without saying how many. Never says whether cleaning changed the result.",
+          "strong": "Names the 36 repeated rows, 60 empty turns, 24 tenfold turn values and 48 capitalised call reasons. Says what was done with each, and states the identity-check finding holds after cleaning."
+        },
+        {
+          "what": "One concrete change, with costs",
+          "weak": "Recommends several changes, or a vague fix like 'improve the script'. Drops the identity step and ignores Compliance's rule. Mentions no cost in privacy, call length or effort.",
+          "strong": "Picks one change. Example: say who is calling and why before asking for date of birth, or keep the check but explain its purpose. Keeps Marco's rule and weighs longer calls (15 versus 11 turns)."
+        },
+        {
+          "what": "Testing plan and limits",
+          "weak": "No success metric, or a metric with no comparison group. Claims the log proves causes it cannot show, such as why patients felt suspicious or what they thought of the voice.",
+          "strong": "Proposes a split test over two weeks, tracking hang-up rate on identity-check calls by version. Says the log has no voice column or reasons, so the voice theory cannot be tested directly."
+        }
+      ],
+      "answer": "A good memo finds that the identity step drives the rise. v2 asks for identity in 75% of calls versus 26% otherwise. Calls with the check end in a hang-up 30% of the time versus 13% without it. They also run longer, 15 turns versus 11. Transcript A shows the mechanism: the date of birth is requested before the patient knows why. Spanish calls hang up more often (35% versus 17%), but language is not what changed in v2. So Priya's theory explains a level, not the rise. The memo should check language mix by version. Dana's voice theory rests on two complaints and has no column to test it. The candidate cleans the 36 repeats, 60 empty and 24 inflated turn values, and 48 capitalised reasons. They note that the conclusion holds after cleaning. They recommend one change that keeps the identity step but explains it first. They leave out the voice rollback and translation rewrites for now.",
+      "followups": [
+        "You kept the identity step. What would you tell Marco if your reworded step raised hang-ups again in week one?",
+        "Spanish calls hang up more often overall. How would you decide whether that deserves its own fix after Monday's change?",
+        "How did you decide what to do with the 24 tenfold turn values, and would your recommendation change if you had kept them?"
+      ]
+    },
+    "model": {
+      "ok": 0,
+      "draft": "ai",
+      "answer": "Memo: Why patients hang up on v2\n\nDiagnosis: The v2 identity step, which asks for date of birth before saying why the agent is calling, drives the extra hang-ups. The new voice is not the cause.\n\nEvidence: v2 asks for identity on 75% of calls, against 26% elsewhere. Calls with an identity check end in hang-up 30% of the time, against 13% without, and they run longer (15 turns vs 11). Transcript A shows the mechanism: the patient hears 'date of birth' with no context, asks 'Who is this?', and hangs up. I did not finish splitting v1 vs v2 within each call reason and step. That split is the first check before Monday.\n\nCleaning: I removed 36 duplicate rows, lowercased 48 capitalised call_reason values, excluded 24 tenfold turn values and left 60 blank turns out of the turn averages. Cleaning only touches turns and reasons, not the hang-up flags, so I expect the conclusion to hold.\n\nTheories: I reject Dana's voice rollback. Nothing in the log isolates the voice, and the identity gap alone explains the pattern. Priya is partly right: Spanish calls hang up at 35% vs 17%. This is real but a separate fix.\n\nFirst change: Keep the check for Compliance, but say the clinic and the reason for the call first, and explain why the date of birth is needed. Read no details until the patient is verified.\n\nCheck it worked: Run a two-week A/B test. Success means hang-up on identity-check calls falls from 30% toward 20%, without adding more than one turn.\n\nThe data cannot tell us: the voice's effect, the patients' reasons for hanging up, or whether the date-of-birth prompt itself feels unsafe.",
+      "keys": [
+        "Names identity step as cause: 75% v2 checks vs 26%; 30% vs 13% hang-up",
+        "Rejects Dana's voice rollback; says log has no voice variable to support it",
+        "Reports 36 duplicates, 60 blanks, 24 outlier turns, 48 capitals and their impact",
+        "Keeps DOB check for Compliance but explains purpose first; tracks hang-ups and turns",
+        "Treats Spanish 35% vs 17% as separate, and admits the within-reason split is still pending"
+      ]
+    },
+    "id": "pm-hangups"
+  }
+}

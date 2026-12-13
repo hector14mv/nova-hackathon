@@ -1,0 +1,73 @@
+{
+  "solution": "# Our solution\n\nRecommendation: on Monday I expand voice to follow-up appointments only. First visits stay on SMS.\n\nWhy: split by visit type, follow-up missed visits fall from 32 to 18 per 200 appointments (16% to 9%). First visits rise from 24 to 26. The overall average (14% to 11%) hides that first visits got worse.\n\nFront desk cost: voice adds 42 handoffs (from 20 to 62). At 6 minutes each that is 4.2 more front desk hours over two weeks, almost all from first visits.\n\nTest: two weeks, a random half of follow-ups assigned to voice. Metric: missed visits per scheduled appointment. Stop rule: if handoffs exceed daily front desk capacity, switch back to SMS that day.\n\nLimit: group assignment was not recorded, so the pilot does not prove cause. I leave out answer rate: it can rise without one more person showing up.\n",
+  "prompt": 3,
+  "drafted": {
+    "model": "claude-opus-5-5",
+    "at": "2026-12-13T09:45:35.901Z"
+  },
+  "items": [
+    {
+      "id": "K1",
+      "text": "Recommends expanding voice reminders to follow-up appointments only, with first visits staying on SMS.",
+      "must": true,
+      "weight": 3,
+      "kind": "open"
+    },
+    {
+      "id": "K2",
+      "text": "Missed-visit rate for follow-up appointments under voice (pilot result after splitting by visit type).",
+      "must": false,
+      "weight": 2,
+      "kind": "closed",
+      "value": 9,
+      "unit": "%",
+      "tol": 0.5
+    },
+    {
+      "id": "K3",
+      "text": "States that missed visits for first visits got worse under voice, which the overall average hides.",
+      "must": false,
+      "weight": 3,
+      "kind": "open"
+    },
+    {
+      "id": "K4",
+      "text": "Additional front desk time over two weeks caused by extra voice handoffs.",
+      "must": false,
+      "weight": 2,
+      "kind": "closed",
+      "value": 4.2,
+      "unit": "hours",
+      "tol": 0.3
+    },
+    {
+      "id": "K5",
+      "text": "Proposes a two-week test assigning a random half of follow-up appointments to voice.",
+      "must": false,
+      "weight": 2,
+      "kind": "open"
+    },
+    {
+      "id": "K6",
+      "text": "Names missed visits per scheduled appointment as the metric.",
+      "must": false,
+      "weight": 2,
+      "kind": "open"
+    },
+    {
+      "id": "K7",
+      "text": "Sets a stop rule: switch back to SMS that day if handoffs exceed daily front desk capacity.",
+      "must": false,
+      "weight": 2,
+      "kind": "open"
+    },
+    {
+      "id": "K8",
+      "text": "Notes that group assignment was not recorded, so the pilot does not prove cause.",
+      "must": false,
+      "weight": 1,
+      "kind": "open"
+    }
+  ],
+  "approved": false
+}

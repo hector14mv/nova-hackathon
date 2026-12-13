@@ -1,0 +1,289 @@
+{
+  "at": "2026-12-12T21:06:17.955Z",
+  "model": "claude-opus-5-5",
+  "mode": "guided",
+  "qa": [
+    {
+      "q": "What material will candidates get: sample call transcripts, conversation flow diagrams, agent logs or metrics (e.g., drop-off rates), and roughly how much?",
+      "a": "Material: 30 calls summarised as a table (turn where it broke, what the patient said, what the agent asked next) plus two full transcripts."
+    },
+    {
+      "q": "What decision must the fellow make: pinpoint the single root-cause break and choose one fix, or rank several candidate fixes against constraints such as engineering effort or patient risk?",
+      "a": "The decision: which one change to ship first, and how we would know within two weeks that it worked."
+    },
+    {
+      "q": "What would a strong submission contain: for example, an annotated failure point with evidence, a one-page fix spec, and a success metric or test plan? And what format should it take?",
+      "a": "A strong answer names the exact turn where calls break, backs it with counts from the table, proposes one fix with a stop rule, and says what it leaves out."
+    }
+  ],
+  "trace": [
+    {
+      "step": "challenge (Claude)",
+      "ok": true,
+      "ms": 34631
+    },
+    {
+      "step": "marking guide (Claude)",
+      "ok": true,
+      "ms": 15419
+    },
+    {
+      "step": "model answer (Claude)",
+      "ok": true,
+      "ms": 7541
+    }
+  ],
+  "c": {
+    "type": "product",
+    "co": "Prosper AI",
+    "role": "AI Product Management Fellow",
+    "title": "Where the Reschedule Call Breaks",
+    "task": "Brightbay Dental Group is an invented dental chain. Its voice agent handles reschedule calls, and patients complain that it keeps asking for things they already said. Using the 30-call table and the two transcripts, find where these conversations break and choose the one change you would ship first. Then say how Brightbay would know within two weeks whether it worked.",
+    "deliver": "A one-page note that names the turn where calls break, backs it with counts from the table, specifies one fix with a stop rule and a two-week success measure, and lists what you chose to leave out.",
+    "look": [
+      "The break point is tied to specific counts from the 30 calls, not to the transcripts alone, and duplicate or blank rows are handled openly",
+      "The fix is the smallest change that addresses that break, with a clear reason it beats at least one other fix that was considered",
+      "The two-week measure and stop rule are realistic for about 900 reschedule calls a week and say what result would mean rolling back"
+    ],
+    "qs": [
+      "Which single call in the table fits your explanation worst, and why are you still confident in your fix?"
+    ],
+    "tags": [
+      "analytics",
+      "voice",
+      "ai",
+      "health",
+      "copy",
+      "research"
+    ],
+    "mats": [
+      {
+        "name": "brightbay_reschedule_calls.csv",
+        "kind": "csv",
+        "spec": {
+          "rows": 60,
+          "columns": [
+            {
+              "name": "call_id",
+              "type": "id",
+              "prefix": "C",
+              "about": "Unique reference for one reschedule call"
+            },
+            {
+              "name": "call_date",
+              "type": "date",
+              "from": "2026-09-01",
+              "to": "2026-09-30",
+              "about": "Day the call took place"
+            },
+            {
+              "name": "entry_path",
+              "type": "category",
+              "values": [
+                "reminder text link",
+                "main menu",
+                "after-hours line"
+              ],
+              "weights": [
+                3,
+                4,
+                2
+              ],
+              "about": "How the patient reached the reschedule flow"
+            },
+            {
+              "name": "patient_turn_style",
+              "type": "category",
+              "values": [
+                "one detail per turn",
+                "several details in one turn",
+                "corrected an earlier detail"
+              ],
+              "weights": [
+                3,
+                2,
+                1
+              ],
+              "about": "How the patient gave their details in the opening turns, as labelled by a reviewer"
+            },
+            {
+              "name": "patient_said",
+              "type": "category",
+              "values": [
+                "name",
+                "date of birth",
+                "phone number",
+                "appointment day",
+                "new preferred time"
+              ],
+              "weights": [
+                2,
+                2,
+                1,
+                2,
+                2
+              ],
+              "about": "The detail the patient gave in the turn just before the break"
+            },
+            {
+              "name": "agent_asked_next",
+              "type": "category",
+              "values": [
+                "name again",
+                "date of birth again",
+                "phone number again",
+                "which appointment",
+                "preferred time",
+                "confirm booking"
+              ],
+              "weights": [
+                2,
+                2,
+                1,
+                2,
+                2,
+                1
+              ],
+              "about": "What the agent asked in the turn right after"
+            },
+            {
+              "name": "break_turn",
+              "type": "number",
+              "min": 1,
+              "max": 12,
+              "dec": 0,
+              "cap": 12,
+              "about": "Turn number where the patient first repeated themselves or the call stalled"
+            },
+            {
+              "name": "agent_reasked_known_detail",
+              "type": "yesno",
+              "p": 0.3,
+              "about": "Whether the agent asked for a detail the patient had already given in this call"
+            },
+            {
+              "name": "call_completed",
+              "type": "yesno",
+              "p": 0.7,
+              "about": "Whether a new appointment was booked before the call ended"
+            },
+            {
+              "name": "patient_asked_for_human",
+              "type": "yesno",
+              "p": 0.2,
+              "about": "Whether the patient asked to speak to a person"
+            }
+          ],
+          "effects": [
+            {
+              "when": "patient_turn_style",
+              "equals": "several details in one turn",
+              "column": "agent_reasked_known_detail",
+              "factor": 2.8
+            },
+            {
+              "when": "patient_turn_style",
+              "equals": "several details in one turn",
+              "column": "break_turn",
+              "factor": 0.5
+            },
+            {
+              "when": "agent_reasked_known_detail",
+              "equals": "yes",
+              "column": "call_completed",
+              "factor": 0.35
+            },
+            {
+              "when": "agent_reasked_known_detail",
+              "equals": "yes",
+              "column": "patient_asked_for_human",
+              "factor": 2.5
+            }
+          ],
+          "traps": [
+            {
+              "kind": "duplicates",
+              "column": "call_id",
+              "pct": 7
+            },
+            {
+              "kind": "missing",
+              "column": "break_turn",
+              "pct": 10
+            },
+            {
+              "kind": "mixed_case",
+              "column": "entry_path",
+              "pct": 10
+            }
+          ]
+        }
+      },
+      {
+        "name": "brief.md",
+        "kind": "doc",
+        "text": "# Brightbay Dental Group: reschedule calls\n\nBrightbay is an invented chain of 14 dental clinics. A voice agent answers reschedule calls. It handles about 900 of them a week.\n\n**What we hear:** Patients say the agent \"asks the same thing twice\". Front desk staff say these callers then call back, angry, and ask for a person.\n\n**What you have:**\n- `brightbay_reschedule_calls.csv`: 30 calls from September, reviewed by hand. Each row is one call and the point where it first went wrong.\n- Two full transcripts (below).\n\n**Constraints:**\n- We can ship one change in the next sprint. A change to the agent's prompt or flow takes 2 days. A change to how the booking system is queried takes 2 weeks.\n- Patient identity must still be confirmed before any appointment is moved.\n- Reviewers labelled the calls quickly. Some rows may be messy.\n\n**The decision:** Which one change do we ship first? How would we know within two weeks that it worked, and when would we stop it?"
+      },
+      {
+        "name": "transcript_A.md",
+        "kind": "doc",
+        "text": "# Transcript A (call C-0007)\n\n**Agent:** Hi, this is Brightbay Dental. How can I help?\n\n**Patient:** Hi, it's Maria Lopez, born the 3rd of March 1988. I need to move my Thursday cleaning.\n\n**Agent:** I can help you reschedule. Can I have your full name?\n\n**Patient:** Maria Lopez.\n\n**Agent:** Thanks, Maria. And your date of birth?\n\n**Patient:** I just said. Third of March, 1988.\n\n**Agent:** Thank you. Which appointment would you like to change?\n\n**Patient:** Thursday. The cleaning.\n\n**Agent:** I see a cleaning on Thursday at 10:00. What day works better?\n\n**Patient:** Can I speak to someone, please?"
+      },
+      {
+        "name": "transcript_B.md",
+        "kind": "doc",
+        "text": "# Transcript B (call C-0019)\n\n**Agent:** Hi, this is Brightbay Dental. How can I help?\n\n**Patient:** I want to reschedule.\n\n**Agent:** Sure. Can I have your full name?\n\n**Patient:** Tom Reyes.\n\n**Agent:** Thanks, Tom. And your date of birth?\n\n**Patient:** 12 July 1975.\n\n**Agent:** Thank you. Which appointment would you like to change?\n\n**Patient:** The filling on Monday. Actually, sorry, it's Tuesday.\n\n**Agent:** I see a filling on Tuesday at 14:00. What day works better?\n\n**Patient:** Friday morning.\n\n**Agent:** I have Friday at 9:30. Shall I book it?\n\n**Patient:** Yes.\n\n**Agent:** Done. You'll get a text to confirm."
+      }
+    ],
+    "code": null,
+    "hours": 2,
+    "days": 7,
+    "deadline": "dayWindow",
+    "format": "allFormats",
+    "policy": "bothVideo",
+    "answers": "flexReply",
+    "guide": {
+      "rubric": [
+        {
+          "what": "Break point backed by counts",
+          "weak": "Names the break from Transcript A alone. Quotes no counts, or gives counts that do not link patient turn style to re-asking, completion and requests for a person.",
+          "strong": "Says calls break early, when a patient gives several details in one turn and the agent re-asks them. Cites re-asks at 100% vs 33%, and average break turn 3.2 vs 6.4."
+        },
+        {
+          "what": "Data cleaning done openly",
+          "weak": "Counts rows as given. Does not mention the repeated call IDs, the blank break_turn values or the capitalised entry_path values. Results may silently include duplicates.",
+          "strong": "States that there are 4 repeated rows, 6 blank break_turn values and 6 capitalised entry_path values. Says how each was handled, such as dropping, excluding or normalising, and checks that conclusions still hold."
+        },
+        {
+          "what": "Smallest fix, compared to another",
+          "weak": "Proposes several changes, or a broad rebuild. May pick the two-week booking query change without saying why. Ignores the rule that identity must be confirmed before moving an appointment.",
+          "strong": "Picks one 2-day prompt or flow change that captures all details from the opening turn and reads them back for confirmation. Explains why it beats the slower booking query change."
+        },
+        {
+          "what": "Realistic measure and stop rule",
+          "weak": "Says 'track satisfaction' with no target, no baseline and no rollback trigger. Ignores weekly call volume or the two-week window.",
+          "strong": "Measures re-asks, completion and requests for a person against a September baseline at about 900 calls a week. Gives a rollback trigger, such as a wrong-patient booking or a drop in completion."
+        }
+      ],
+      "answer": "A good note finds that the agent ignores details a patient packs into one turn and then asks for them again, as in Transcript A. When patients gave several details at once, the agent re-asked a known detail in 100% of rows, against 33% otherwise. Those calls broke at turn 3.2 on average, against 6.4. When the agent re-asked, only 6% of calls were completed, against 57%. And 94% of those patients asked for a person, against 29%. The note deals openly with the 4 repeated rows, the 6 blank break turns and the 6 capitalised entry paths. It ships one prompt or flow change. The agent captures every detail from the opening turn and confirms them in a single read-back, which keeps the identity check intact. This takes 2 days, while the booking query change takes 2 weeks. The note leaves out entry-path tuning, correction handling and after-hours changes.",
+      "followups": [
+        "Which call in the table fits your explanation worst? Is it, for example, a one-detail-per-turn call where the agent still re-asked? Why does that not change your fix?",
+        "Your read-back replaces re-asking. How do you make sure identity is still truly confirmed before an appointment moves? What would make you roll back at once?",
+        "You chose the 2-day flow change over the 2-week booking query change. What result after two weeks would make you switch to the other one?"
+      ]
+    },
+    "model": {
+      "ok": 0,
+      "draft": "ai",
+      "answer": "Where reschedule calls break, and the one fix to ship first\n\nThe break: the agent's identity step. When a patient gives several details in one turn, the agent still asks for each one again. Transcript A shows it at turn 2: Maria gives her name and date of birth, and the agent asks for both again. Transcript B (one detail per turn) has no break.\n\nThe counts: I removed 4 repeated rows, kept the 6 rows with a blank break_turn for the yes/no columns but not for turn averages, and merged the 6 capitalised entry_path values. Where patients gave several details in one turn, the agent re-asked a known detail 100% of the time, against 33% otherwise. The break came at turn 3.2 on average, against 6.4. When the agent re-asked, only 6% of calls completed, against 57% otherwise. And 94% of those patients asked for a human, against 29% otherwise.\n\nThe fix: a prompt and flow change (2 days). The agent pulls the name, date of birth and appointment from the opening turn, then reads them back to confirm (\"Maria Lopez, 3 March 1988, is that right?\") instead of asking again. Identity is still confirmed before anything moves. I preferred this over the 2-week booking-query change, which does not touch the re-asking.\n\nTwo-week measure: run it on half of the roughly 900 weekly calls. Success means the re-ask rate drops and the completion rate rises versus control.\n\nStop rule: roll back if any appointment moves without identity confirmed, or if completion falls below control after week one.\n\nLeft out: entry_path effects, after-hours tuning, and corrections handling. The sample is too small for these.\n\nWorst fit: a call where the patient gave one detail per turn yet the agent still re-asked. Those calls (33%) show a second cause, but the dominant pattern is still clear.",
+      "keys": [
+        "Names the identity step after a multi-detail opening turn as the break, at about turn 3.2 versus 6.4.",
+        "Cites 100% versus 33% re-ask, 6% versus 57% completion and 94% versus 29% asking for a human.",
+        "Handles 4 duplicate rows, 6 blank break_turn values and 6 capitalised entry_path values openly.",
+        "Ships the 2-day prompt change that reads details back, chosen over the 2-week booking-query change.",
+        "Gives a two-week split test on about 900 calls a week, with rollback if identity is skipped or completion drops."
+      ]
+    },
+    "id": "fellow-reschedule"
+  }
+}

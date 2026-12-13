@@ -1,0 +1,5 @@
+visit,channel,appointments,missed,handoffs
+follow_up,sms,200,32,8
+follow_up,voice,200,18,16
+first,sms,200,24,12
+first,voice,200,26,46

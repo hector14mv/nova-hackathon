@@ -10,7 +10,11 @@
     "dev": "node build.mjs && node dev.mjs",
     "test": "node --test test/*.test.mjs",
     "mcp": "node mcp.mjs",
-    "test:browser": "npm run build && node test/browser.mjs"
+    "test:browser": "npm run build && node test/browser.mjs",
+    "harness": "node harness/scorer/run.mjs",
+    "hackathon": "node harness/hackathon/run.mjs",
+    "check": "node harness/checker/run.mjs",
+    "check:eval": "node harness/checker/eval.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
