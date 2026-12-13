@@ -1,12 +1,20 @@
 # Tryout
 
-**Claude Community × Nova Hackathon** · Candidates show how they solve a real job problem. Employers review the work, ask questions and start a conversation.
+**Let your work introduce you.** Tryout gives candidates a job problem to solve and a few minutes to explain their decisions. Hiring teams see the work and hear the reasoning before the first interview.
 
-**Presenting today?** Open the [five-minute pitch, live demo cues and jury Q&A](PITCH.md) for a solo or two-person run.
+[![Watch First Move, the 36-second Tryout film](docs/media/tryout.jpg)](docs/media/tryout.mp4?raw=true)
 
-## Run the demo
+[Watch the film (MP4)](docs/media/tryout.mp4?raw=true) · [Film credits](docs/media/credits.md) · [Five-minute pitch](PITCH.md) · [Demo script](BUILD_DAY.md)
 
-Use Node.js 22 or later. Start at the repository root on the `tryout-studio` branch.
+## Would you expand the pilot on Monday?
+
+In the sample AI Product Manager challenge, a clinic tries voice reminders. Compared with SMS, the voice group has **12 fewer missed appointments** and **42 more calls passed to reception**. That adds over four hours of work for the front desk.
+
+Candidates get the data and write a [one-page recommendation](tryout/src/demo/Decision-Prosper-en.pdf). What would they measure? When would they stop the rollout? The hiring team can read the memo, watch the candidate defend the decision and ask a follow-up question.
+
+## Run Tryout locally
+
+Start at the repository root on `tryout-studio` with Node.js 22 or later.
 
 ```sh
 cd tryout
@@ -14,24 +22,29 @@ npm ci
 npm run dev
 ```
 
-Open [the five-minute demo](http://127.0.0.1:18432/#demo). Start as Prosper AI, let the Claude agent generate a challenge for an AI Product Manager, then switch to the [candidate journey](BUILD_DAY.md). Upload your résumé, see the skill match and send a fictional application. Live generation needs `ANTHROPIC_API_KEY` or a Claude Code login on this computer. Without them the demo continues with a labelled prepared example. No Tryout account or camera is needed. Nothing is sent to Prosper AI.
+Open [Tryout](http://127.0.0.1:18432/) in one desktop browser tab. Use the same browser profile and address throughout so both sides can see the same application and recording.
 
-For a presentation without Wi-Fi, run `npm run demo` in `tryout/`. Extract `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. The kit includes a [one-page speaker guide](tryout/src/demo/Guion-Prosper.pdf), [CV](tryout/src/demo/CV-Lucia-Vega.pdf) and [decision memo](tryout/src/demo/Decision-Prosper-es.pdf). Use the built-in video or attach your own. Reload to rehearse again without affecting other profiles.
+1. **Create a role.** Choose **I’m hiring**, register Prosper AI with the sample details and complete the simulated verification. Open **New role → Try Prosper AI careers** and select **AI Product Manager, Barcelona**.
+2. **Publish a challenge.** Choose **Generate Tryout with our AI**. Claude drafts the exercise from the job description, creates sample data and runs checks on the numbers. Review the draft, then select **Approve and publish**.
+3. **Apply.** Select **See it as a candidate**, upload [Lucía’s sample CV](tryout/src/demo/CV-Lucia-Vega.pdf), choose interests and complete verification. Open the new Tryout and add your work or choose **Fill in an example**. You can uncheck the résumé attachment before sending.
+4. **Explain your decision.** Record up to three minutes in Tryout with **Camera only** or **Screen + camera**. Retake as needed. Only the last take goes with the application. Answer the final question and submit.
+5. **Review and reply.** Choose **See it as the company**, play the recording, inspect the work and select **Invite to interview**. Switch back to **I’m a candidate → Submissions** to accept.
 
-## Explore the full product
+Live generation needs a local Claude Code login or `ANTHROPIC_API_KEY`. The agent receives the job description. If generation is unavailable, choose **Use a prepared example**. Tryout labels the source of the exercise.
 
-- [Candidate](http://127.0.0.1:18432/#candidate) — Find a role, submit work with video, keep a project privately and meet peers.
-- [Company](http://127.0.0.1:18432/#company) — Review four fictional applicants for the Prosper AI Barcelona role, inspect the work and invite a candidate.
-- [Both](http://127.0.0.1:18432/#both) — Publish and respond from two panes in the same browser profile.
-- **Assistant** — Run `npm run --silent mcp:config` from `tryout/` for your local client settings. Review and confirm every draft in Tryout.
+## Present without Wi-Fi
 
-Use fictional data. The local demo simulates verification and stores regular application data in the browser.
+Run `npm run demo` in `tryout/` before you leave. Extract `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. The kit includes a [speaker guide](tryout/src/demo/Guion-Prosper.pdf), a sample CV and a decision memo. Choose **Load sample submission** to present the narrated example without a camera.
 
-## Project guide
+The [guided demo](http://127.0.0.1:18432/#demo) keeps its session in memory. Reloading clears it. The regular workspaces save applications and recordings in the browser.
 
-- [How Claude powers Tryout: agent, tools, MCP and what is simulated](tryout/README.md#how-claude-powers-tryout)
-- [Five-minute presentation and rehearsal checklist](BUILD_DAY.md)
-- [Setup, data handling, integrations and tests](tryout/README.md)
-- [Team coordination](docs/team-bus.md)
+## Explore the workspaces
 
-The application is self-contained in [`tryout/`](tryout/). To run offline, build it with `npm run build` and open `public/index.html`. The local MCP bridge and network services require the development server.
+- [Candidate](http://127.0.0.1:18432/#candidate) — Filter and save challenges, export a private portfolio project or meet peers through People.
+- [Company](http://127.0.0.1:18432/#company) — Open Prosper AI’s Barcelona role to compare four sample applications, ask questions and send invitations.
+- [Both sides](http://127.0.0.1:18432/#both) — Rehearse the full exchange in two panes.
+- [Local MCP integration](tryout/README.md#local-mcp-integration) — Run `npm run --silent mcp:config` in `tryout/` to connect an assistant. A linked employer can generate a draft. People confirm publication and submission in Tryout.
+
+**Use fictional data.** Verification and interviews are simulated. No application goes to a real employer. Résumé parsing and skill matching run in the browser. Optional AI profile analysis sends the profile text to Claude. [More about data handling](tryout/README.md#where-data-lives)
+
+Built for **Claude Community × Nova Hackathon** · [How Claude powers Tryout](tryout/README.md#how-claude-powers-tryout) · [Setup and tests](tryout/README.md) · [Team coordination](docs/team-bus.md)
