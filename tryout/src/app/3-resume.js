@@ -54,7 +54,7 @@ function resumeEntries(lines,study=false){
   const keep=list=>details.get(current).push(...list);
   function add(header,period){
     let text=header.filter(Boolean).join(' | '),tag='';
-    // "Respondo OWN PRODUCT": a trailing label in capitals describes the entry.
+    // "Marea OWN PRODUCT": a trailing label in capitals describes the entry.
     const caps=text.match(/^(.*\p{Ll}\S*)\s+((?:\p{Lu}[\p{Lu}-]+|·)(?:\s+(?:\p{Lu}[\p{Lu}-]+|·))+)$/u);
     if(caps&&caps[2].length>9){text=caps[1];tag=caps[2][0]+caps[2].slice(1).toLowerCase()}
     const parts=text.split(resumeSeparator).map(x=>x.trim()).filter(Boolean);
