@@ -2,6 +2,8 @@
 
 **Claude Community × Nova Hackathon** · Candidates show how they solve a real job problem. Employers review the work, ask questions and start a conversation.
 
+**Presenting today?** Open the [five-minute pitch, live demo cues and jury Q&A](PITCH.md) for a solo or two-person run.
+
 ## Run the demo
 
 Use Node.js 22 or later. Start at the repository root on the `tryout-studio` branch.
