@@ -63,12 +63,13 @@ function videoForm(c,m){
   return `<div class="two"><div class="bib">
     <p>${i+1} ${t('of')} ${m.qs.length}</p><h2 tabindex="-1" id="theq">${esc(L(m.qs[i]))}</h2>
     <p>${!i?t('walkthroughTitle'):i<m.own?`${t('qfrom')} ${esc(c.co)}`:t('fromex')}</p>
-    <p>${t('tl')}</p><div class="clock" data-left></div></div>
+    ${challengeClock(m)}</div>
     <div class="sheet form"><h1>${t('h3')}</h1>
     <strong>${t(required?'requiredClip':'flexReply')} · ${t(policy)}</strong>
     ${u?`<div class="stage"><video src="${esc(u)}" controls playsinline></video></div>`:''}
     <div class="row">
-      ${policy==='uploadOnly'?'':btn('record',a.v?'recordAgain':'rec',a.v?'line':'go','',busy)}
+      ${policy==='uploadOnly'||!canShareScreen()?'':btn('record','screenRecord','go','Screen',busy)}
+      ${policy==='uploadOnly'?'':btn('record','rec','line','',busy)}
       ${policy==='cameraOnly'?'':`<label class="file">${t('up')}<input type="file" id="up" data-vid accept="video/*" ${busy?'disabled':''}></label>`}
     </div>
     <p class="hint">${t(busy?'workingFile':'localFiles')}</p>
@@ -125,41 +126,106 @@ async function addMedia(f,kind,recorded=false){
   }catch(e){if(id===U.app)U.msg=['badClip','badFile'].includes(e.message)?e.message:'storageError'}
   finally{savingMedia.delete(m);draw()}
 }
-async function recordClip(){
+const canShareScreen=()=>!!(navigator.mediaDevices?.getDisplayMedia&&window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+
+// Paint the preview and the saved video from the same frame. Keep the shared text unmirrored.
+function paintWalkthrough(ctx,display,camera,corner){
+  const {width:w,height:h}=ctx.canvas;
+  const scale=Math.min(w/display.videoWidth,h/display.videoHeight);
+  const dw=display.videoWidth*scale,dh=display.videoHeight*scale;
+  ctx.fillStyle='#0d1426';ctx.fillRect(0,0,w,h);
+  ctx.drawImage(display,(w-dw)/2,(h-dh)/2,dw,dh);
+  const r=96,x=corner.endsWith('Right')?w-r-24:r+24,y=corner.startsWith('top')?r+24:h-r-24;
+  const cw=camera.videoWidth,ch=camera.videoHeight,side=Math.min(cw,ch);
+  ctx.save();
+  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+  ctx.strokeStyle='#fff';ctx.lineWidth=8;ctx.stroke();ctx.clip();
+  ctx.translate(x,y);ctx.scale(-1,1);
+  ctx.drawImage(camera,(cw-side)/2,(ch-side)/2,side,side,-r,-r,2*r,2*r);
+  ctx.restore();
+}
+
+async function recordClip(mode){
+  const sharing=mode==='Screen';
   const id=U.app,m=apps[id];
-  if(!m||m.step!==2||expired(m)||savingMedia.has(m)||settings(by(id)).policy==='uploadOnly')return;
+  if(!m||m.done||(!rehearsing&&m.step!==2)||expired(m)||savingMedia.has(m)||settings(by(id)).policy==='uploadOnly')return;
   const modal=document.createElement('dialog');
-  modal.className='capture';
-  modal.innerHTML=`<h2>${t('requiredClip')}</h2><p>${esc(L(m.qs[m.qi]))}</p>
-    <video muted autoplay playsinline></video><output>${t('cameraWait')}</output>
+  modal.className=sharing?'capture sharing':'capture';
+  modal.innerHTML=`<h2>${t(sharing?'screenRecord':'requiredClip')}</h2><p>${esc(m.qs[m.qi]?L(m.qs[m.qi]):t('walkthrough'))}</p>
+    <video muted autoplay playsinline ${sharing?'hidden':''}></video>
+    ${sharing?`<canvas width="1280" height="720"></canvas>
+      <label>${t('cameraPosition')} <select id="capture-position">
+        ${['bottomRight','bottomLeft','topRight','topLeft'].map(k=>`<option value="${k}">${t(k)}</option>`).join('')}
+      </select></label><small>${t('screenAudio')}</small>`:''}
+    <output>${t(sharing?'screenWait':'cameraWait')}</output>
     <div class="row"><button id="capture-start" class="go" disabled>${t('recordStart')}</button>
     <button id="capture-stop" hidden>${t('recordStop')}</button><button id="capture-cancel">${t('discard')}</button></div>`;
   document.body.append(modal);modal.showModal();
   const start=$('#capture-start',modal),stop=$('#capture-stop',modal),counter=$('output',modal);
-  let stream,rec,timer,closed=false;
-  const release=()=>stream?.getTracks().forEach(x=>x.stop());
+  let stream,displayStream,output,rec,timer,frames,closed=false;
+  const camera=$('video',modal),display=document.createElement('video');
+  function release(){
+    clearInterval(frames);
+    for(const source of [stream,displayStream,output])source?.getTracks().forEach(track=>track.stop());
+    camera.srcObject=display.srcObject=null;
+  }
   function close(){
     closed=true;clearInterval(timer);
     if(rec?.state==='recording')rec.stop();
     release();modal.close();modal.remove();
     removeEventListener('pagehide',close);removeEventListener('hashchange',close);
   }
-  function fail(){close();U.msg='cameraError';draw()}
+  function fail(){
+    if(closed)return;
+    const message=sharing&&!displayStream?'screenError':'cameraError';
+    if(!sharing){close();U.msg=message;draw();return}
+    // Keep an existing clip submittable when the replacement picker is dismissed.
+    clearInterval(timer);release();
+    if(rec)rec.onstop=null;
+    for(const el of modal.querySelectorAll('canvas,label,small,#capture-start,#capture-stop'))el.hidden=true;
+    counter.textContent=t(message);
+    const cancel=$('#capture-cancel',modal);
+    cancel.textContent=t('close');cancel.focus();
+  }
   addEventListener('pagehide',close);addEventListener('hashchange',close);
   modal.oncancel=close;$('#capture-cancel',modal).onclick=close;
   try{
     if(!window.MediaRecorder)throw Error('MediaRecorder');
+    if(sharing){
+      displayStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false,selfBrowserSurface:'exclude'});
+      if(closed){release();return}
+      displayStream.getVideoTracks()[0].onended=()=>rec?.state==='recording'?stop.click():close();
+      display.muted=true;display.playsInline=true;display.srcObject=displayStream;
+      counter.textContent=t('cameraWait');
+    }
     stream=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:true});
     if(closed){release();return}
-    $('video',modal).srcObject=stream;
-    rec=new MediaRecorder(stream,{videoBitsPerSecond:1800000});
+    camera.srcObject=stream;
+    for(const track of stream.getTracks())track.onended=fail;
+    if(sharing){
+      await Promise.all([camera.play(),display.play()]);
+      if(closed)return;
+      const canvas=$('canvas',modal),ctx=canvas.getContext('2d'),position=$('select',modal);
+      const paint=()=>paintWalkthrough(ctx,display,camera,position.value);
+      paint();
+      position.onchange=paint;
+      output=canvas.captureStream(24);
+      output.addTrack(stream.getAudioTracks()[0]);
+      // Animation frames pause when the candidate switches to the shared tab.
+      frames=setInterval(paint,1000/24);
+    }
+    rec=new MediaRecorder(output||stream,{videoBitsPerSecond:sharing?3200000:1800000});
     const chunks=[];
     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
     rec.onerror=fail;
     rec.onstop=()=>{
       if(closed)return;
       close();
-      if(id===U.app&&m===apps[id])addMedia(new Blob(chunks,{type:rec.mimeType}),'clip',true);
+      if(id!==U.app||m!==apps[id]||expired(m))return;
+      const type=rec.mimeType||chunks[0]?.type||'';
+      const file=new File(chunks,'Tryout.'+(type.startsWith('video/mp4')?'mp4':'webm'),{type});
+      if(rehearsing)pitchAction('recorded',file);
+      else addMedia(file,'clip',true);
     };
     counter.textContent='0:00 / 3:00';start.disabled=false;
     start.onclick=()=>{

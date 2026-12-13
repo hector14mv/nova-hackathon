@@ -1,4 +1,4 @@
-import { b } from '../engine.js';
+import { b, challengeHours } from '../engine.js';
 import { JD } from '../examples.js';
 import { SROLES } from './2-data.js';
 
@@ -7,13 +7,12 @@ const industries=['healthTech','hrTech','techFirm','consumer','financeSector','o
 const kinds=['software','pitchSales','campaign','research','uxCase'];
 const formats=['allFormats','webLink','pdfFile','zipFile'];
 const policies=['bothVideo','cameraOnly','uploadOnly'];
-const windows={weekWindow:168,dayWindow:24,shortWindow:2};
 const choice=(value,options,fallback=options[0])=>options.includes(value)?value:fallback;
 export function settings(c){
   const kind=choice(c.kind,kinds,({eng:'software',sales:'pitchSales',growth:'campaign',design:'uxCase'})[c.type]||'research');
   const sector=choice(c.sector,industries,c.co==='Prosper AI'?'healthTech':c.co==='Shakers'?'hrTech':'techFirm');
   return {kind,sector,type:c.type,format:choice(c.format,formats),policy:choice(c.policy,policies),
-    deadline:choice(c.deadline,Object.keys(windows)),answers:c.answers==='videoReply'?'videoReply':'flexReply'};
+    answers:c.answers==='videoReply'?'videoReply':'flexReply'};
 }
 const jobsInfo={
   bcn:['Barcelona',b('Dirigir despliegues de agentes de IA, analizar conversaciones y acordar objetivos con clientes e ingeniería. Puesto presencial a jornada completa.','Own AI deployments, analyse conversations and agree targets with customers and engineering. Full-time, on-site.')],
@@ -31,8 +30,8 @@ export function publicOpening(c,lang='en'){
   const cfg=settings(c);
   return {
     id:str(c.id,60),company:str(c.co,80),role:str(c.role,160),location:str(placeOf(c),160),
-    title:str(c.title,200),problem:str(c.task,4000),type:str(cfg.type,16),sector:cfg.sector,
-    kind:cfg.kind,format:cfg.format,estimatedHours:c.hours||2,timeLimitHours:windows[cfg.deadline],
+    type:str(cfg.type,16),sector:cfg.sector,
+    kind:cfg.kind,format:cfg.format,timeLimitHours:challengeHours(c),
     walkthroughRequired:true,videoPolicy:cfg.policy,followUps:cfg.answers,
     unofficialDemo:true
   };

@@ -47,7 +47,7 @@ function profileResult(){
 }
 const ranked=()=>roles().filter(c=>!c.off).map(c=>matchRole(c,me)).sort((a,z)=>z.s-a.s);
 const date=s=>new Date(s.at+(by(s.role)?.days||7)*DAY).toLocaleDateString(lang=='es'?'es-ES':'en-GB',{day:'numeric',month:'long'});
-const left=m=>{const s=Math.max(0,Math.round((m.end-Date.now())/1e3)),p=n=>String(n).padStart(2,'0');return`${s>=86400?Math.floor(s/86400)+' '+t(s<172800?'oneDay':'d')+' · ':''}${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`};
+const left=m=>{const s=Math.max(0,Math.ceil((m.end-Date.now())/1e3)),p=n=>String(n).padStart(2,'0');return`${s>=86400?Math.floor(s/86400)+' '+t(s<172800?'oneDay':'d')+' · ':''}${p(Math.floor(s/3600)%24)}:${p(Math.floor(s/60)%60)}:${p(s%60)}`};
 const backToList=k=>`<button class="backlist" data-view="${k}">${icon('back')}${t(k==='feed'?'backFeed':'backMine')}</button>`;
 function listing(c,selected,submission,match){
   const fresh=submission?news('me',submission):!me.known.includes(c.id);
@@ -59,10 +59,10 @@ function listing(c,selected,submission,match){
     ${matchBadge(match)}
     ${U.rec===1&&match?.s?`<small class="matchReasons">${icon('spark')}${esc([...(match.ar?[t(c.type)]:[]),...match.tags.map(tagL)].slice(0,3).join(' · '))}</small>`:''}
     ${!submission&&c.id==='bcn'?voiceArt:''}
-    ${!submission?`<small>${t(settings(c).kind)} · ${t(settings(c).deadline)}</small>`:''}
+    ${!submission?`<small>${esc([placeOf(c),t(settings(c).kind)].filter(Boolean).join(' · '))}</small>`:''}
     ${!submission&&all('subs')[sidOf(c.id)]?`<small>${t('seemine')}</small>`:''}
     ${submission&&apps[c.id]?.example?`<small>${t('sampleApp')}</small>`:''}
-    <small>${submission?t(submission.direct?'directChat':submission.acc?'chat':'m'+submission.st):esc(placeOf(c)||L(c.title))+' · '+c.hours+' h'}</small>
+    <small>${submission?t(submission.direct?'directChat':submission.acc?'chat':'m'+submission.st):t('timingShort').replace('{time}',durationLabel(challengeHours(c),lang))}</small>
     ${c.src?`<small>${t('demo')}</small>`:''}
   </button>`;
 }
@@ -84,14 +84,31 @@ ${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${es
 ${jobDetails(c,matchRole(c,me))}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
 net:networkView,
 prof:professionalProfile};
-const steps=n=>`<ol class="steps">${['s1','s2','s3','s4'].map((k,i)=>`<li ${i==n?'aria-current="step"':''}>${i+1}. ${t(k)}</li>`).join('')}</ol>`;
-const FL=[0,
-(c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib"><p style="margin:0;font-weight:600">${t('tl')}</p><div class="clock" data-left></div><div style="height:22px"></div>${bibIn(c)}</div></div>`,
+// Reading the brief leaves the draft and the current video question in place.
+const activeStep=m=>m.brief?0:m.step;
+const canVisit=(m,i)=>i===0||i===m.step||(!m.done&&(i===1||i===2&&m.videoFlow));
+const steps=m=>`<ol class="steps">${['s1','s2','s3','s4'].map((k,i)=>{
+  const current=i===activeStep(m),label=`${i+1}. ${t(k)}`;
+  return `<li ${current?'aria-current="step"':''}>${!current&&canVisit(m,i)
+    ?`<button data-a="visitStep" data-v="${i}">${label}</button>`:label}</li>`;
+}).join('')}</ol>`;
+const FL=[
+(c,m)=>`<div class="form">
+  <div class="row">${canSave()?btn('zipm','zipall','go'):''}${btn('visitStep',['','goWork','goVideo','s4'][m.step],'line',m.step)}</div>
+  <div class="two">
+    <div class="bib">${bibIn(c)}</div>
+    <div class="sheet form">
+      ${m.done?'':`<div class="briefClock">${challengeClock(m)}</div>${materialAction(c)}`}
+      ${look(c,'lookme')}${mats(c)}
+    </div>
+  </div></div>`,
+(c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${materialAction(c)}${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib">${challengeClock(m)}<div style="height:22px"></div>${bibIn(c)}</div></div>`,
 videoForm,
 (c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
-const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m.step)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[m.step](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
+const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
+shareZip:shareCandidateZip,
 register(){beginRegistration('me',me.id)},
 editCard(){beginRegistration('me',me.id,false,'',true)},
 ...socialActions,...careerActions,...portfolioActions,...caseActions,
@@ -101,6 +118,14 @@ async removefile(){
   const m=apps[U.app];if(!m.file||m.done||savingMedia.has(m))return;
   try{await discardMedia(m.file.key);delete m.file;U.msg='';keepMe()}catch{U.msg='storageError'}
   draw()
+},
+visitStep(v){
+  const m=apps[U.app],i=Number(v);
+  if(!m||!canVisit(m,i)||U.busy||savingMedia.has(m)||readingCV.has(m))return;
+  m.brief=i===0;
+  if(i===1)m.step=1;
+  keepMe();goU({});
+  if(i===2&&m.step===1)return AU.submit();
 },
 previous(){const m=apps[U.app];if(m.qi)m.qi--;else m.step=1;U.msg='';keepMe();draw();up('me')},
 toggleRole(id,button){
@@ -133,7 +158,7 @@ if(U.assistant?.id===v){
   if(latest?.done){U.assistant=null;goU({v:'mine',app:null});return}
   if(latest)apps[v]=latest;
 }
-if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+windows[settings(c).deadline]*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});applyStagedInput(v,apps[v]);if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
+if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,brief:true,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+challengeHours(c)*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});applyStagedInput(v,apps[v]);if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
 async ex(){
   const c=by(U.app),m=apps[U.app],e=startupWork[U.app]||EXW[U.app]||EXW[c.type]||EXW.data;
   exampleEvidence(c,m);Object.assign(m,{built:e[0],cut:e[1]});U.msg='';keepMe();draw();
@@ -151,7 +176,7 @@ m.resume=m.attach?{name:m.cvName.trim(),cv:m.cvText.trim(),tags:[...new Set([...
 // The first answer always requires a walkthrough, even for roles with no questions.
 m.qs=[b(...T.walkthrough),...c.qs];m.own=m.qs.length;
 if(!c.manual&&c.qs.length===1)m.qs.push(EXQ[1]);
-m.step=2;m.qi=0;m.videoFlow=true;U.msg='';keepMe();draw();up('me');$('#theq',P.me)?.focus({preventScroll:true})},
+m.step=2;m.qi=m.videoFlow?Math.min(m.qi,m.qs.length-1):0;m.videoFlow=true;U.msg='';keepMe();draw();up('me');$('#theq',P.me)?.focus({preventScroll:true})},
 sim(){const m=apps[U.app];m.ans[m.qi]={...m.ans[m.qi],t:startupWork[U.app]?.[2]||EXA[m.qi<m.own?0:m.qi-m.own+1]||EXA[0],s:1};keepMe();draw()},
 async next(){const id=U.app,m=apps[id],c=by(id);
 if(!m.videoFlow||m.done||expired(m)||savingMedia.has(m)||!validWork(c,m)||!answered(c,m,m.qi))return;
@@ -167,6 +192,6 @@ if(!m.videoFlow||m.done||expired(m)||savingMedia.has(m)||!validWork(c,m)||!m.qs.
 if(!evidenceReady(c,m)||!await allowAction('me',me.id)||U.app!==id)return;
 if(!m.qs.every((_,i)=>answered(c,m,i))||!await checkSavedMedia(c,m))return;
 if(U.app!==id||apps[id]!==m||m.done||expired(m)||all('subs')[sidOf(id)]||by(id)?.off)return;
-const ex=id=='c1'&&m.built==EXW.c1[0]||m.built?.es&&m.built.es==EXW.c1[0].es,n=String(Math.max(0,...subsOf(id).map(s=>+s.n))+1).padStart(2,'0'),full=L(m.built).trim(),w=full.split(/(?<=[.!?:])\s/)[0],rest=full.slice(w.length).trim();m.done=1;m.step=3;keepMe();
+const ex=id=='c1'&&m.built==EXW.c1[0]||m.built?.es&&m.built.es==EXW.c1[0].es,n=String(Math.max(0,...subsOf(id).map(s=>+s.n))+1).padStart(2,'0'),full=L(m.built).trim(),w=full.split(/(?<=[.!?:])\s/)[0],rest=full.slice(w.length).trim();m.done=1;m.brief=false;m.step=3;keepMe();
 put('subs',sidOf(id),{role:id,n,art:ex?3:null,st:0,head:ex?b('Salida de los domingos','Sunday group ride'):w.length>70?w.slice(0,w.lastIndexOf(' ',67))+'…':w.replace(/[.:]$/,''),built:!ex&&rest&&w.length<=70?rest:m.built,cut:m.cut,link:m.link,demo:m.demo||'',fields:evidenceData(c,m),own:m.own,ex:m.ex,qa:m.qs.map((q,i)=>[q,m.ans[i]?.t||'']),vids:m.ans.map(a=>a?.v||0),sims:m.ans.map(a=>a?.s?1:0),msgs:[],at:Date.now()});up('me')
 }

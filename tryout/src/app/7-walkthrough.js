@@ -86,8 +86,7 @@ function pitchOpening(c){
       ${pitchRoleMark(c,true)}
       <p>${esc(L(jobsInfo[c.id][1]))} <a href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">${t('pitchLink')} ↗</a></p>
       <div class="pitchMatches">${matchBreakdown(fit)}</div>
-      <div class="pitchProblem"><h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p>
-        <small>${t('pitchEffort')}</small></div>
+      <div class="pitchProblem">${challengeTiming(c)}</div>
       ${msg(U)}<div class="pitchBegin">${pitchButton('start','pitchStart','go','next')}<small>${t('pitchVerify')}</small></div>
     </section>
   </div>`;
@@ -107,10 +106,10 @@ function pitchExperiment(c){
 }
 function pitchWork(c,m){
   const u=m.ans[0]?.v&&video(m.ans[0].v);
-  const clipLabel=()=>pitchUpload('video',u?'pitchReplace':'pitchChoose','video/*');
+  const clipLabel=()=>(canShareScreen()?pitchButton('screen','screenRecord','line'):'')+pitchUpload('video',u?'pitchReplace':'pitchChoose','video/*');
   return `<div class="pitchWork">${pitchExperiment(c)}
     <section class="pitchPanel pitchPackage">
-      <div class="kicker">${icon('mine')}${t('pitchApplication')}</div>
+      <div class="kicker">${icon('mine')}${t('pitchApplication')}<span class="pitchTimer" data-left aria-label="${t('tl')}"></span></div>
       ${u?`<div class="packageFile"><span>${icon('mine')}${t('pitchFile')}</span>${pitchButton('memo','pdfView','line')}</div>
         <div class="stage"><video aria-label="${t('pitchClip')}" src="${esc(u)}" controls playsinline preload="metadata"></video></div>
         <div class="pitchVideoTools"><small>${pitch.custom?esc(pitch.custom):t('pitchClipNote')}</small>${clipLabel()}</div>
@@ -160,7 +159,7 @@ function pitchPage(){
   return `<div class="pitch">${pitchHeader(creating?0:step+1)}<main tabindex="-1">${content}</main>
     <footer><span>${t('pitchDemoNote')}</span><span>${t('pitchLocal')}</span></footer></div>`;
 }
-async function preparePitch(c,m,clip){
+async function preparePitch(c,m,clip,recorded){
   if(!m.file){
     const {built,cut}=SSUBS[0];
     Object.assign(m,{built,cut,attach:true,cvName:me.name,cvText:me.cvText});
@@ -170,7 +169,7 @@ async function preparePitch(c,m,clip){
   if(m.step===1)await AU.submit();
   if(!m.videoFlow)return;
   const file=clip||new File([caseBytes('prosper-'+lang)],'prosper-'+lang+'.mp4',{type:'video/mp4'});
-  await addMedia(file,'clip');
+  await addMedia(file,'clip',recorded);
   if(U.msg||!m.ans[0]?.v)return;
   pitch.custom=clip?.name||'';
   m.ans[0].t=clip?'':b(...['es','en'].map(l=>SSUBS[0].qa.map(([,text])=>text[l]).join(' ')));
@@ -182,6 +181,7 @@ async function pitchAction(action,file){
   if(action==='restart'){location.reload();return}
   if(action==='download')return pitch.cv?save(pitch.cv.name,pitch.cv):save('CV-Lucia-Vega.pdf',bundledPDF('cv'));
   const c=pitchRole(),m=apps[c.id],s=pitchSubmission();
+  if(action==='screen')return recordClip('Screen');
   if(action==='memo')return downloadWork(c.id,{dataset:{preview:''}});
   pitch.busy=true;U.msg='';
   try{
@@ -207,8 +207,8 @@ async function pitchAction(action,file){
       if(!me.name){U.msg='pitchNeedName';return}
       await verification('me',me.id,'simulate');
       await AU.start(c.id);
-    }else if((action==='prepare'||action==='clip')&&m&&!m.done){
-      await preparePitch(c,m,file);
+    }else if((action==='prepare'||action==='clip'||action==='recorded')&&m&&!m.done){
+      await preparePitch(c,m,file,action==='recorded');
     }else if(action==='send'&&m&&!m.done){
       await finishSubmission(c.id,m,c);
     }else if(action==='review'&&s){

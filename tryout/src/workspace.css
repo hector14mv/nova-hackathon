@@ -51,6 +51,10 @@
 #co main,#me main{width:100%;margin:0 auto;padding:32px clamp(18px,3cqw,56px) 48px;max-width:1520px}
 #me main{max-width:1240px}
 .shell .foot{font-size:13px;max-width:105ch}
+.shell .steps{align-items:center}
+.shell .steps li:has(button){opacity:1}
+.shell .steps button{background:transparent;color:var(--act);padding:0;min-width:44px}
+.shell .steps button:hover{text-decoration:underline;text-underline-offset:5px}
 .shell .steps li[aria-current]{text-decoration-color:var(--act)}
 /* Hiring desk */
 .desk{display:grid;grid-template-columns:clamp(268px,23cqw,328px) minmax(0,1fr);gap:clamp(22px,2.4cqw,42px);align-items:start}
@@ -356,8 +360,8 @@
 .filterpanel .settings{grid-template-columns:1fr;gap:10px;margin-bottom:12px}
 .filterpanel .line{margin:0 0 14px}
 .entry{margin-top:16px}
-.bib .clock{font-size:clamp(21px,5.6cqw,38px);letter-spacing:-.03em}
-.bib .clock.expired{line-height:1.5;letter-spacing:normal;font-size:17px}
+.briefClock .clock,.bib .clock{font-size:clamp(21px,5.6cqw,38px);letter-spacing:-.03em}
+.briefClock .clock.expired,.bib .clock.expired{line-height:1.5;letter-spacing:normal;font-size:17px}
 .capture{width:min(580px,94vw);max-height:92dvh;background:var(--white);color:var(--ink);border:1px solid var(--rule);padding:22px;border-radius:22px}
 .capture::backdrop{background:#0b153ec7;backdrop-filter:blur(5px)}
 .capture video{width:100%;max-height:46dvh;aspect-ratio:16/9;object-fit:contain;display:block;background:#0d1426;border-radius:14px;transform:scaleX(-1)}
@@ -929,6 +933,17 @@ a.socialIcon:hover{color:var(--on);background:var(--act)}
 .mcpOpt small{display:block;font-weight:450}
 #co .form .mcpOpt{display:flex;align-items:flex-start;cursor:pointer}
 .mcpOpt input[type=checkbox]{flex:none;width:20px;height:20px;margin-top:3px;accent-color:var(--act)}
+.capture.sharing{width:min(780px,94vw)}
+.capture canvas{display:block;width:100%;max-height:46dvh;object-fit:contain;background:#0d1426;border-radius:14px}
+.capture.sharing label{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 6px;font-weight:650}
+.capture select{width:auto;min-height:44px;background:var(--field);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:0 12px;font:inherit}
+.capture small{color:var(--soft)}
+.capture button{min-height:44px}
+.challengeTiming{margin:0}
+.challengeTiming dt{font-size:15px;font-weight:500}
+.challengeTiming dd{margin:3px 0 0;font-size:clamp(18px,2.4cqw,22px);font-weight:700;line-height:1.25}
+.briefLock{display:flex;align-items:flex-start;gap:8px;margin-top:18px;border-top:1px solid color-mix(in srgb,currentColor 20%,transparent);padding-top:14px;font-size:15px}
+.briefLock .ic{margin-top:1px}
 
 /* Candidate-facing skill coverage. Employer review never uses this measure. */
 .matchBadge{

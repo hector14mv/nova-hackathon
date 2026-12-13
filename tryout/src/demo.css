@@ -49,7 +49,7 @@
 .pitchDocTools button .ic{width:16px}
 .pitchMatch,.pitchWork{display:grid;gap:24px;align-items:start;grid-template-columns:minmax(0,.84fr) minmax(0,1.4fr)}
 .pitchPanel{padding:clamp(22px,2.5cqw,38px);background:var(--paper);border-radius:22px;border:1px solid var(--rule)}
-.pitchPanel>p,.pitchProblem p,.pitchHistory p,.pitchName p{color:var(--soft);line-height:1.55}
+.pitchPanel>p,.pitchHistory p,.pitchName p{color:var(--soft);line-height:1.55}
 .pitchName{gap:14px;margin:25px 0 18px}
 .pitchName .portrait{width:56px;font-size:20px}
 .pitchName h2{font-size:26px;margin-bottom:3px}
@@ -68,10 +68,9 @@
 .pitchMatches{margin:20px 0;font-size:14px}
 .pitchMatches .careerChips{margin-top:8px}
 .pitchMatches .careerChips span,.pitchStamp{color:var(--positive);background:var(--positive-bg)}
+.pitchTimer{margin-left:auto;font-variant-numeric:tabular-nums}.pitchTimer.expired{font-size:14px}
 .pitchProblem{background:var(--quiet);padding:22px;border-radius:15px}
-.pitchProblem h2{font-size:23px;margin-bottom:8px}
-.pitchProblem small,.pitchEntry small{display:block;margin-top:12px}
-.pitchProblem small{font-weight:650}
+.pitchEntry small{display:block;margin-top:12px}
 .pitchBegin{margin-top:22px;gap:16px}
 .pitchBegin button{flex:none}
 .pitchBegin small{gap:6px;max-width:32ch}
@@ -181,6 +180,7 @@
  .pitch main>div{animation:pitchEnter .24s var(--ease)}
  @keyframes pitchEnter{from{transform:translateY(4px);opacity:.4}}
 }
+.pitchVideoTools{flex-wrap:wrap}.pitchVideoTools [data-pitch=screen]{font-size:14px;padding:4px 10px}
 
 /* The prepared employer brief and its generated draft share the same role. */
 #co .pitch main:has(.pitchBuilder){align-content:center}

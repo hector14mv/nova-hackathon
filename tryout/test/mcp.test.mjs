@@ -12,7 +12,7 @@ test('local MCP produces an editable draft and rejects non-HTTPS sources', async
   await client.connect(transport);
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(x => x.name).sort(), ['apply_to_challenge','create_challenge_draft','get_challenge','import_jobs','list_challenges']);
+  assert.deepEqual(tools.map(x => x.name).sort(), ['apply_to_challenge','create_challenge_draft','download_challenge_materials','get_challenge','import_jobs','list_challenges']);
   const draft = {
     co:'Example', role:'Growth lead', title:'El reto & la métrica', task:'Choose a campaign goal.',
     place:'Madrid', deliver:'Media plan', type:'growth', kind:'campaign', sector:'consumer',
@@ -24,7 +24,20 @@ test('local MCP produces an editable draft and rejects non-HTTPS sources', async
   const url = new URL(link);
   assert.equal(url.hostname, '127.0.0.1');
   assert.equal(decodeURIComponent(url.hash.slice('#company?draft='.length)), json);
-  assert.deepEqual(JSON.parse(json), {...draft, deadline:'weekWindow', policy:'bothVideo', answers:'flexReply'});
+  assert.deepEqual(JSON.parse(json), {...draft, timeLimitHours:2, policy:'bothVideo', answers:'flexReply'});
   const bad = await client.callTool({name:'import_jobs',arguments:{url:'file:///etc/hosts'}});
   assert.equal(bad.isError, true);
+});
+
+import {draftMaterials} from '../src/app/3-materials.js';
+test('employer materials retain exact bytes and reject unsupported or ambiguous input',()=>{
+  const text='mes,coste\r\nenero,30';
+  assert.equal(draftMaterials([{name:'análisis.csv',text}])[0].text,text);
+  for(const name of ['../file.csv','dir/file.csv','a.exe','brief.txt','empty.pdf','bad.json']){
+    assert.throws(()=>draftMaterials([{name,text}]));
+  }
+  assert.throws(()=>draftMaterials([{name:'a.pdf',base64:btoa('text')}]));
+  assert.throws(()=>draftMaterials([{name:'a.md',text},{name:'A.md',text}]));
+  assert.throws(()=>draftMaterials([{name:'big.md',text:'é'.repeat(524289)}]));
+  assert.throws(()=>draftMaterials(Array.from({length:9},(_,i)=>({name:i+'.txt',text}))));
 });

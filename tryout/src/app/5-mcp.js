@@ -53,7 +53,9 @@ async function updateListings({clear=false,id,include}={}){
       if(clear)localStorage.removeItem(mcpStorage);
       if(!owner)return;
       const openings=clear?[]:ids.map(role).filter(c=>c&&!c.off).map(c=>publicOpening(c,lang));
-      const data=await localMcpRequest({action:'sync',owner,openings});
+      // A running pre-upgrade dev server still reads the legacy preview fields. Never send the brief.
+      const payload=openings.map(o=>({...o,estimatedHours:o.timeLimitHours,title:o.role,problem:t('unlock')}));
+      const data=await localMcpRequest({action:'sync',owner,openings:payload});
       if(data.count!==openings.length)throw Error('Incomplete sync');
       mcpFeedback=include===false||!openings.length?'mcpRemoved':'mcpReady';
     });
@@ -70,7 +72,7 @@ function setMcpListing(id,include){
 addEventListener('storage',e=>{
   if(e.key===mcpStorage){mcpFeedback='';draw()}
 });
-function reviewMcpCandidate(data){
+function reviewMcpCandidate(data,share){
   const id=data?.id;
   const c=typeof id==='string'&&okId(id)&&Object.hasOwn(all('roles'),id)&&by(id);
   if(!c||c.off){U.mcpError='mcpMissing';draw();return}
@@ -87,7 +89,7 @@ function reviewMcpCandidate(data){
     fields[key]=value;
   }
   goU({v:'feed',rec:0,app:null,fid:id,detail:true,jobQuery:'',filter:{},mcpError:'',
-    assistant:{id,fields}});
+    assistant:{id,fields,share}});
 }
 const stagedInput=(id,m=apps[id])=>U.assistant?.id===id&&!m?.done&&(!m||m.step===1)
   ?Object.entries(U.assistant.fields).filter(([k])=>!L(m?.[k]).trim()):[];
@@ -97,6 +99,7 @@ function mcpReview(c){
   const names={link:'fl',demo:'demoURL',built:'fb',cut:'fc'};
   return `<aside class="mcpBox" id="assistant-preview">
     <div class="mcpTop"><strong>${icon('spark')}${t('mcpSource')}</strong>${btn('discardMcp','mcpDismiss','line')}</div>
+    ${U.assistant.share?'<p>'+t('mcpZipRequest')+'</p>':''}
     <p>${t(inputs.length?'mcpFill':apps[c.id]?'mcpKeep':'mcpStart')}</p>
     ${inputs.length?`<details><summary>${t('mcpViewFields')} · ${inputs.length}</summary>${inputs.map(([k,v])=>`<h3>${t(names[k]||k)}</h3><p>${esc(v)}</p>`).join('')}</details>`:''}
   </aside>`;
@@ -104,6 +107,7 @@ function mcpReview(c){
 function applyStagedInput(id,m){
   if(U.assistant?.id!==id)return;
   for(const [k,v] of stagedInput(id,m))m[k]=v;
+  materialRequest=U.assistant.share?{id,share:U.assistant.share,user:me.id}:null;
   U.assistant=null;
 }
 function mcpNotice(key){
@@ -129,11 +133,11 @@ async function resolveMcpLink(){
       if(candidate)U.mcpError='mcpLoading';
       else Object.assign(C,{v:'new',res:null,msg:'mcpLoading'});
       draw();
-      const {draft}=await localMcpRequest({action:'take',kind:side,token:value});
+      const {draft,share}=await localMcpRequest({action:'take',kind:side,token:value});
       if(turn!==mcpTurn||location.hash!=='#'+side)return;
       if(candidate){
         if(U.v!=='feed'||U.app||U.join){U.mcpError='';return}
-        reviewMcpCandidate(draft);
+        reviewMcpCandidate(draft,share);
       }else if(C.v==='new'&&!C.res&&!C.join)acceptDraft(draft);
     }else throw Error('Unsupported request');
   }catch{
@@ -142,4 +146,29 @@ async function resolveMcpLink(){
     else goC({v:'new',res:null,msg:action==='draft'?'invalidJSON':'mcpInvalid'});
     draw();
   }
+}
+
+// An accepted application may offer a separate, explicit transfer. Never persist the grant.
+let materialRequest=null;
+function materialAction(c){
+  const r=materialRequest;
+  if(!r||r.id!==c.id||r.user!==me.id||c.off||expired(apps[c.id]))return '';
+  return '<aside class="mcpBox"><p role="status">'+t(r.message||'mcpZipNote')+'</p>'+
+    (r.message?'':btn('shareZip','mcpZipShare','line','',r.busy))+'</aside>';
+}
+async function shareCandidateZip(){
+  const r=materialRequest;
+  if(!r||r.busy||r.message||U.app!==r.id||r.user!==me.id)return;
+  r.busy=true;
+  try{
+    if(!await allowAction('me',r.user))return;
+    const c=by(r.id),m=load('tryout-apps',{})[r.id];
+    if(r!==materialRequest||U.app!==r.id||r.user!==me.id||!c||c.off||!m||m.done||expired(m)||all('subs')[sidOf(r.id)])throw Error('Unavailable');
+    const bytes=candidateZip(c,lang);
+    if(bytes.length>4*1024*1024){r.message='mcpZipLarge';return}
+    const reply=await localMcpRequest({action:'share',id:r.id,share:r.share,zip:materialBase64(bytes)});
+    if(!reply.shared)throw Error('Transfer failed');
+    r.message='mcpZipSent';
+  }catch{r.message='mcpZipError'}
+  finally{r.busy=false;draw()}
 }

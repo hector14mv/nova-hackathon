@@ -1,11 +1,18 @@
 const optionsHTML=(keys,selected,label=t)=>keys.map(k=>`<option value="${esc(k)}" ${selected===k?'selected':''}>${esc(label(k))}</option>`).join('');
+function durationOptions(current){
+  const values=[...new Set([1,2,3,4,6,8,12,24,48,72,96,120,144,168,336,current])].sort((a,b)=>a-b);
+  return optionsHTML(values,current,n=>durationLabel(n,lang));
+}
+const dueAt=app=>new Date(app.end).toLocaleString(lang==='es'?'es-ES':'en-GB',{dateStyle:'medium',timeStyle:'short'});
+const challengeClock=app=>`<p style="margin-top:0;font-weight:600">${t('tl')}</p><div class="clock" data-left></div>
+  <p>${t('submitBy')} ${esc(dueAt(app))}</p>`;
 function editor(c){
   const config=settings(c);
   const select=(key,label,keys)=>`<label>${t(label)}<select id="e-${key}" data-e="${key}">${optionsHTML(keys,config[key])}</select></label>`;
   const lines=(key,label,value)=>`<label>${t(label)}<textarea id="e-${key}" data-e="${key}" rows="3" maxlength="3000">${esc(value)}</textarea></label>`;
   return `<div class="settings">
     ${select('type','jobType',TYPES)}${select('sector','industry',industries)}
-    ${select('kind','kindLabel',kinds)}${select('deadline','windowTitle',Object.keys(windows))}
+    ${select('kind','kindLabel',kinds)}<label>${t('hours')}<select id="e-hours" data-e="hours">${durationOptions(challengeHours(c))}</select></label>
     ${select('format','formatLabel',formats)}${select('policy','videoPolicy',policies)}
     </div><div id="reviewChecklist">${checklist(c)}</div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
     ${lines('look','reviewKeys',c.look.map(L).join('\n'))}
@@ -40,10 +47,11 @@ function newDraft(data={}){
   const tags=Object.keys(WORDS).filter(k=>WORDS[k].test([field('role'),field('task'),field('deliver')].join(' ')));
   const c={co:field('co')||C.ws,role:field('role'),title:field('title'),task:field('task'),place:field('place'),
     deliver:field('deliver'),resource:field('resource'),src:field('src'),site:field('site'),about:field('about'),
-    type:choice(data.type,TYPES,'eng'),tags,look:lines('look'),qs:lines('qs'),hours:C.hours,days:C.days,mats:[],manual:true};
+    type:choice(data.type,TYPES,'eng'),tags,look:lines('look'),qs:lines('qs'),hours:challengeHours({hours:data.timeLimitHours??data.hours??C.hours}),days:C.days,mats:draftMaterials(data.materials),manual:true};
   if(field('modelAnswer').trim()||lines('keyPoints').length){
     c.model={answer:field('modelAnswer'),keys:lines('keyPoints').slice(0,6),ok:0,edited:1};
   }
+  C.hours=c.hours;
   clearSource();C.jobs=null;C.url='';C.ex=null;C.jd='';
   goC({v:'new',res:{...c,...settings({...c,...data,type:c.type})},gw:0,ck:0});
 }
@@ -65,7 +73,7 @@ function discover(){
   const offices=[...new Set(open.flatMap(x=>cities(x.c)))].sort();
   const city=offices.includes(me.city)?me.city:'';
   const matches=open.filter(({c,s})=>saved?bookmarks.includes(c.id):(!rec||s>0)&&
-    (!U.jobQuery||[c.co,L(c.role),L(c.title),placeOf(c)].join(' ').toLowerCase().includes(U.jobQuery.trim().toLowerCase()))&&
+    (!U.jobQuery||[c.co,L(c.role),placeOf(c)].join(' ').toLowerCase().includes(U.jobQuery.trim().toLowerCase()))&&
     ['sector','kind','type'].every(k=>!filter[k]||filter[k]===settings(c)[k])&&
     (!filter.office||cities(c).includes(filter.office))&&(!filter.near||cities(c).includes(city)));
   if(saved)matches.sort((a,b)=>bookmarks.indexOf(a.c.id)-bookmarks.indexOf(b.c.id));
@@ -93,14 +101,22 @@ function discover(){
     <div class="feed explorer ${c&&U.detail?'detail':''}"><div class="list jobResults">${rows||empty}</div>
     ${c?previewChallenge(c,item):''}</div>`;
 }
+function challengeTiming(c,app){
+  const hours=challengeHours(c);
+  const deadline=app?dueAt(app):t('fromStart').replace('{time}',durationLabel(hours,lang));
+  return `<dl class="challengeTiming"><dt>${t(app?'submitBy':'submitWindow')}</dt><dd>${esc(deadline)}</dd></dl>
+    ${app?'':`<div class="briefLock">${icon('lock')}${t('unlock')}</div>`}`;
+}
 function previewChallenge(c,item){
   const done=all('subs')[sidOf(c.id)],cfg=settings(c),ready=me.registered&&proofFor('me',me.id)==='approved';
+  const app=apps[c.id];
   return `<div id="det">${backToList('feed')}${mcpReview(c)}${jobDetails(c,item,true)}
-    <div class="bib"><div class="byline">${t(cfg.kind)} · ${t(cfg.sector)}</div>
-    <h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p>
-    <div class="facts"><div><b>${c.hours} h</b>${t('max')}</div><div><b>${t(cfg.deadline)}</b>${t('windowTitle')}</div></div></div>
-    <div class="sheet form entry"><strong>${t(cfg.format)} · ${t('requiredClip')}</strong><p>${t(cfg.policy)} · ${t(cfg.answers)}</p>
-    ${evidenceKeys(c).length?`<p class="hint">${t('reviewFields')} · ${evidenceKeys(c).map(t).join(' · ')}</p>`:''}
-    ${done?btn('openm','seemine','go',done.id):`<p class="hint">${t(ready?'unlock':'gateLead')}</p>${btn('start',!ready?'verifyBeforeStart':stagedInput(c.id).length?'mcpBegin':apps[c.id]?'cont':'start','go',c.id)}`}
+    ${done?'':`<div class="bib">${challengeTiming(c,app)}</div>`}
+    <div class="sheet form entry">
+    ${done?btn('openm','seemine','go',done.id):`
+      <strong>${t(cfg.format)} · ${t('requiredClip')}</strong>
+      <p class="hint">${t(cfg.policy)}${cfg.policy!=='uploadOnly'&&canShareScreen()?' · '+t('videoNext'):''}</p>
+      ${!ready&&!app?`<p class="hint">${t('gateLead')}</p>`:''}
+      ${btn('start',!ready?'verifyBeforeStart':stagedInput(c.id).length?'mcpBegin':app?'cont':'pitchStart','go',c.id)}`}
     ${c.src?`<small>${t('demop')}</small>`:''}</div></div>`;
 }

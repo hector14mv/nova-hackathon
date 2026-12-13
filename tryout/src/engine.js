@@ -127,8 +127,16 @@ export function compact(c, l) {
   if (c.code) o.code = { files: c.code.files.map(f => ({ name: f.name, text: say(f.text, l) })), test: c.code.test, solution: c.code.solution };
   return o;
 }
+// Store one elapsed time limit in hours. A day is always 24 hours, including across DST changes.
+export const challengeHours = c => Number.isInteger(+c.hours) && +c.hours > 0 && +c.hours <= 336 ? +c.hours : 2;
+export function durationLabel(hours, lang) {
+  const days = hours % 24 === 0;
+  const n = days ? hours / 24 : hours;
+  const unit = lang === 'es' ? (days ? 'día' : 'hora') : (days ? 'day' : 'hour');
+  return n + ' ' + unit + (n === 1 ? '' : 's');
+}
 const RULES = (l, h) => `Rules:
-- One concrete, open problem taken from this job, doable in ${h} hours. Judge how the person decides. Never unpaid work the company could ship, and never real people or real data.
+- One concrete, open problem taken from this job, with a submission window of ${durationLabel(h, 'en')}. Keep the workload modest even for multi-day windows and leave time for the video. Judge how the person decides. Never unpaid work the company could ship, and never real people or real data.
 - The company may be real. Never invent facts, numbers, documents, quotes or internal problems about it or its customers. Set the case in an invented customer or an invented organisation with a made-up name, and write every document as coming from there.
 - Everything the person needs must be inside the materials. Do not mention a file, number or tool that you do not include.
 - type "data", or any role that needs numbers: include "dataset". The page generates the rows from your description, so describe it and do not write rows. Put a cause that can be discovered in "effects" and realistic flaws in "traps". Use at most 10 columns, 30 values per category and 1200 rows. Each column is random and independent except for effects, so leave out columns that would have to agree with each other, such as a shop and its area. Column names in plain lowercase with underscores.
@@ -159,7 +167,7 @@ export function cleanModel(v) {
 }
 export function promptFor(kind, input, lang, hours) {
   if (!Object.hasOwn(PROMPTS, kind)) return null;
-  return PROMPTS[kind](input || {}, lang === 'en' ? 'en' : 'es', [1, 2, 3].includes(+hours) ? +hours : 2);
+  return PROMPTS[kind](input || {}, lang === 'en' ? 'en' : 'es', challengeHours({ hours }));
 }
 export function parseJson(t) { for (const x of [t, t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)]) try { return JSON.parse(x); } catch { /* next */ } return null; }
 
@@ -250,7 +258,7 @@ export function candidateFiles(c, l) {
   const t = (es, en) => (l === 'es' ? es : en), L = v => say(v, l), P = PATHS[l], files = [], sp = c.mats.find(m => m.kind === 'csv');
   for (const m of c.mats) {
     if (m.kind === 'csv') files.push({ path: `${P.data}/${m.name}`, text: csv(m.spec), about: t(`${build(m.spec).rows.length} filas de datos inventados`, `${build(m.spec).rows.length} rows of made-up data`) });
-    else if (m.kind === 'doc') files.push({ path: `${P.mats}/${m.name}`, text: L(m.text) + '\n', about: t('contexto del caso', 'background to the case') });
+    else if (m.kind === 'doc') files.push({ path: `${P.mats}/${m.name}`, ...(m.base64?{bytes:Uint8Array.from(atob(m.base64),x=>x.charCodeAt(0))}:{text:L(m.text)+(m.verbatim?'':'\n')}), about: t('contexto del caso', 'background to the case') });
     else files.push({ path: `${P.mats}/${m.name}`, text: screenSvg(m, l), about: t('una pantalla como es hoy', 'a screen as it is today') });
   }
   if (c.code) {
@@ -260,12 +268,12 @@ export function candidateFiles(c, l) {
   }
   const qs = c.qs.map(L).filter(Boolean);
   files.unshift({ path: P.sub, about: t('plantilla para tu entrega', 'template for your submission'), text: [`# ${t('Mi entrega', 'My submission')}: ${L(c.title)}`, `${t('Enlace a lo que he hecho', 'Link to what I made')}:`, `## ${t('Qué he hecho', 'What I made')}`, '', `## ${t('Qué he dejado fuera y por qué', 'What I left out and why')}`, '', `## ${t('Qué herramientas he usado, también IA', 'Which tools I used, including AI')}`, '', `## ${t('Vídeo', 'Video')}`, t('Adjunta el vídeo en Tryout.', 'Attach the video in Tryout.'), ...qs.map(q => `- ${q}`), ''].join('\n\n').replace(/\n{4,}/g, '\n\n\n') });
-  const deadline = c.deadline === 'shortWindow' ? '2 h' : c.deadline === 'dayWindow' ? '24 h' : t('7 días','7 days');
+  const limit = durationLabel(challengeHours(c), l);
   const format = c.format === 'pdfFile' ? 'PDF' : c.format === 'zipFile' ? 'ZIP' : c.format === 'webLink' ? 'HTTPS' : t('enlace HTTPS, PDF o ZIP','HTTPS link, PDF or ZIP');
   const mode = c.policy === 'cameraOnly' ? t('Graba en Tryout.', 'Record in Tryout.') : c.policy === 'uploadOnly' ? t('Sube un archivo.', 'Upload a file.') : t('Graba o sube un vídeo.', 'Record or upload a video.');
   const read = [`# ${L(c.title)}`, [c.co, L(c.role)].filter(Boolean).join(', '),
     ...(c.src ? [`> ${unofficial(c, l)}`] : []),
-    t(`Dedicación prevista de ${c.hours} h. Plazo de ${deadline} desde el inicio.`, `Estimated effort of ${c.hours} h. Submit within ${deadline} of starting.`),
+    t(`Tienes ${limit} desde que empiezas para enviar el trabajo y el vídeo. El reloj no se pausa.`, `Submit your work and video within ${limit} of starting. The timer does not pause.`),
     t(`Entrega en Tryout mediante ${format}. Vídeo obligatorio de hasta 3 minutos.`, `Submit in Tryout via ${format}. A walkthrough video of up to 3 minutes is required.`) + ' ' + mode,
     ...(c.answers === 'videoReply' ? [t('Envía un vídeo por pregunta.', 'Submit a separate video for each question.')] : []),
     `## ${t('Qué tienes que hacer', 'What you have to do')}`, L(c.task)];

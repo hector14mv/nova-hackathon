@@ -54,7 +54,7 @@ function careerDocument(){
 function careerPreferences(){
   return `<section class="careerPrefs form"><h2>${t('careerPreferences')}</h2>
     <div><span class="lab">${t('areas')}</span><div class="chips">${TYPES.map(k=>`<button id="ar${k}" data-a="area" data-v="${k}" ${press(me.areas.includes(k))}>${t(k)}</button>`).join('')}</div></div>
-    <div><span class="lab">${t('myh')}</span>${opts([1,2,3],me.hours,'myh',n=>`${t('upto')} ${n} h`)}</div>
+    <label>${t('myh')}<select id="profile-hours">${durationOptions(challengeHours(me))}</select></label>
     <div><span class="lab">${t('careerTags')}</span><div class="chips">${me.tags.map((k,i)=>`<span class="tag">${esc(tagL(k))}<button data-a="deltag" data-v="${i}" aria-label="${t('del')} ${esc(tagL(k))}">×</button></span>`).join('')}</div>
     <div class="q"><input type="text" id="newtag" aria-label="${t('newt')}" placeholder="${t('newt')}">${btn('addtag','addt')}</div></div>
     ${me.cvText?`<div>${btn('readme',U.busy==='me'?'readingme':'careerAnalyze','line','',U.busy)}<p class="hint">${t('cvHint')}</p></div>`:''}

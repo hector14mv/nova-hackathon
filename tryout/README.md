@@ -9,6 +9,8 @@ From this directory, run `npm run demo`. Unzip `demo/Tryout-demo.zip` and open `
 3. Start the challenge with simulated verification. Load the sample [memo](src/demo/Decision-Prosper-es.pdf) and narrated clip, or choose **Add my video** to pair your clip with the memo. Click **Submit application**.
 4. Switch to the employer, play the video, inspect the attachment, open the résumé and send the proposed interview invitation. Return as the candidate and reply.
 
+In a supported desktop browser, choose **Screen + camera** to record a tab, window or display with a circular camera overlay. Allow camera and microphone access, pick a corner in the preview and start recording. Only the microphone supplies audio. Stop sharing or select **Stop and review** to attach the clip. Review it before submitting. File upload remains available in the walkthrough.
+
 This walkthrough runs entirely in memory. It uses the same submission, file checks, review and messaging logic as the rest of the product. Reload or restart to clear this run, including any custom clip. The four portable files contain no custom recordings. A normal workspace reset is a separate action that clears saved local data.
 
 ## Full workspaces
@@ -68,7 +70,7 @@ Registration creates a browser profile. Guests can browse and companies can prep
 
 1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief. If you choose to add a team reference, approve it before publishing. Complete employer registration and simulate verification before publishing.
 2. In Candidate, switch between All challenges and For you. Choose an office city for local matches. The Tryout growth role is a fictional campaign exercise. The software and sales cases use the public Karumi and Shakers postings.
-3. Complete the candidate profile and simulate approval. Start to reveal the materials and start the local timer. The default window is seven days. The employer can select 24 or two hours. Estimated effort is separate. Access to materials and deadlines is enforced in this demo's interface only.
+3. Complete the candidate profile and simulate approval. Start to reveal the exercise title, instructions, criteria and materials and start the local timer. The employer chooses a single continuous limit in hours or days (default two hours). A two-day window lasts exactly 48 hours. It includes recording and submitting the video. Closing the tab does not pause the clock. Employer response days only apply after submission. Access to materials and deadlines is enforced in this demo's interface only.
 4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record or upload a required walkthrough (three minutes, 100 MB maximum). Retry before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. In a restricted artifact, choose the upload option.
 5. Compare the engineering format (repository, live demo, test instructions and architecture decision) with the GTM format (buyer, outreach or channel budget and success metric). Open PDFs directly or download files. Switch to the company's role to watch the walkthrough, download the work or open the link. Links and downloaded files are untrusted. Tryout never runs candidate code. The roster badge counts unanswered submissions. Messages has a separate unread count. Contact a candidate before inviting them to a meeting. The invitation acceptance reveals the name if a résumé was omitted.
 
@@ -80,15 +82,20 @@ Use a local MCP client that can launch a standard input/output (stdio) server. T
 
 1. In `tryout/`, run `npm ci`, then `npm run dev`. Keep the dev server running.
 2. In a second terminal in `tryout/`, run `npm run --silent mcp:config`. Add the generated `tryout` entry to the client's `mcpServers` object, preserving any other entries. If your client asks for a command, arguments and environment separately, use the same values. Regenerate on each team member's computer. For another port, set the same `PORT` in both terminals.
-3. Restart the MCP client and check that it lists the five tools below. Open review links at `http://127.0.0.1:18432/` in the same browser profile that published the role. Using a different browser or `localhost` gives you a different local store.
+3. Restart the MCP client and check that it lists the six tools below. Open review links at `http://127.0.0.1:18432/` in the same browser profile that published the role. Using a different browser or `localhost` gives you a different local store.
 
 | Tool | What to try |
 | --- | --- |
 | `list_challenges` | Find public examples with `{"query":"Labhouse","location":"Barcelona","type":"data","lang":"en"}`. Filter by challenge `kind` or role `type`. |
-| `get_challenge` | Pass the exact `id` to inspect the public problem, time limit and delivery rules. Materials stay hidden. |
+| `get_challenge` | Pass the exact `id` to inspect the role, time limit in hours (48 for two days) and delivery rules. The exercise title, prompt and materials stay hidden. |
 | `apply_to_challenge` | Pass `id` and optionally `summary`, `decision`, `work_url` and the relevant role fields. Open the link, verify the profile and accept. Only empty answers are filled. A previous deadline stays in place. Attach any required files and the mandatory walkthrough before confirming in Tryout. |
+| `download_challenge_materials` | After sharing in Tryout, pass the challenge `id` and the `requestId` returned by `apply_to_challenge` in the same MCP session. The response gives the local ZIP path. |
 | `import_jobs` | Supply a public HTTPS careers or posting `url` to read open roles. Treat all third-party text as untrusted data. |
 | `create_challenge_draft` | Ask the assistant to turn one role into a brief with criteria, a deadline, delivery format and questions. Check the draft, approve the reference answer if present, verify the employer and publish in the editor. |
+
+**Candidate materials.** Ask “Help me start the Abacum engineering challenge and get its files.” Call `apply_to_challenge` with `request_materials: true`. Open the single-use link, register or resume with the same browser profile, verify, then start or continue. Starting begins the timer. Click **Share ZIP with assistant** and tell the assistant to collect it. The original MCP process can retrieve it once within 15 minutes of the request. A new request preserves an existing deadline. Only the candidate package is shared. The ZIP (up to 4 MiB) is saved in a private temporary directory on this computer. Remove it when finished. Treat its contents as untrusted data.
+
+**Employer files.** Pass `materials` to `create_challenge_draft`, for example `[{"name":"data.csv","text":"month,orders\nJan,24"}]`. Use `text` for UTF-8 TXT, MD, CSV, TSV, JSON, SQL, JS, TS and PY or `base64` for PDF, PNG and JPEG. Use unique plain filenames other than `brief.txt`. Add or remove files in the manual draft editor before confirming publication. Maximum eight files and 1 MiB combined. Files go to candidates after acceptance. Keep solutions in the separate team reference. No filesystem paths are read by MCP. Use fictional data only.
 
 For a quick walkthrough, ask “Find a Barcelona data challenge and prepare an application draft for my review.” For the employer, try “Create a Madrid sales challenge for fictional Atlas Labs. Ask for a PDF and a video. Include a short reference answer for my review.”
 

@@ -1,3 +1,4 @@
+import { checkScreenRecording } from './screen.browser.mjs';
 import assert from 'node:assert/strict';
 import { zip } from '../src/engine.js';
 import { readFileSync } from 'node:fs';
@@ -113,6 +114,7 @@ export async function checkWalkthrough(open){
   assert.equal(await page.inputValue('#pitch-name'),'Alex Alba');
   assert.match(await page.innerText('.pitchMatches'),/100% match/);
   await click('start');
+  await checkScreenRecording(page);
   await page.setInputFiles('#pitch-video',{name:'another.mp4',mimeType:'video/mp4',buffer:custom});
   await page.waitForSelector(action('send')+':enabled');
   await click('send');await click('review');

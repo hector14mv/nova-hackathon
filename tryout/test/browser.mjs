@@ -57,6 +57,10 @@ async function apply(p){
   await p.click('#me [data-join=simulate]');
   await p.click('#me [data-join=close]');
   await p.click('[data-a=start]');
+  await p.waitForSelector('#visitStep1');
+  assert.match(await p.innerText('#me .steps [aria-current]'),/^1[.]/);
+  assert.equal(await p.locator('#m-built').count(),0);
+  await p.click('#visitStep1');
   await p.waitForSelector('#m-built');
 }
 try{
@@ -183,9 +187,23 @@ try{
   assert.ok(await p.locator('#me .mat').count());
   await click('#ex');
   await p.waitForSelector('#removefile');
+  const brief='#me .steps [data-v="0"]';
+  const deadline=()=>p.evaluate(()=>Object.values(JSON.parse(localStorage['tryout-apps'])).find(m=>m.end&&!m.done).end);
+  const end=await deadline();
+  await click(brief);
+  const [pack]=await Promise.all([p.waitForEvent('download'),click('#zipm')]);
+  assert.match(pack.suggestedFilename(),/[.]zip$/);
+  assert.equal(readFileSync(await pack.path()).readUInt32LE(0),0x04034b50);
+  await click('#me .steps [data-v="1"]');
+  assert.ok(await p.isVisible('#removefile'));
   await click('#submit');
   await p.fill('#m-say','Written notes are not a video.');
+  await click(brief);
+  await click('#visitStep2');
+  assert.equal(await deadline(),end);
+  assert.equal(await p.inputValue('#m-say'),'Written notes are not a video.');
   assert.ok(await p.isDisabled('#next'));
+  assert.ok(await p.isVisible('#recordScreen'));
   await click('#record');await click('#capture-cancel');
   assert.equal(await p.locator('dialog').count(),0);
   await click('#record');await click('#capture-start');
@@ -193,6 +211,10 @@ try{
   await click('#capture-stop');
   await p.waitForSelector('#next:enabled');
   for(const s of ['#next','#sim','#next','#sim','#next'])await click(s);
+  await p.waitForSelector('#me .receipt');
+  await click(brief);
+  assert.equal(await p.locator('#me .steps button').count(),1);
+  await click('#visitStep3');
   await p.waitForSelector('#me .receipt');
   assert.ok(await p.isVisible('#me .projectEntry'));
   await click('[data-a=openm]');
@@ -225,10 +247,12 @@ try{
 
   const draft={co:'Example',role:'Growth lead',title:'Launch',task:'Create a plan',place:'Bilbao',
     type:'growth',kind:'campaign',sector:'consumer',format:'pdfFile',policy:'uploadOnly',
-    answers:'videoReply',deadline:'shortWindow',qs:['Why?'],look:['Metrics'],resource:'Hidden brief'};
+    answers:'videoReply',timeLimitHours:1,qs:['Why?'],look:['Metrics'],resource:'Hidden brief'};
   const q=await open('#company?draft='+encodeURIComponent(JSON.stringify(draft)));
   assert.equal(await q.inputValue('#e-role'),draft.role);
   assert.equal(q.url(),base+'#company');
+  assert.equal(await q.inputValue('#e-hours'),'1');
+  await q.selectOption('#e-hours','48');
   await q.selectOption('#e-type','eng');
   assert.equal(await q.inputValue('#e-kind'),'software');
   await q.selectOption('#e-type','growth');
@@ -241,9 +265,17 @@ try{
   }
   await q.check('#near');
   assert.equal(await q.locator('.listing').count(),1);
-  assert.doesNotMatch(await q.innerText('#det'),/Hidden brief/);
+  assert.doesNotMatch(await q.textContent('#det'),/Launch|Create a plan|Hidden brief|Why[?]|Metrics/);
+  assert.match(await q.innerText('.challengeTiming'),/2 días desde que empieces/);
+  await q.fill('#role-query','Launch');
+  assert.equal(await q.locator('.listing').count(),0);
+  await q.fill('#role-query','Growth lead');
   await apply(q);
+  const remaining=await q.evaluate(()=>Object.values(JSON.parse(localStorage['tryout-apps'])).find(m=>m.end&&!m.done).end-Date.now());
+  assert.ok(remaining>172790000&&remaining<=172800000);
+  assert.doesNotMatch(await q.innerText('#me .bib'),/7 días/);
   assert.match(await q.innerText('#me main'),/Hidden brief/);
+  assert.match(await q.innerText('#me .bib'),/Create a plan/);
   await q.fill('#m-gtmAudience','Hiring teams');await q.fill('#m-gtmChannel','Email');await q.fill('#m-gtmMetric','3 trials');await q.fill('#m-built','Plan');await q.click('#submit');
   assert.equal(await q.locator('#m-link').count(),0);
   await q.setInputFiles('#artifact',{name:'bad.pdf',mimeType:'application/pdf',buffer:Buffer.from('bad')});
@@ -504,6 +536,15 @@ try{
   await startup.click('#fstartup-pillar-graduate-sales-spain');
   await apply(startup);
   assert.match(await startup.innerText('#me main'),/Mármol Norte/);
+  await startup.setViewportSize({width:390,height:844});
+  await startup.click('#me .steps [data-v="0"]');
+  for(const lang of ['en','es']){
+    await startup.click('#me #l-'+lang);
+    assert.ok(await startup.locator('#zipm').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+    assert.equal(await startup.locator('#me').evaluate(el=>el.scrollWidth-el.clientWidth),0);
+  }
+  await startup.click('#visitStep1');
+  await startup.setViewportSize({width:1440,height:900});
   await startup.click('#ex');await startup.waitForSelector('#removefile');
   assert.match(await startup.inputValue('#m-gtmAudience'),/Mármol Norte/);
   assert.match(await startup.inputValue('#m-built'),/cuatro obras/);
@@ -640,6 +681,7 @@ try{
   await sandbox.waitForSelector('[data-join=check]',{state:'detached'});
   await sandbox.click('[data-join=close]');
   await sandbox.click('[data-a=start]');
+  await sandbox.click('#visitStep1');
   await sandbox.click('#ex');
   await sandbox.waitForSelector('#removefile');
   decision='declined';

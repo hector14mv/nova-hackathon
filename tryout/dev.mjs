@@ -17,7 +17,7 @@ export function createTryoutServer({networkFile,env={},ai=handler}={}){
       req.setEncoding('utf8');
       for await (const x of req){
         s+=x;
-        if(s.length>90000){res.writeHead(413);res.end();return}
+        if(s.length>(req.url==='/api/mcp'?(req.headers.origin?5700000:1600000):90000)){res.writeHead(413);res.end();return}
       }
       req.body=s||'{}';
       return routes[req.url](req,res);

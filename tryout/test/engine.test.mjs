@@ -96,14 +96,23 @@ test('each sample answer has bilingual sound and a matching animation track', ()
   }
 });
 
-test('downloaded instructions separate effort from the deadline and respect media settings', () => {
+test('downloaded instructions use only the challenge hours and respect media settings', () => {
   const role = { ...JD[0].c, hours:1, deadline:'dayWindow', format:'pdfFile', policy:'cameraOnly', answers:'videoReply' };
   const doc = E.candidateFiles(role, 'en')[0].text;
-  assert.match(doc, /Estimated effort of 1 h/);
-  assert.match(doc, /within 24 h/);
+  assert.match(doc, /within 1 hour of starting/);
+  assert.doesNotMatch(doc, /24 h|7 days|Estimated effort/);
   assert.match(doc, /via PDF/);
   assert.match(doc, /Record in Tryout/);
   assert.match(doc, /separate video for each question/);
+});
+
+test('the same two-day limit reaches the brief and generation prompt',()=>{
+  const role={...JD[0].c,hours:48};
+  assert.match(E.candidateFiles(role,'es')[0].text,/2 días desde que empiezas/);
+  assert.match(E.candidateFiles(role,'en')[0].text,/2 days of starting/);
+  assert.match(E.promptFor('challenge',{jd:'test'},'en',48),/window of 2 days/);
+  assert.equal(E.durationLabel(2,'en'),'2 hours');
+  assert.equal(E.durationLabel(24,'es'),'1 día');
 });
 
 test('applications cannot be sent for automated scoring',()=>assert.equal(E.promptFor('score',{},'es'),null));

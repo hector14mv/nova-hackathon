@@ -20,8 +20,8 @@ test('only visible job previews are projected, with matching IDs in Spanish and 
   assert.deepEqual(es.map(c=>c.id),en.map(c=>c.id));
   assert.deepEqual(es.map(c=>c.id),SROLES.filter(c=>!c.off).map(c=>c.id));
   assert.equal(es.find(c=>c.id==='bcn').location,'Barcelona');
-  assert.ok(es.every(c=>c.walkthroughRequired&&c.timeLimitHours&&c.location&&c.problem));
-  const sensitive=publicOpening({...SROLES[0],model:{answer:'SECRET'},guide:'SECRET',resource:'SECRET',mats:['SECRET'],resume:'SECRET'});
+  assert.ok(es.every(c=>c.walkthroughRequired&&c.timeLimitHours===SROLES.find(r=>r.id===c.id).hours&&c.location&&!Object.hasOwn(c,"estimatedHours")&&!Object.hasOwn(c,"problem")&&!Object.hasOwn(c,"title")));
+  const sensitive=publicOpening({...SROLES[0],title:'SECRET',task:'SECRET',model:{answer:'SECRET'},guide:'SECRET',resource:'SECRET',mats:['SECRET'],resume:'SECRET'});
   assert.doesNotMatch(JSON.stringify(sensitive),/SECRET/);
   assert.ok(['guide','resource','resume','model','answer','mats'].every(k=>!Object.hasOwn(sensitive,k)));
 });
@@ -47,7 +47,7 @@ test('local handoffs are role bound, private, expiring and consumed exactly once
   assert.equal(invoke(handler,body,browser).status,403);
 });
 test('published MCP entries are a separate allowlist and removal does not alter built-in roles',()=>{
-  const handler=localBridge(),entry={...visibleOpenings()[0],id:'n42',modelAnswer:'HIDDEN',resource:'HIDDEN',cv:'PRIVATE',msgs:['HIDDEN']};
+  const handler=localBridge(),entry={...visibleOpenings()[0],id:'n42',title:'HIDDEN',problem:'HIDDEN',modelAnswer:'HIDDEN',resource:'HIDDEN',cv:'PRIVATE',msgs:['HIDDEN']};
   const sync={action:'sync',owner,openings:[entry]};
   assert.equal(invoke(handler,sync).status,403);
   assert.equal(invoke(handler,{...sync,openings:[visibleOpenings()[0]]},browser).status,400);
@@ -68,4 +68,31 @@ test('five completed sample cases have working offline bilingual clips, content 
     assert.equal(clip.subarray(4,8).toString(),'ftyp');
     assert.ok(clip.includes('avc1')&&clip.includes('mp4a'));
   }
+});
+
+test('material approvals are separate, role-bound, single use and time limited',()=>{
+  let now=0;
+  const h=localBridge({now:()=>now});
+  const stage={action:'stage',kind:'candidate',draft:{id:'bcn'},materials:true};
+  const {token,collect}=invoke(h,stage).json;
+  const response=invoke(h,{action:'take',kind:'candidate',token},browser).json;
+  assert.ok(response.share&&collect&&response.share!==collect);
+  assert.equal(response.collect,undefined);
+  const read={action:'collect',id:'bcn',collect};
+  const send={action:'share',id:'bcn',share:response.share,zip:'UEsDBA=='};
+  assert.equal(invoke(h,read,browser).status,403);
+  assert.equal(invoke(h,send).status,403);
+  assert.equal(invoke(h,{...send,id:'other'},browser).status,404);
+  assert.equal(invoke(h,read).json.pending,true);
+  assert.equal(invoke(h,send,browser).status,200);
+  assert.equal(invoke(h,send,browser).status,404);
+  assert.equal(invoke(h,{...read,collect:response.share}).status,404);
+  assert.equal(invoke(h,{...read,id:'other'}).status,404);
+  assert.equal(invoke(h,read).json.zip,send.zip);
+  assert.equal(invoke(h,read).status,404);
+  const next=invoke(h,stage).json;
+  const grant=invoke(h,{action:'take',kind:'candidate',token:next.token},browser).json;
+  now=900000;
+  assert.equal(invoke(h,{...send,share:grant.share},browser).status,404);
+  assert.equal(invoke(h,{...read,collect:next.collect}).status,404);
 });

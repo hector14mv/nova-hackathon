@@ -83,7 +83,7 @@ function refreshExplorer(patch,keepList=false){
 }
 function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',P.co);if(l&&U.app){
  const m=apps[U.app];l.textContent=expired(m)?t('expired'):left(m);
- if(expired(m)){l.classList.add('expired');const submit=$('#next,#submit',P.me);if(submit)submit.disabled=true}
+ if(expired(m)){l.classList.add('expired');for(const button of $$('#next,#submit,[data-pitch=send],[data-pitch=prepare],[data-pitch=screen],#pitch-video',P.me))button.disabled=true}
 }if(e)e.textContent=Math.floor((Date.now()-C.t0)/1e3);
 }
 function draw(){document.documentElement.lang=lang;const h=location.hash.slice(1),wide=innerWidth>=900;route=rehearsing?pitch.side:h=='both'&&wide?'both':h=='company'||h=='both'?'co':h=='candidate'?'me':'home';document.body.className=route;
@@ -114,6 +114,7 @@ if(d.joinField){const f=joinOwner(x.closest('.pane').id).join;if(!f)return;
  if(d.joinField==='share'){draw();return}
  if(d.joinField==='name')f.nameEdited=!!x.value.trim();
  if(d.joinField==='cv'){f.example=false;f.filename=''}return}
+if(x.id==='profile-hours'){AU.myh(x.value);return}
 if(x.id==='role-query'){refreshExplorer({jobQuery:x.value,fid:null});return}
 if(x.id==='member-query'){U.memberQuery=x.value;U.memberId=null;draw();return}
 if(x.id==='peer-query'){U.peerQuery=x.value;draw();return}
@@ -127,6 +128,7 @@ else if(d.career){
  const target=d.index===undefined?U.editCareer:U.editCareer.items[d.index];
  target[d.career]=x.value;
 }
+else if(d.s==='hours')C.hours=+x.value;
 else if(d.s){if(d.s=='metxt')U.metxt=x.value;else C[d.s]=x.value}
 else if(d.e==='manswer'||d.e==='mkeys'){const m=C.res.model||{};C.res.model={...m,[d.e==='manswer'?'answer':'keys']:d.e==='manswer'?x.value:x.value.split(/\n/).map(v=>v.trim()).filter(Boolean).slice(0,6),ok:0,edited:1};const st=$('#mstat',P.co);if(st)st.textContent=modelStatus(C.res);const ok=$('#mok',P.co);if(ok)ok.disabled=!modelOf(C.res);$('#modeled',P.co)?.classList.remove('ok')}
 else if(d.e){if(d.e==='q'||d.e==='look'){
@@ -134,7 +136,8 @@ else if(d.e){if(d.e==='q'||d.e==='look'){
   if(d.e==='look')delete C.res.guide;
 }
 else{
-  C.res[d.e]=x.value;
+  if(d.e==='hours')C.hours=C.res.hours=+x.value;
+  else C.res[d.e]=x.value;
   if(d.e==='type'){
     C.res.kind=settings({type:x.value}).kind;
     $('#e-kind',P.co).value=C.res.kind;
