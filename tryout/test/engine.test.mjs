@@ -96,13 +96,13 @@ test('each sample answer has bilingual sound and a matching animation track', ()
   }
 });
 
-test('downloaded instructions use only the challenge hours and respect media settings', () => {
-  const role = { ...JD[0].c, hours:1, deadline:'dayWindow', format:'pdfFile', policy:'cameraOnly', answers:'videoReply' };
+test('downloaded instructions use only the challenge hours and always ask for a recorded video', () => {
+  const role = { ...JD[0].c, hours:1, deadline:'dayWindow', format:'pdfFile', policy:'uploadOnly', answers:'videoReply' };
   const doc = E.candidateFiles(role, 'en')[0].text;
   assert.match(doc, /within 1 hour of starting/);
   assert.doesNotMatch(doc, /24 h|7 days|Estimated effort/);
   assert.match(doc, /via PDF/);
-  assert.match(doc, /Record in Tryout/);
+  assert.match(doc, /recorded in Tryout/);
   assert.match(doc, /separate video for each question/);
 });
 

@@ -14,7 +14,7 @@ export function fromPreview(r){
   if(!r||!validKey(r.id)||builtin.has(r.id)||!['company','role'].every(k=>typeof r[k]==='string'&&r[k].trim()))
     throw Error('Invalid public preview');
   return publicOpening({id:r.id,co:r.company,role:r.role,place:r.location,
-    type:r.type,sector:r.sector,kind:r.kind,format:r.format,policy:r.videoPolicy,answers:r.followUps,
+    type:r.type,sector:r.sector,kind:r.kind,format:r.format,answers:r.followUps,
     hours:r.estimatedHours??r.timeLimitHours});
 }
 export function localBridge({now=Date.now,sessions=mcpSessions(now)}={}){

@@ -74,12 +74,12 @@ try{
   await p.click('[data-a=start]');await seen('#me .steps');
   assert.match(await p.innerText('#me main'),new RegExp(title));
   assert.doesNotMatch(await p.locator('#me').innerHTML(),/PRIVATE/);
-  await p.click('#visitStep1');await p.click('#ex');await p.check('#attach');await p.click('#submit:enabled');
+  await p.click('#visitStep1');await p.click('#ex');assert.ok(await p.isChecked('#attach'));await p.click('#submit:enabled');
   await p.click('[data-a=record]:not([data-v=Screen])');await p.click('#capture-start:enabled');await p.waitForTimeout(1500);await p.click('#capture-stop');
   const hash=async selector=>{await seen(selector);return createHash('sha256').update(Buffer.from(await p.locator(selector).evaluate(async v=>Array.from(new Uint8Array(await (await fetch(v.src)).arrayBuffer()))))).digest('hex')};
   const mine=await hash('#me .stage video');
   await p.click('#next:enabled');assert.match(await p.innerText('#theq'),/What would you fix first/);
-  await p.fill('#m-say','The transfer rule.');await p.click('#next:enabled');
+  assert.match(await p.innerText('#shares'),/Prosper AI verá tu nombre, tu CV/);await p.fill('#m-say','The transfer rule.');await p.click('#next:enabled');
   await p.click('[data-a=seeAsCompany]');
   assert.equal(await hash('#co .stage video'),mine,'the company must receive the same recording');
   assert.equal(await p.innerText('.identity h1'),'Lucía Vega');

@@ -17,7 +17,7 @@ const msg=S=>S.msg?`<p class="note" role="alert">${t(S.msg)}</p>`:'';
 const mini=n=>`<span class="mini">${esc(n)}</span>`,badge=n=>n?`<b class="badge">${n}</b>`:'';
 const demoNote=c=>c?.src?`<p class="hint">${t('demoend')} ${esc(c.co)}.</p>`:'';
 // the conversation, seen from one side
-const thread=(s,c,side)=>`<div class="thread">${s.msgs.map(m=>`<p class="${m.by==side?'own':''}"><b>${m.by==side?t('you'):m.by=='co'?esc(c.co):esc(L(s.name)||`${t('bibn')} ${s.n}`)}</b>${esc(L(m.t))}</p>`).join('')}</div>`;
+const thread=(s,c,side)=>`<div class="thread">${s.msgs.map(m=>`<p class="${m.by==side?'own':''}"><b>${m.by==side?t('you'):m.by=='co'?esc(c.co):esc(displayName(s))}</b>${esc(L(m.t))}</p>`).join('')}</div>`;
 const area=(id,label,v,rows=3)=>`<div><label for="${id}">${t(label)}</label><textarea id="${id}" data-s="${id}" rows="${rows}">${esc(L(v))}</textarea></div>`;
 const work=(s,mine)=>`<div class="work ${s.art==null?'one':''}">${s.art==null?'':art(s.art)}<div><h2>${esc(L(s.head))}</h2><p>${esc(L(s.built))}</p>${L(s.cut)?`<h3>${t(mine?'leftme':'left')}</h3><p style="margin-top:4px">${esc(L(s.cut))}</p>`:''}${workAccess(s)}${evidenceView(s)}</div></div>`;
 // who still has something to read: each side remembers the last state it saw

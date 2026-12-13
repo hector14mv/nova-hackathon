@@ -6,7 +6,6 @@ import { readFileSync } from 'node:fs';
 const read=path=>readFileSync(new URL('../src/'+path,import.meta.url));
 const cv=read('demo/CV-Lucia-Vega.pdf');
 const memo=read('demo/Decision-Prosper-es.pdf');
-const custom=read('case-media/discovery-es.mp4');
 
 function docxProfile(){
   const body=['Alex Alba','AI Product Manager','SQL, analytics, voice, health, experiments']
@@ -101,16 +100,12 @@ export async function checkWalkthrough(open){
   await click('prepare');
   await visible(action('send')+':enabled');
   assert.deepEqual(await uploaded('#me .pitch video'),read('case-media/prosper-es.mp4'));
-  await page.setInputFiles('#pitch-video',{name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.from('bad')});
-  await page.waitForSelector('#me [role=alert]');
-  assert.ok(await page.isDisabled(action('send')),'a rejected replacement must not silently submit the sample');
-  await page.setInputFiles('#pitch-video',{name:'team.mp4',mimeType:'video/mp4',buffer:custom});
-  await page.waitForSelector(action('send')+':enabled');
-  assert.match(await page.innerText('.pitchVideoTools'),/team\.mp4/);
+  assert.equal(await page.locator('#me .pitchPackage input[type=file]').count(),0,'a finished video cannot be uploaded');
+  assert.match(await page.innerText('.pitchVideoTools'),/narración sintética/);
   await click('send');await visible(action('review'));await click('review');
   await visible('#co #meet');
   assert.match(await page.innerText('#co .identity'),/Lucía Vega/);
-  assert.deepEqual(await uploaded('#co video'),custom,'the company receives the selected video');
+  assert.deepEqual(await uploaded('#co video'),read('case-media/prosper-es.mp4'),'the company receives the sample video');
   assert.ok(await page.locator('#co video').evaluate(async el=>{await el.play();el.pause();return el.videoWidth>0}));
   const [result]=await Promise.all([page.waitForEvent('download'),page.click('#co [data-download]:not([data-preview])')]);
   assert.deepEqual(readFileSync(await result.path()),memo);
@@ -141,8 +136,7 @@ export async function checkWalkthrough(open){
   assert.match(await page.innerText('.pitchMatches'),/100% match/);
   await click('start');
   await checkScreenRecording(page);
-  await page.setInputFiles('#pitch-video',{name:'another.mp4',mimeType:'video/mp4',buffer:custom});
-  await page.waitForSelector(action('send')+':enabled');
+  const custom=await uploaded('#me .pitch video');
   await click('send');await click('review');
   assert.deepEqual(await uploaded('#co video'),custom);
   await page.click('#section-resume');
@@ -167,5 +161,5 @@ export async function checkWalkthrough(open){
   assert.equal(await state(),before);
   assert.deepEqual(requests,[]);
   await page.close();
-  console.log('Passed guided CV → work + custom video → company review → invitation and reply, restart and data isolation');
+  console.log('Passed guided CV → work + recorded video → company review → invitation and reply, restart and data isolation');
 }

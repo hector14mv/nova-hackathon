@@ -81,22 +81,22 @@ From this directory, run `npm run demo`. Unzip `demo/Tryout-demo.zip` and open `
 
 1. Start as Prosper AI. Generate a Tryout from the Barcelona AI Product Manager description, review the exercise and publish it inside this session. On the dev server a live agent writes it in about 30 seconds and shows each tool call. **Use the prepared example** skips the wait. The offline file always uses the prepared example and labels it. The regular company workspace also supports any job description, manual authoring and MCP drafts.
 2. Upload a résumé or paste its text. PDF.js and Mammoth are bundled for offline reading. Use a text-based PDF or DOCX, plain text or [Lucía's cached sample PDF](src/demo/CV-Lucia-Vega.pdf). Check your name and matching skills. The percentage counts distinct challenge keywords detected in the profile, including incidental mentions, rounded to the nearest integer. It is independent of recommendation order and is hidden when skills are unavailable.
-3. Start the Tryout with simulated verification. Choose **Record my video** to film yourself with the camera. The sample [memo](src/demo/Decision-Prosper-es.pdf) is attached for you. You can also upload a clip or load the narrated sample. Click **Submit application**.
+3. Start the Tryout with simulated verification. Choose **Record my video** to film yourself with the camera. The sample [memo](src/demo/Decision-Prosper-es.pdf) is attached for you. Record as many takes as you like, or load the narrated sample. Click **Submit application**.
 4. Switch to the employer, play the video, inspect the attachment, open the résumé and send the proposed interview invitation. Return as the candidate and reply.
 
 The company receives the exact file you recorded. `test/recording.browser.mjs` compares it byte by byte, in this demo and in the regular workspaces. A reload clears the guided demo, so the browser asks first when it holds your own video. In the regular workspaces use the same address for both sides: `localhost` and `127.0.0.1` do not share videos.
 
-In a supported desktop browser, choose **Screen + camera** to record a tab, window or display with a circular camera overlay. Allow camera and microphone access, pick a corner in the preview and start recording. Only the microphone supplies audio. Stop sharing or select **Stop and review** to attach the clip. Review it before submitting. File upload remains available in the walkthrough.
+In a supported desktop browser, choose **Screen + camera** to record a tab, window or display with a circular camera overlay. Allow camera and microphone access, pick a corner in the preview and start recording. Only the microphone supplies audio. Stop sharing or select **Stop and review** to attach the clip. Review it before submitting. There is no video upload anywhere in the product: companies want to meet the person, so every clip is recorded in Tryout. Candidates can repeat a take as often as they like before the deadline, and only the last one is sent.
 
 This walkthrough keeps its data in memory. Generating sends only the public job description to the agent, never the CV. It uses the same submission, file checks, review and messaging logic as the rest of the product. Reload or restart to clear this run, including any custom clip. The four portable files contain no custom recordings. A normal workspace reset is a separate action that clears saved local data.
 
 ## Full workspaces
 
 - Select Prosper AI on the start screen. In [Company](http://127.0.0.1:18432/#company), choose AI Product Manager in Barcelona. Four fictional candidates have illustrated, voiced explanations. Review the video and work together, open the résumé and send a message or an invitation. The list is ordered by submission date.
-- In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. A candidate may attach a name and a text snapshot of a résumé per application. Otherwise the interface shows a bib until acceptance. Written work and video may themselves identify a person.
+- In Candidate, open Submissions on mobile to see Noa's local invitation. Open a challenge to submit new work. Submitting shares the candidate's name, work and video with the company, and the last step says so. A text snapshot of the profile résumé is attached by default and can be unticked.
 - On the web, use Both or two tabs of the same browser for the end-to-end demo. A phone and laptop do not share browser storage. The Noa inbox example is local only.
 - The résumé tab includes a discussion prompt. The four examples are scripted and labelled. An optional AI button can request evidence and a question from Claude using the role, skill labels and written work. The recruiter chooses whom to invite. Local matching and prepared prompts work without a key.
-- Use fictional data only. Résumé snapshots and uploaded video stay local. Accepting an invitation shares the name in the submission. In a shared artifact, anyone with access may read the shared fields.
+- Use fictional data only. Résumé snapshots and recorded video stay local. The name is part of the submission. In a shared artifact, anyone with access may read the shared fields.
 
 ## Completed examples
 
@@ -145,11 +145,11 @@ Registration creates a browser profile. Guests can browse and companies can prep
 
 ## Rehearse the full product outside the pitch
 
-1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, video policy, follow-up questions and manual review criteria. Review the brief. If you choose to add a team reference, approve it before publishing. Complete employer registration and simulate verification before publishing.
+1. Toggle the theme from the header. The choice persists locally. Open Both and choose New role. Use the prepared Madrid posting or write a challenge from scratch. Choose the role, sector, exercise type, format, deadline, follow-up questions and manual review criteria. Review the brief. If you choose to add a team reference, approve it before publishing. Complete employer registration and simulate verification before publishing.
 2. In Candidate, switch between All Tryouts and For you. Choose an office city for local matches. The Tryout growth role is a fictional campaign exercise. The software and sales cases use the public Karumi and Shakers postings.
 3. Complete the candidate profile and simulate approval. Start to reveal the exercise title, instructions, criteria and materials and start the local timer. The employer chooses a single continuous limit in hours or days (default two hours). A two-day window lasts exactly 48 hours. It includes recording and submitting the video. Closing the tab does not pause the clock. Employer response days only apply after submission. Access to materials and deadlines is enforced in this demo's interface only.
-4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record or upload a required walkthrough (three minutes, 100 MB maximum). Retry before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. In a restricted artifact, choose the upload option.
-5. Compare the engineering format (repository, live demo, test instructions and architecture decision) with the GTM format (buyer, outreach or channel budget and success metric). Open PDFs directly or download files. Switch to the company's role to watch the walkthrough, download the work or open the link. Links and downloaded files are untrusted. Tryout never runs candidate code. The roster badge counts unanswered submissions. Messages has a separate unread count. Contact a candidate before inviting them to a meeting. The invitation acceptance reveals the name if a résumé was omitted.
+4. Provide an HTTPS link, PDF or ZIP (25 MB maximum) and a short explanation. The example creates an actual ZIP when accepted. Record the required walkthrough (three minutes maximum). Repeat it as often as you like before submitting. Employers can also require a clip for each follow-up. Camera capture requires localhost or HTTPS and camera and microphone permission. A restricted artifact without camera access cannot complete this step.
+5. Compare the engineering format (repository, live demo, test instructions and architecture decision) with the GTM format (buyer, outreach or channel budget and success metric). Open PDFs directly or download files. Switch to the company's role to watch the walkthrough, download the work or open the link. Links and downloaded files are untrusted. Tryout never runs candidate code. The roster badge counts unanswered submissions. Messages has a separate unread count. Contact a candidate before inviting them to a meeting.
 
 Use fictional data in one browser profile. Recording is a demonstration of the work, not identity verification. Automated analysis never evaluates video, voice or soft skills. Reset clears local data only.
 
@@ -158,12 +158,14 @@ Use fictional data in one browser profile. Recording is a demonstration of the w
 Use a local MCP client that can launch a standard input/output (stdio) server. Tryout needs Node 22 or later. Only `generate_tryout` needs Claude credentials on the server.
 
 1. In `tryout/`, run `npm ci`, then `npm run dev`. Keep the dev server running.
-2. In a second terminal in `tryout/`, run `npm run --silent mcp:config`. Add the generated `tryout` entry to the client's `mcpServers` object, preserving any other entries. If your client asks for a command, arguments and environment separately, use the same values. Regenerate on each team member's computer. For another port, set the same `PORT` in both terminals.
+2. For Claude Code, open a second terminal in `tryout/` and run `claude mcp add tryout -e PORT=18432 -- node "$PWD/mcp.mjs"`. Then start `claude` in the same folder. Tryout shows this command with your port, and a request to paste, under **Create it yourself with our MCP** (New role) and **Join from your assistant with our MCP** (any open Tryout).
+
+   For another client, run `npm run --silent mcp:config`. Add the generated `tryout` entry to the client's `mcpServers` object, preserving any other entries. If your client asks for a command, arguments and environment separately, use the same values. Regenerate on each team member's computer. For another port, set the same `PORT` in both terminals.
 3. Restart the MCP client and check that it lists the nine tools below. Open review links at `http://127.0.0.1:18432/` in the same browser profile that published the role. Using a different browser or `localhost` gives you a different local store.
 
 | Tool | What to try |
 | --- | --- |
-| `link_account` | Pass the one-time `code` from **Connect my assistant (MCP)** in Roles (company) or Profile (candidate). |
+| `link_account` | Pass the one-time `code` from **Connect my assistant (MCP)** in Roles (company) or Profile (candidate), or from **Create it yourself with our MCP**. |
 | `account_status` | See the linked role, the account and the tools it allows. |
 | `generate_tryout` | Employer session only. Pass `job_description` and optionally `role`, `lang` and the time limit. The agent builds and checks the challenge. Open the link to review and publish it. |
 | `list_challenges` | Find public examples with `{"query":"Labhouse","location":"Barcelona","type":"data","lang":"en"}`. Filter by challenge `kind` or role `type`. |

@@ -13,7 +13,7 @@ function editor(c){
   return `<div class="settings">
     ${select('type','jobType',TYPES)}${select('sector','industry',industries)}
     ${select('kind','kindLabel',kinds)}<label>${t('hours')}<select id="e-hours" data-e="hours">${durationOptions(challengeHours(c))}</select></label>
-    ${select('format','formatLabel',formats)}${select('policy','videoPolicy',policies)}
+    ${select('format','formatLabel',formats)}
     </div><div id="reviewChecklist">${checklist(c)}</div>${lines('deliver','deliver',L(c.deliver))}${lines('resource','draftContent',c.resource||'')}
     ${lines('look','reviewKeys',c.look.map(L).join('\n'))}
     <strong>${t('requiredClip')}</strong>${lines('q','questionList',c.qs.map(L).join('\n'))}
@@ -115,8 +115,8 @@ function previewChallenge(c,item){
     <div class="sheet form entry">
     ${done?btn('openm','seemine','go',done.id):`
       <strong>${t(cfg.format)} · ${t('requiredClip')}</strong>
-      <p class="hint">${t(cfg.policy)}${cfg.policy!=='uploadOnly'&&canShareScreen()?' · '+t('videoNext'):''}</p>
+      <p class="hint">${t('recordedHere')}${canShareScreen()?' '+t('videoNext'):''}</p>
       ${!ready&&!app?`<p class="hint">${t('gateLead')}</p>`:''}
-      ${btn('start',!ready?'verifyBeforeStart':stagedInput(c.id).length?'mcpBegin':app?'cont':'pitchStart','go',c.id)}`}
+      ${btn('start',!ready?'verifyBeforeStart':stagedInput(c.id).length?'mcpBegin':app?'cont':'pitchStart','go',c.id)}${mcpGuide('me',c)}`}
     ${c.src?`<small>${t('demop')}</small>`:''}</div></div>`;
 }

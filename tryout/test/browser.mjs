@@ -23,6 +23,14 @@ async function open(hash=''){
   await p.goto(base+hash);
   return p;
 }
+async function film(p){
+  await p.click('[data-a=record]:not([data-v=Screen])');
+  await p.click('#capture-start:enabled');
+  await p.waitForTimeout(1100);
+  await p.click('#capture-stop');
+  await p.waitForSelector('dialog.capture',{state:'detached'});
+  await p.waitForSelector('#next:enabled');
+}
 async function publish(p){
   await p.click('#pub');
   await p.click('#co [data-join=sampleBusiness]');
@@ -229,7 +237,7 @@ try{
   await click('#contact');await p.fill('#cotxt','Can you share your reasoning?');await click('#reply');
   await p.fill('#metxt','I compared both cohorts.');await click('#tell');
   assert.match(await p.innerText('#co .thread'),/both cohorts/);
-  assert.doesNotMatch(await p.innerText('#co .thread'),/Noa/);
+  assert.match(await p.innerText('#co .thread'),/Noa Prieto/,'submitting shares the name');
   await click('#meet');await click('#reply');await click('#tell');
   await p.fill('#cotxt','See you on Monday');await click('#say');
   assert.match(await p.innerText('#me .thread'),/Monday/);
@@ -246,7 +254,7 @@ try{
   console.log('Passed recording, playback, ZIP, messaging, résumé privacy and review filters');
 
   const draft={co:'Example',role:'Growth lead',title:'Launch',task:'Create a plan',place:'Bilbao',
-    type:'growth',kind:'campaign',sector:'consumer',format:'pdfFile',policy:'uploadOnly',
+    type:'growth',kind:'campaign',sector:'consumer',format:'pdfFile',policy:'uploadOnly', // An older draft. Video is always recorded now.
     answers:'videoReply',timeLimitHours:1,qs:['Why?'],look:['Metrics'],resource:'Hidden brief'};
   const q=await open('#company?draft='+encodeURIComponent(JSON.stringify(draft)));
   assert.equal(await q.inputValue('#e-role'),draft.role);
@@ -282,14 +290,11 @@ try{
   await q.waitForSelector('#me [role=alert]');
   await q.setInputFiles('#artifact',{name:'plan.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.6\n%%EOF')});
   await q.waitForSelector('#removefile');await q.click('#submit');
-  const upload=async()=>{
-    await q.setInputFiles('#up',{name:'demo.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
-    await q.waitForSelector('#next:enabled');
-  };
+  assert.match(await q.innerText('#me .realVideo'),/todas las veces que quieras/);
   for(let i=0;i<2;i++){
     assert.ok(await q.isDisabled('#next'));
-    assert.equal(await q.locator('#record').count(),0);
-    await upload();await q.click('#next');
+    assert.equal(await q.locator('#me input[type=file]').count(),0,'a finished video cannot be uploaded');
+    await film(q);await q.click('#next');
   }
   await q.click('[data-a=openm]');
   assert.match(await q.innerText('#det .workFields'),/3 trials/);
@@ -549,7 +554,7 @@ try{
   assert.match(await startup.inputValue('#m-gtmAudience'),/Mármol Norte/);
   assert.match(await startup.inputValue('#m-built'),/cuatro obras/);
   await startup.click('#submit');
-  await startup.setInputFiles('#up',{name:'pitch.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
+  await film(startup);
   await startup.click('#next');await startup.click('#sim');await startup.click('#next');
   await startup.waitForSelector('.receipt');
   assert.deepEqual(calls,[],'submission must not send work for automated evaluation');
@@ -605,12 +610,14 @@ try{
   assert.deepEqual(mutations,['publish','list','remove']);
   await interrupted.close();
 
-  const linkRole={...draft,type:'eng',kind:'software',format:'webLink',policy:'bothVideo',qs:[]};
+  const linkRole={...draft,type:'eng',kind:'software',format:'webLink',qs:[]};
   const r=await open('#company?draft='+encodeURIComponent(JSON.stringify(linkRole)));
   await publish(r);
   await r.goto(base+'#candidate');
   await apply(r);
   await r.fill('#m-demo','https://demo.example.org/');
+  assert.ok(await r.isChecked('#attach'),'the profile résumé is attached by default');
+  await r.uncheck('#attach');
   await r.fill('#m-codeSteps','Run the tests');
   await r.fill('#m-codeChoice','Use a queue');
   await r.fill('#m-built','A demo');
@@ -619,18 +626,21 @@ try{
   await r.waitForSelector('#me [role=alert]');
   await r.fill('#m-link','https://example.org/demo');
   await r.click('#submit');
-  await r.setInputFiles('#up',{name:'broken.mp4',mimeType:'video/mp4',buffer:Buffer.from('bad')});
-  await r.waitForSelector('#me [role=alert]');
   assert.ok(await r.isDisabled('#next'));
-  await r.setInputFiles('#up',{name:'demo.webm',mimeType:'video/webm',buffer:Buffer.from(bytes)});
+  await film(r);
+  assert.match(await r.innerText('#shares'),/Example verá tu nombre, tu trabajo y tu vídeo/);
+  const first=await r.getAttribute('#me .stage video','src');
+  await film(r);
+  assert.notEqual(await r.getAttribute('#me .stage video','src'),first,'another take replaces the first');
   await r.click('#next');
   await r.click('[data-a=openm]');
   assert.equal(await r.getAttribute('.openwork','href'),'https://example.org/demo');
   await r.goto(base+'#company');
   await r.click('[data-a=subs]');
   assert.match(await r.innerText('#co .workFields'),/Use a queue/);
+  assert.equal(await r.innerText('#co .identity h1'),'Noa Prieto','the name does not depend on the résumé');
   assert.equal(await r.getAttribute('#co .openwork:last-of-type >> nth=1','href'),'https://demo.example.org/');
-  console.log('Passed invalid video and external demo link checks');
+  console.log('Passed repeated takes and external demo link checks');
 
   // Mock only provider decisions. Never open Didit or use real identity data.
   const sandbox=await browser.newPage({viewport:{width:390,height:844}});

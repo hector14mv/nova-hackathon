@@ -57,23 +57,25 @@ function deliveryForm(c,m){
     <p class="hint">${t(savingMedia.has(m)?'workingFile':'localFiles')}</p></div>
     ${evidenceForm(c,m)}<div><label for="m-built">${t(evidenceType(c)?'fb':label)}</label><textarea id="m-built" data-m="built" maxlength="4000">${esc(L(m.built))}</textarea></div>`;
 }
+// Why there is no upload button, next to the place where people look for one.
+const realVideo=()=>`<div class="realVideo"><b>${t('realTitle')}</b><p>${t('realWhy')}</p></div>`;
 function videoForm(c,m){
   const i=m.qi,a=m.ans[i]||{},u=a.v&&video(a.v),busy=savingMedia.has(m),required=mustFilm(c,i);
-  const policy=settings(c).policy;
   return `<div class="two"><div class="bib">
     <p>${i+1} ${t('of')} ${m.qs.length}</p><h2 tabindex="-1" id="theq">${esc(L(m.qs[i]))}</h2>
     <p>${!i?t('walkthroughTitle'):i<m.own?`${t('qfrom')} ${esc(c.co)}`:t('fromex')}</p>
     ${challengeClock(m)}</div>
     <div class="sheet form"><h1>${t('h3')}</h1>
-    <strong>${t(required?'requiredClip':'flexReply')} · ${t(policy)}</strong>
+    <strong>${t(required?'requiredClip':'flexReply')}</strong>
+    ${realVideo()}
     ${u?`<div class="stage"><video src="${esc(u)}" controls playsinline></video></div>`:''}
     <div class="row">
-      ${policy==='uploadOnly'||!canShareScreen()?'':btn('record','screenRecord','go','Screen',busy)}
-      ${policy==='uploadOnly'?'':btn('record','rec','line','',busy)}
-      ${policy==='cameraOnly'?'':`<label class="file">${t('up')}<input type="file" id="up" data-vid accept="video/*" ${busy?'disabled':''}></label>`}
+      ${!canShareScreen()?'':btn('record','screenRecord','go','Screen',busy)}
+      ${btn('record','rec','line','',busy)}
     </div>
     <p class="hint">${t(busy?'workingFile':'localFiles')}</p>
     <div><label for="m-say">${t(required?'optionalNotes':'writ')}</label><textarea id="m-say" data-say maxlength="4000">${esc(L(a.t))}</textarea></div>
+    ${i===m.qs.length-1?`<p class="hint" id="shares">${t(m.resume?'sharesCV':'sharesName').replace('{co}',()=>esc(c.co))}</p>`:''}
     ${msg(U)}<div class="row">${btn('next',i===m.qs.length-1?'fin':'nx','go','',busy||expired(m)||!answered(c,m,i))}
     ${required?'':btn('sim','usex','line')}${btn('previous',i?'prevQuestion':'backWork','line','',busy)}</div></div></div>`;
 }
@@ -85,36 +87,32 @@ async function checkWork(f,c){
   if(!magic.every((n,i)=>n===bytes[i]))throw Error('badFile');
   return {ext,name:f.name};
 }
-function playable(f,recorded){
+function playable(f){
   return new Promise((resolve,reject)=>{
     const el=document.createElement('video'),url=URL.createObjectURL(f);
     const timer=setTimeout(()=>finish(false),12000);
     function finish(ok){
-      clearTimeout(timer);el.onerror=el.onloadeddata=el.onseeked=null;
+      clearTimeout(timer);el.onerror=el.onloadeddata=null;
       el.removeAttribute('src');el.load();URL.revokeObjectURL(url);
       if(ok)resolve();else reject(Error('badClip'));
     }
-    const valid=()=>el.videoWidth>0&&el.duration>0&&el.duration<=180.5;
     el.onerror=()=>finish(false);
-    el.onloadeddata=()=>{
-      // MediaRecorder can emit WebM without a duration header.
-      if(el.duration===Infinity&&!recorded){el.onseeked=()=>finish(valid());el.currentTime=1e7}
-      else finish(valid()||recorded&&el.videoWidth>0&&el.duration===Infinity);
-    };
+    // MediaRecorder can emit WebM without a duration header. The recorder itself stops at three minutes.
+    el.onloadeddata=()=>finish(el.videoWidth>0&&(el.duration===Infinity||el.duration>0&&el.duration<=180.5));
     el.muted=true;el.playsInline=true;el.preload='auto';el.src=url;
   });
 }
-async function addMedia(f,kind,recorded=false){
+async function addMedia(f,kind){
   const id=U.app,c=by(id),m=apps[id],i=m?.qi;
   if(!m||m.done||savingMedia.has(m)||expired(m))return;
   const clip=kind==='clip';
-  if(clip&&(m.step!==2||settings(c).policy===(recorded?'uploadOnly':'cameraOnly')))return;
+  if(clip&&m.step!==2)return;
   savingMedia.add(m);U.msg='';draw();
   try{
     let file;
     if(clip){
       if(!f.type.startsWith('video/')||f.size>100*1024**2||!f.size)throw Error('badClip');
-      await playable(f,recorded);
+      await playable(f);
     }else file=await checkWork(f,c);
     const previous=clip?m.ans[i]?.v:m.file?.key;
     const key=await keepVideo(f,clip);
@@ -157,7 +155,7 @@ function paintWalkthrough(ctx,display,camera,corner){
 async function recordClip(mode){
   const sharing=mode==='Screen';
   const id=U.app,m=apps[id];
-  if(!m||m.done||(!rehearsing&&m.step!==2)||expired(m)||savingMedia.has(m)||settings(by(id)).policy==='uploadOnly')return;
+  if(!m||m.done||(!rehearsing&&m.step!==2)||expired(m)||savingMedia.has(m))return;
   const modal=document.createElement('dialog');
   modal.className=sharing?'capture sharing':'capture';
   modal.innerHTML=`<h2>${t(sharing?'screenRecord':'requiredClip')}</h2><p>${esc(m.qs[m.qi]?L(m.qs[m.qi]):t('walkthrough'))}</p>
@@ -236,7 +234,7 @@ async function recordClip(mode){
       const type=rec.mimeType||chunks[0]?.type||'';
       const file=new File(chunks,'Tryout.'+(type.startsWith('video/mp4')?'mp4':'webm'),{type});
       if(rehearsing)pitchAction('recorded',file);
-      else addMedia(file,'clip',true);
+      else addMedia(file,'clip');
     };
     counter.textContent='0:00 / 3:00';start.disabled=false;
     start.onclick=()=>{

@@ -6,12 +6,11 @@ import { SROLES } from './2-data.js';
 const industries=['healthTech','hrTech','techFirm','consumer','financeSector','other'];
 const kinds=['software','pitchSales','campaign','research','uxCase'];
 const formats=['allFormats','webLink','pdfFile','zipFile'];
-const policies=['bothVideo','cameraOnly','uploadOnly'];
 const choice=(value,options,fallback=options[0])=>options.includes(value)?value:fallback;
 export function settings(c){
   const kind=choice(c.kind,kinds,({eng:'software',sales:'pitchSales',growth:'campaign',design:'uxCase'})[c.type]||'research');
   const sector=choice(c.sector,industries,c.co==='Prosper AI'?'healthTech':c.co==='Shakers'?'hrTech':'techFirm');
-  return {kind,sector,type:c.type,format:choice(c.format,formats),policy:choice(c.policy,policies),
+  return {kind,sector,type:c.type,format:choice(c.format,formats),
     answers:c.answers==='videoReply'?'videoReply':'flexReply'};
 }
 export const jobsInfo={
@@ -32,7 +31,7 @@ export function publicOpening(c,lang='en'){
     id:str(c.id,60),company:str(c.co,80),role:str(c.role,160),location:str(placeOf(c),160),
     type:str(cfg.type,16),sector:cfg.sector,
     kind:cfg.kind,format:cfg.format,timeLimitHours:challengeHours(c),
-    walkthroughRequired:true,videoPolicy:cfg.policy,followUps:cfg.answers,
+    walkthroughRequired:true,videoPolicy:'recordedInTryout',followUps:cfg.answers,
     unofficialDemo:true
   };
 }

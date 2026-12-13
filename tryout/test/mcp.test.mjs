@@ -24,7 +24,7 @@ test('local MCP produces an editable draft and rejects non-HTTPS sources', async
   const url = new URL(link);
   assert.equal(url.hostname, '127.0.0.1');
   assert.equal(decodeURIComponent(url.hash.slice('#company?draft='.length)), json);
-  assert.deepEqual(JSON.parse(json), {...draft, timeLimitHours:2, policy:'bothVideo', answers:'flexReply'});
+  assert.deepEqual(JSON.parse(json), {...draft, timeLimitHours:2, answers:'flexReply'});
   const locked = await client.callTool({name:'generate_tryout',arguments:{job_description:'Lead growth campaigns for a consumer app and report results weekly.'}});
   assert.equal(locked.isError, true);
   assert.match(locked.content[0].text, /not linked to an employer/);

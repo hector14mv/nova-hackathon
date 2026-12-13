@@ -47,7 +47,6 @@ server.registerTool('create_challenge_draft', {
     modelAnswer: paragraph.optional().describe('Fictional employer reference answer. Requires explicit approval in the editor.'),
     keyPoints: lines.max(6).optional().describe('Employer-only reference points, kept out of the public catalogue'),
     format: z.enum(['allFormats','webLink','pdfFile','zipFile']).default('allFormats'),
-    policy: z.enum(['bothVideo','cameraOnly','uploadOnly']).default('bothVideo'),
     timeLimitHours: z.number().int().min(1).max(336).default(2).describe('Elapsed time to submit work and video in hours. Use 2 for two hours or 48 for two days.'),
     answers: z.enum(['videoReply','flexReply']).default('flexReply')
   },
@@ -154,7 +153,7 @@ async function handoff(kind,draft,materials=false){
     const link=local.href+'#'+kind+'?review='+token;
     const candidate=kind==='candidate';
     const requestId=materials?transfers.remember(draft.id,collect,expires):undefined;
-    const next=materials?'Open in Tryout, verify and start or resume. Click Share ZIP with assistant. Then call download_challenge_materials with the same id and requestId in this client.':candidate?'Review and accept in Tryout. Verify your profile, attach the work and record or upload the required video before submitting.':
+    const next=materials?'Open in Tryout, verify and start or resume. Click Share ZIP with assistant. Then call download_challenge_materials with the same id and requestId in this client.':candidate?'Review and accept in Tryout. Verify your profile, attach the work and record the required video in Tryout before submitting.':
       'Open the editor, check the brief, approve any model answer and verify the employer before publishing.';
     return {...result((requestId?'Request ID '+requestId+'\n':'')+link+'\nOne-time local link valid for 15 minutes. '+next),structuredContent:{
       link,requestId,expires:new Date(expires).toISOString(),status:candidate?'needs_candidate_review':'needs_employer_review',next

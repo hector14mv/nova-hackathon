@@ -272,7 +272,7 @@ export function candidateFiles(c, l) {
   files.unshift({ path: P.sub, about: t('plantilla para tu entrega', 'template for your submission'), text: [`# ${t('Mi entrega', 'My submission')}: ${L(c.title)}`, `${t('Enlace a lo que he hecho', 'Link to what I made')}:`, `## ${t('Qué he hecho', 'What I made')}`, '', `## ${t('Qué he dejado fuera y por qué', 'What I left out and why')}`, '', `## ${t('Qué herramientas he usado, también IA', 'Which tools I used, including AI')}`, '', `## ${t('Vídeo', 'Video')}`, t('Adjunta el vídeo en Tryout.', 'Attach the video in Tryout.'), ...qs.map(q => `- ${q}`), ''].join('\n\n').replace(/\n{4,}/g, '\n\n\n') });
   const limit = durationLabel(challengeHours(c), l);
   const format = c.format === 'pdfFile' ? 'PDF' : c.format === 'zipFile' ? 'ZIP' : c.format === 'webLink' ? 'HTTPS' : t('enlace HTTPS, PDF o ZIP','HTTPS link, PDF or ZIP');
-  const mode = c.policy === 'cameraOnly' ? t('Graba en Tryout.', 'Record in Tryout.') : c.policy === 'uploadOnly' ? t('Sube un archivo.', 'Upload a file.') : t('Graba o sube un vídeo.', 'Record or upload a video.');
+  const mode = t('El vídeo se graba en Tryout.', 'The video is recorded in Tryout.');
   const read = [`# ${L(c.title)}`, [c.co, L(c.role)].filter(Boolean).join(', '),
     ...(c.src ? [`> ${unofficial(c, l)}`] : []),
     t(`Tienes ${limit} desde que empiezas para enviar el trabajo y el vídeo. El reloj no se pausa.`, `Submit your work and video within ${limit} of starting. The timer does not pause.`),

@@ -83,7 +83,7 @@ function refreshExplorer(patch,keepList=false){
 }
 function tick(){const l=$('[data-left]',P.me),e=$('[data-el]',makerBox);if(l&&U.app){
  const m=apps[U.app];l.textContent=expired(m)?t('expired'):left(m);
- if(expired(m)){l.classList.add('expired');for(const button of $$('#next,#submit,[data-pitch=send],[data-pitch=prepare],[data-pitch=screen],#pitch-video',P.me))button.disabled=true}
+ if(expired(m)){l.classList.add('expired');for(const button of $$('#next,#submit,[data-pitch=send],[data-pitch=prepare],[data-pitch=screen]',P.me))button.disabled=true}
 }if(e)e.textContent=Math.floor((Date.now()-C.t0)/1e3);
 }
 function draw(){document.documentElement.lang=lang;const h=location.hash.slice(1),wide=innerWidth>=900;route=rehearsing?pitch.side:h=='both'&&wide?'both':h=='company'||h=='both'?'co':h=='candidate'?'me':'home';document.body.className=route;
@@ -167,7 +167,6 @@ if(x.id==='attach'){
 }
 if(!f)return;
 if(rehearsing&&x.id==='pitch-cv'){pitchAction('cv',f);return}
-if(rehearsing&&x.id==='pitch-video'){pitchAction('clip',f);return}
 if(x.id==='join-cvfile'){U.join.example=false;await readRegistrationCV(f);return}
 if(x.id==='cv-upload'){
   const m=apps[U.app];U.msg='';readingCV.add(m);draw();
@@ -175,7 +174,7 @@ if(x.id==='cv-upload'){
   finally{readingCV.delete(m);keepMe();draw()}
   return
 }
-if('vid'in x.dataset||x.id==='artifact'){await addMedia(f,x.id==='artifact'?'file':'clip');return}
+if(x.id==='artifact'){await addMedia(f,'file');return}
 if(x.id==='draftfile'){
   try{if(f.size>50000)throw Error('Size');acceptDraft(JSON.parse(await f.text()))}
   catch{C.msg='invalidJSON';draw()}return

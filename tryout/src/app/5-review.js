@@ -81,10 +81,12 @@ function resumeOf(s){
   const m=apps[s.role]?.done?apps[s.role]:load('tryout-apps',{})[s.role];
   return m?.done?m.resume:null;
 }
-const displayName=s=>sampleOf(s)?SEED.subs[s.id].name:resumeOf(s)?.name||s.acc&&s.name||t('bibn')+' '+s.n;
+// Submitting shares the candidate's name. Older submissions from this browser take it from the profile.
+const knownName=s=>resumeOf(s)?.name||s.name||(s.id===sidOf(s.role)?me.name.trim():'');
+const displayName=s=>sampleOf(s)?SEED.subs[s.id].name:knownName(s)||t('bibn')+' '+s.n;
 function portrait(s){
   const n=sampleOf(s)&&SEED.subs[s.id].n;
-  const initials=resumeOf(s)||s.acc?displayName(s).split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():s.n;
+  const initials=knownName(s)?displayName(s).split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():s.n;
   return `<span class="portrait" aria-hidden="true">${n?person(n):esc(initials)}</span>`;
 }
 function resumeView(s){

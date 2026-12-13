@@ -219,6 +219,26 @@ try{
   assert.match(await review.innerText('#co .rows'),/Ten trial clinics/);
   await review.close();
 
+  // The instructions on screen name this server, its real port and an ID its catalogue knows.
+  const command=`claude mcp add tryout -e PORT=${port} -- node "$PWD/mcp.mjs"`;
+  const {tools}=await client.listTools();
+  const guideOf=async(p,side)=>{
+    await p.click('#useMcp-'+side);
+    const lines=await p.locator('#mcp-guide-'+side+' .cmd code').allInnerTexts();
+    assert.equal(lines[0],command);
+    for(const name of await p.locator('#mcp-guide-'+side+' small code').allInnerTexts())
+      assert.ok(name==='npm run --silent mcp:config'||tools.some(x=>x.name===name),name);
+    return lines[1];
+  };
+  await co.click('#v-new');
+  assert.match(await guideOf(co,'co'),/Tryout/);
+  await co.click('#mcp-guide-co #linkAssistant');
+  await co.waitForFunction(()=>/[A-Z2-9]{4}-[A-Z2-9]{4}/.test(document.querySelector('#mcp-guide-co li:last-child code')?.textContent));
+  const joining=await page(base+'#candidate?challenge=bcn');
+  assert.match(await guideOf(joining,'me'),/\bbcn\b.*Prosper AI/);
+  await call('get_challenge',{id:'bcn'});
+  await joining.close();
+
   // Two verified company tabs opt in different, already-published roles at the same time.
   await user.evaluate(id=>{
     const db=JSON.parse(localStorage['tryout-v5']);

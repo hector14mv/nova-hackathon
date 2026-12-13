@@ -19,6 +19,7 @@ function vPicked(){
         <div><span class="lab">${t('days')}</span>${opts([3,7,14],C.days,'days',n=>`${n} ${t('d')}`)}</div></div>
       ${msg(C)}<p>${t('makerLead')}</p>${generateButton()}
       <div class="row">${btn('manual','manual','line')}${C.ex!=null?btn('ready','ready','line'):''}</div>
+      ${mcpGuide('co',C.source)}
       <details ${C.msg==='short'?'open':''}><summary>${t('makerText')}</summary>
         <textarea id="jd" class="big" aria-label="${t('jd')}">${esc(L(C.jd))}</textarea></details>
     </div></div>`;

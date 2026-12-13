@@ -88,7 +88,7 @@ mine(){const l=candidateHistory(),w=Object.keys(apps).filter(id=>!apps[id].done&
 const s=l.find(x=>x.id==U.sid)||l[0],c=s&&by(s.role);if(s){U.sid=s.id;if(!s.preview&&(U.detail||P.me.clientWidth>860))see('me',s)}
 return top(t('timeline'),'',caseOptions())+`<div class="feed ${U.detail?'detail':''}"><div class="list">${l.map(x=>x.preview?sampleListing(x,x===s):listing(by(x.role),x===s,x,matchRole(by(x.role),me))).join('')}${w.map(id=>`<button id="start${id}" data-a="start" data-v="${id}">${esc(by(id).co)}<b>${esc(L(by(id).title))}</b>${matchBadge(matchRole(by(id),me))}<small>${t('mw')}</small></button>`).join('')}</div>${s?.preview?sampleDetail(s):s?`<div id="det" class="sheet">${backToList('mine')}<div class="row" style="flex-wrap:nowrap;align-items:flex-start">${mini(s.n)}<div><h2>${t(s.direct?'directChat':s.acc?'chat':'m'+s.st)}</h2><p>${who(c)}</p>${apps[c.id]?.example?`<small>${t('sampleApp')}</small>`:''}</div></div>
 ${projectEntry(s)}
-${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${esc(c.co)}.`:`${t('rby')} ${date(s)}.`}</p>`:s.st==2?`${thread(s,c,'me')}<h3 style="margin-top:18px">${t('told')}</h3><blockquote>${esc(L(s.why))}</blockquote>`:`${thread(s,c,'me')}${demoNote(c)}<div class="form" style="margin-top:16px">${s.direct?`<p class="hint">${t('chatHint')}</p>`:s.acc||resumeOf(s)?'':`<p class="hint">${t('accp')}</p>`}${area('metxt','yourm',U.metxt||(s.direct||s.acc?'':t('accdef')),2)}<div>${btn('tell',s.direct||s.acc?'sendm':resumeOf(s)?'pitchAccept':'acc','go')}</div></div>`}
+${s.st==0?`<p class="note" style="margin-top:16px">${c.src?`${t('demoend')} ${esc(c.co)}.`:`${t('rby')} ${date(s)}.`}</p>`:s.st==2?`${thread(s,c,'me')}<h3 style="margin-top:18px">${t('told')}</h3><blockquote>${esc(L(s.why))}</blockquote>`:`${thread(s,c,'me')}${demoNote(c)}<div class="form" style="margin-top:16px">${s.direct?`<p class="hint">${t('chatHint')}</p>`:''}${area('metxt','yourm',U.metxt||(s.direct||s.acc?'':t('accdef')),2)}<div>${btn('tell',s.direct||s.acc?'sendm':'pitchAccept','go')}</div></div>`}
 ${jobDetails(c,matchRole(c,me))}<details class="owncv"><summary>${t('resume')}</summary>${resumeView(s)}</details><div class="decide"><h2>${t('sentw')}</h2>${work(s,1)}${s.qa.map((q,i)=>`<div><h3>${esc(L(q[0]))}</h3>${s.vids[i]?(video(s.vids[i])?`<div class="stage" style="margin-top:8px"><video src="${video(s.vids[i])}" controls playsinline></video></div>`:`<p class="hint">${t('noVid')}</p>`):''}${L(q[1])?`<p style="margin-top:6px">${esc(L(q[1]))}</p>`:''}</div>`).join('')}</div></div>`:''}</div>`},
 net:networkView,
 prof:professionalProfile};
@@ -116,7 +116,7 @@ videoForm,
 const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',openRoles().filter(c=>!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
-shareZip:shareCandidateZip,linkAssistant(){return linkAssistant('me')},
+shareZip:shareCandidateZip,linkAssistant(){return linkAssistant('me')},useMcp(){toggleMcpGuide('me')},
 register(){beginRegistration('me',me.id)},
 editCard(){beginRegistration('me',me.id,false,'',true)},
 ...socialActions,...careerActions,...portfolioActions,...caseActions,
@@ -172,7 +172,7 @@ if(U.assistant?.id===v){
   if(latest?.done){U.assistant=null;goU({v:'mine',app:null});return}
   if(latest)apps[v]=latest;
 }
-if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,brief:true,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+challengeHours(c)*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});applyStagedInput(v,apps[v]);if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
+if(!apps[v]||apps[v].done){const c=by(v);apps[v]={step:1,brief:true,attach:!!me.cvText.trim(),cvName:me.name,cvText:me.cvText,link:'',built:'',cut:'',qs:[],ans:[],qi:0,end:Date.now()+challengeHours(c)*36e5}}if(apps[v].step===2&&!apps[v].videoFlow)Object.assign(apps[v],{step:1,qi:0,ans:[]});applyStagedInput(v,apps[v]);if(!me.known.includes(v))me.known.push(v);keepMe();goU({app:v})},
 async ex(){
   const c=by(U.app),m=apps[U.app],e=startupWork[U.app]||EXW[U.app]||EXW[c.type]||EXW.data;
   exampleEvidence(c,m);Object.assign(m,{built:e[0],cut:e[1]});U.msg='';keepMe();draw();
@@ -197,7 +197,7 @@ async next(){const id=U.app,m=apps[id],c=by(id);
 if(!m.videoFlow||m.done||expired(m)||savingMedia.has(m)||!validWork(c,m)||!answered(c,m,m.qi))return;
 if(m.qi<m.qs.length-1){m.qi++;keepMe();draw();up('me');$('#theq',P.me).focus({preventScroll:true});return}
 return finishSubmission(id,m,c)},
-tell(){const s=all('subs')[U.sid],x=($('#metxt',P.me).value||'').trim();if(!x)return;U.metxt='';put('subs',s.id,{...(s.direct?{}:{acc:1,name:resumeOf(s)?.name||me.name.trim()||`${t('bibn')} ${s.n}`}),msgs:[...s.msgs,{by:'me',t:x}]})},
+tell(){const s=all('subs')[U.sid],x=($('#metxt',P.me).value||'').trim();if(!x)return;U.metxt='';put('subs',s.id,{...(s.direct?{}:{acc:1,name:knownName(s)}),msgs:[...s.msgs,{by:'me',t:x}]})},
 zipm(){const c=shown('me');save(zipName(c,''),candidateZip(c,lang))}};
 
 
@@ -208,5 +208,5 @@ if(!evidenceReady(c,m)||!await allowAction('me',me.id)||U.app!==id)return;
 if(!m.qs.every((_,i)=>answered(c,m,i))||!await checkSavedMedia(c,m))return;
 if(U.app!==id||apps[id]!==m||m.done||expired(m)||all('subs')[sidOf(id)]||by(id)?.off)return;
 const ex=id=='c1'&&m.built==EXW.c1[0]||m.built?.es&&m.built.es==EXW.c1[0].es,n=String(Math.max(0,...subsOf(id).map(s=>+s.n))+1).padStart(2,'0'),full=L(m.built).trim(),w=full.split(/(?<=[.!?:])\s/)[0],rest=full.slice(w.length).trim();m.done=1;m.brief=false;m.step=3;keepMe();
-put('subs',sidOf(id),{role:id,n,art:ex?3:null,st:0,head:ex?b('Salida de los domingos','Sunday group ride'):w.length>70?w.slice(0,w.lastIndexOf(' ',67))+'…':w.replace(/[.:]$/,''),built:!ex&&rest&&w.length<=70?rest:m.built,cut:m.cut,link:m.link,demo:m.demo||'',fields:evidenceData(c,m),own:m.own,ex:m.ex,qa:m.qs.map((q,i)=>[q,m.ans[i]?.t||'']),vids:m.ans.map(a=>a?.v||0),sims:m.ans.map(a=>a?.s?1:0),msgs:[],at:Date.now()});up('me')
+put('subs',sidOf(id),{role:id,n,name:m.resume?.name||me.name.trim(),art:ex?3:null,st:0,head:ex?b('Salida de los domingos','Sunday group ride'):w.length>70?w.slice(0,w.lastIndexOf(' ',67))+'…':w.replace(/[.:]$/,''),built:!ex&&rest&&w.length<=70?rest:m.built,cut:m.cut,link:m.link,demo:m.demo||'',fields:evidenceData(c,m),own:m.own,ex:m.ex,qa:m.qs.map((q,i)=>[q,m.ans[i]?.t||'']),vids:m.ans.map(a=>a?.v||0),sims:m.ans.map(a=>a?.s?1:0),msgs:[],at:Date.now()});up('me')
 }
