@@ -51,11 +51,12 @@
 #co main,#me main{width:100%;margin:0 auto;padding:32px clamp(18px,3cqw,56px) 48px;max-width:1520px}
 #me main{max-width:1240px}
 .shell .foot{font-size:13px;max-width:105ch}
-.shell .steps{align-items:center}
-.shell .steps li:has(button){opacity:1}
-.shell .steps button{background:transparent;color:var(--act);padding:0;min-width:44px}
+.shell .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.shell .steps li{opacity:1;display:flex;align-items:center;min-height:44px;border-top:4px solid var(--rule);color:var(--soft);font-size:15px;text-decoration:none!important}
+.shell .steps li:has(~[aria-current]){border-color:var(--act)}
+.shell .steps li[aria-current]{border-color:var(--sun);color:var(--ink);font-weight:750}
+.shell .steps button{background:transparent;color:var(--act);padding:0;width:100%;text-align:left}
 .shell .steps button:hover{text-decoration:underline;text-underline-offset:5px}
-.shell .steps li[aria-current]{text-decoration-color:var(--act)}
 /* Hiring desk */
 .desk{display:grid;grid-template-columns:clamp(268px,23cqw,328px) minmax(0,1fr);gap:clamp(22px,2.4cqw,42px);align-items:start}
 .roster{padding:18px;border:1px solid var(--rule);border-radius:14px;background:var(--paper)}
@@ -93,8 +94,6 @@
 .fit button{margin-top:16px;color:var(--act)}
 .skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .skills span{font-size:13px;font-weight:650;color:light-dark(#0c6151,#9bffdf);background:light-dark(#d0f0e5,#12463f);padding:5px 9px;border-radius:7px}
-.history{white-space:pre-line;margin-top:22px;line-height:1.75}
-.resume h2{margin-bottom:6px}
 .transcript p{margin-top:6px;color:var(--soft)}
 .chap{margin:0}
 .chap button{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--rule)}
@@ -273,11 +272,13 @@
 .identity .portrait{width:54px}
 .voice-label{font-size:11px;top:8px;left:8px}
 }
-.resume h3{margin:28px 0 14px}
-.history:has(b){margin:0 0 0 6px;padding:0 0 22px 18px;border-left:2px solid var(--rule);position:relative}
-.history:has(b):before{content:"";position:absolute;left:-6px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--act)}
-.history p{color:var(--soft);margin-top:5px}
-.history:last-child{padding-bottom:0}
+.resume{--pad:clamp(18px,2.2cqw,28px)}
+.evidence>.resume{padding:0;overflow:hidden}
+.resume .careerBlock>h3{font-size:19px;font-weight:750;letter-spacing:-.03em;margin:0 0 14px}
+.resume .careerBlock>summary{padding:0}
+.resumeText{display:grid;gap:10px;color:var(--soft);font-size:15px;line-height:1.6;max-width:75ch}
+.resumeText h3{color:var(--ink);font-size:16px;font-weight:750;margin-top:12px}
+details>.resumeText{margin-top:14px}
 @container(max-width:860px){
 #me .list [data-a=openm] small:last-child{display:inline-block;background:var(--field);color:var(--act);border-radius:8px;padding:6px 10px;margin-top:12px}
 }
@@ -319,7 +320,6 @@
 .vacancy p:not(.hint){margin-top:10px;font-size:15px}
 .sources{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:12px}
 .sources a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:14px;text-underline-offset:3px}
-.appjob{margin-bottom:20px}
 @container(max-width:900px){#co .ws{max-width:none;align-items:baseline}}
 @container(max-width:550px){.urlrow{flex-direction:column}.importer,.vacancy{padding:16px}.importer .vacancy{padding:0;border:none}}
 .why{margin:14px 0;font-size:14px}
@@ -747,7 +747,7 @@ a.socialIcon:hover{color:var(--on);background:var(--act)}
 .career .profileLinks a:hover,.careerHeading button:hover{background:var(--field);color:var(--act)}
 .careerMain,.careerSide,.careerDoc,.careerPeople{display:grid;gap:20px}
 .careerBlock,.careerDoc,.careerPeople,.careerPrefs,.career .recommend{padding:24px var(--pad)}
-.careerBlock+.careerBlock{border-top:1px solid var(--rule)}
+.careerBlock+.careerBlock,.resumeHeading+.careerBlock{border-top:1px solid var(--rule)}
 .careerHeading{justify-content:space-between;margin:-8px -10px 12px 0}
 .career h2{font-size:21px;font-weight:750;letter-spacing:-.034em}
 .careerHeading button,.careerText{padding:0;background:transparent;color:var(--soft);display:grid;place-items:center;min-width:44px}
@@ -766,7 +766,7 @@ a.socialIcon:hover{color:var(--on);background:var(--act)}
 .careerTimeline p{margin-top:7px;font-size:15px}
 .careerChips{gap:8px;flex-wrap:wrap}
 .careerChips span{border-radius:8px;padding:6px 11px;background:var(--field);font-size:14px;font-weight:600}
-#career-skills .careerChips span{color:light-dark(#145f58,#96e5d4);background:light-dark(#ddf5ee,#22494c)}
+:is(#career-skills,.resume .career-skills) .careerChips span{color:light-dark(#145f58,#96e5d4);background:light-dark(#ddf5ee,#22494c)}
 .careerDoc,.careerPeople{gap:16px}
 .docName>.ic{width:46px;height:50px;padding:10px;border-radius:12px;background:var(--field);color:var(--act)}
 .docName p,.careerPeople p,.careerMeta,.career .consent{font-size:14px}
@@ -971,3 +971,79 @@ a.socialIcon:hover{color:var(--on);background:var(--act)}
 .careerMain,.career .recommend{min-width:0;grid-template-columns:minmax(0,1fr)}
 .recommend button>span.matchBadge{flex:none}
 .recommend button>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+
+/* One size for every action. Groups share the width, so nothing depends on how long a label is. */
+.shell :is(.go,.line,.file),.maker button,.capture button,.acts>*{min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2;font-size:15px;font-weight:650;border-radius:10px;padding:8px 18px}
+.shell .file:not(.go,.cvDrop){background:var(--paper);border:1px solid var(--rule)}
+.shell main :is(input[type=text],input[type=email],select),.shell .opts button{min-height:48px}
+.shell .joblink{min-height:44px}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts>*{width:100%;margin:0}
+.acts>:only-child,.acts>.go:first-child:nth-last-child(odd),.acts>:not(.go):first-child:nth-last-child(odd)~:last-child{grid-column:1/-1}
+.maker>.acts{margin-top:22px}
+:is(.maker,.capture) .go{box-shadow:none}
+.pair>label{display:grid;gap:6px;margin:0;align-content:start}
+.shell main :is(input,textarea){font-weight:400}
+.capture .row button{flex:1}
+main>.note{margin-bottom:20px}
+.shell .generate{width:100%;min-height:56px;font-size:17px}
+.rows>div>.row{justify-content:flex-end}
+.rows>div>.row button{min-width:136px}
+.mat .row button{min-width:110px;min-height:44px}
+.zips .pair{margin-top:14px;gap:14px}
+.zips .mat{border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:16px;margin:0}
+.zips .mat button{width:100%}
+@container(max-width:480px){.acts{grid-template-columns:minmax(0,1fr)}.guideGo .acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Doing a Tryout: the work, and a guide that stays in view */
+.apply{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,30cqw,372px);gap:24px;align-items:start}
+.applyMain{display:grid;gap:20px}
+.applyMain>*{scroll-margin-top:24px}
+.applyMain .bib h1{font-size:clamp(25px,3cqw,34px)}
+.applyMain .bib>p:first-child{margin:0 0 10px;font-weight:600}
+.guide{position:sticky;top:24px;display:grid;gap:12px;max-height:calc(100dvh - 48px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.guide .sheet{padding:18px}
+.guideGo{display:grid;gap:16px;border-color:var(--act)!important}
+.guideGo .clock{margin-top:4px;font-size:34px!important}
+.guideGo .clock+p{color:var(--soft);font-size:14px}
+.guideGo .acts>.go,.guideGo .acts>.go+:last-child{grid-column:1/-1}
+.guideGo .go{min-height:56px;font-size:17px}
+.guideGo .go:after{content:"→";font-size:20px;line-height:1}
+.guideGo .line{font-size:14px;padding:8px 10px}
+.guideNav{display:grid;gap:2px;margin:0;padding:12px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);list-style:none;font-size:15px}
+.guideNav b{padding:2px 10px 6px;font-size:13px;color:var(--soft)}
+.guideNav button,.guideNav li{display:flex;align-items:center;min-height:42px;padding:6px 10px;border-radius:8px;background:none;text-align:left;border-left:3px solid transparent;color:var(--soft);line-height:1.3}
+.guideNav button:hover{color:var(--ink);background:var(--field)}
+.guideNav [aria-current]{background:var(--field);color:var(--ink);border-left-color:var(--sun);font-weight:650}
+.guideQuestions li{gap:10px;align-items:start}
+.guideQuestions li:before{content:"";flex:none;width:18px;height:18px;border:2px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;line-height:1}
+.guideQuestions .done:before{content:"✓";background:var(--sun);border-color:var(--sun);color:var(--night)}
+[data-fold]>summary{padding:0;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:2px 10px;min-height:44px;align-content:center}
+[data-fold]>summary::-webkit-details-marker{display:none}
+[data-fold]>summary:after{content:"";grid-column:2;grid-row:1/span 2;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-1px);justify-self:center}
+[data-fold][open]>summary:after{transform:rotate(225deg) translate(-3px,-3px)}
+[data-fold]>summary small{font-size:13px;font-weight:600;opacity:.8}
+[data-fold]>summary b{font-size:17px;line-height:1.25}
+.guide .bib{padding:16px 18px;border-radius:12px}
+.guide .bib p{font-size:15px;line-height:1.5}
+.guide .vacancy{border:0;background:none;padding:14px 0 0}
+.applyMain>[data-fold]>summary{font-size:21px;font-weight:750;letter-spacing:-.03em}
+.applyMain>[data-fold][open]{display:grid}
+.applyMain>[data-fold]>:not(summary){margin-top:18px}
+.attach [data-fold]{margin-top:10px}
+.attach [data-fold]>.file{margin-top:12px}
+@container(max-width:860px){
+.apply{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+.guide{display:contents}
+.guideNav{display:none}
+.guide>[data-fold]{order:1}
+.applyMain{order:2}
+.guide:has(.guideQuestions)>[data-fold]{order:3}
+.guideGo.sheet{order:4;position:sticky;bottom:calc(74px + env(safe-area-inset-bottom));z-index:4;padding:10px 12px;gap:8px;box-shadow:0 -8px 24px #0005}
+.guideGo .briefClock{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
+.guideGo .clock{font-size:20px!important;margin:0}
+.guideGo .clock+p{display:none}
+.guideGo .acts>.go:nth-last-child(2),.guideGo .acts>.go+:last-child{grid-column:auto}
+.guideGo .go{min-height:48px;font-size:15px}
+.guideGo .go:after{content:none}
+}

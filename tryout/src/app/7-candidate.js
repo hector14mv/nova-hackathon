@@ -4,6 +4,11 @@ const old=load('tryout-v3',{})?.me,me={id:'p'+Math.random().toString(36).slice(2
 me.cvText??=L(me.about);
 delete me.about;
 me.career??=parseResume(me.cvText);
+// A profile saved before its layout was understood fills its empty sections from the same file.
+if(me.cvText&&!me.career.experience?.length&&!me.career.education?.length){
+  const read=parseResume(me.cvText);
+  for(const k in read)if(!me.career[k]?.length)me.career[k]=read[k];
+}
 const apps=load('tryout-apps',{}),keepMe=()=>{
   const {cvText,career,...account}=me;
   saveL('tryout-me',me.remember?me:account);
@@ -79,8 +84,8 @@ function attachForm(m){
     <label><input id="attach" type="checkbox" ${m.attach?'checked':''}>${t('attach')}</label>
     <p class="hint">${t('attachHint')}</p>
     ${m.attach?`<label for="cv-name">${t('name')}</label><input id="cv-name" type="text" data-m="cvName" maxlength="80" value="${esc(m.cvName)}">
-    <label for="cv-body">${t('cvBody')}</label><textarea id="cv-body" rows="5" data-m="cvText" maxlength="9000" ${readingCV.has(m)?'disabled':''}>${esc(m.cvText)}</textarea>
-    <label class="file">${t('cvFile')}<input id="cv-upload" ${readingCV.has(m)?'disabled':''} type="file" accept=".txt,.md,.pdf,.docx"></label>`:''}</div>`;
+    ${fold('cv-text',!m.cvText.trim(),t('cvText'),`<label for="cv-body">${t('cvBody')}</label><textarea id="cv-body" rows="5" data-m="cvText" maxlength="9000" ${readingCV.has(m)?'disabled':''}>${esc(m.cvText)}</textarea>
+    <label class="file">${t('cvFile')}<input id="cv-upload" ${readingCV.has(m)?'disabled':''} type="file" accept=".txt,.md,.pdf,.docx"></label>`)}`:''}</div>`;
 }
 const VU={
 feed:discover,portfolio:renderPortfolio,
@@ -100,22 +105,55 @@ const steps=m=>`<ol class="steps">${['s1','s2','s3','s4'].map((k,i)=>{
   return `<li ${current?'aria-current="step"':''}>${!current&&canVisit(m,i)
     ?`<button data-a="visitStep" data-v="${i}">${label}</button>`:label}</li>`;
 }).join('')}</ol>`;
+// Long reading folds away. Remember what the candidate opened, because every change redraws the page.
+const folds={};
+const fold=(id,open,summary,body,cls='')=>`<details id="${id}" data-fold class="${cls}" ${folds[id]??open?'open':''}><summary>${summary}</summary>${body}</details>`;
+document.addEventListener('toggle',e=>{if(e.target.matches?.('[data-fold]'))folds[e.target.id]=e.target.open},true);
+// Mark in the guide the section being read. Scroll events do not bubble, so listen on the way down.
+document.addEventListener('scroll',e=>{
+  const links=e.target===P.me?$$('.guideNav button',P.me):[];
+  if(!links.length)return;
+  const end=P.me.scrollTop+P.me.clientHeight>=P.me.scrollHeight-4;
+  const read=links.filter(b=>$('#'+b.dataset.v,P.me)?.getBoundingClientRect().top<P.me.clientHeight*.4);
+  const now=end?links.at(-1):read.at(-1)||links[0];
+  for(const b of links)if(b===now)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+},{capture:true,passive:true});
+// The work on the left; on the right the time, the next step and everything there is to consult.
+function workspace(c,m,main,{next,more='',places=[],list=''}){
+  const wide=P.me.clientWidth>860,step=activeStep(m);
+  const task=`<p>${esc(L(c.task))}</p>${L(c.deliver)?`<p><b>${t('deliver')}:</b> ${esc(L(c.deliver))}</p>`:''}`;
+  return `<div class="apply"><div class="applyMain">${main}</div>
+    <aside class="guide" aria-label="${t('guide')}">
+      <div class="sheet guideGo">${m.done?'':`<div class="briefClock">${challengeClock(m)}</div>`}
+        ${msg(U)}<div class="acts">${next}${more}</div></div>
+      ${places.length?`<nav class="guideNav" aria-label="${t('guideNav')}"><b>${t('guideNav')}</b>${places.map(([id,label],i)=>`<button data-a="jump" data-v="${id}" ${i?'':'aria-current="true"'}>${t(label)}</button>`).join('')}</nav>`:''}
+      ${list}
+      ${step?fold('guide-task'+step,wide&&step===1,`<small>${t('guideTask')}</small><b>${esc(L(c.title))}</b>`,task,'bib'):''}
+      ${fold('guide-job',false,`<small>${t('guideJob')}</small><b>${esc(L(c.role))} · ${esc(c.co)}</b>`,jobDetails(c,matchRole(c,me)),'sheet')}
+    </aside></div>`;
+}
 const FL=[
-(c,m)=>`<div class="form">
-  <div class="row">${canSave()?btn('zipm','zipall','go'):''}${btn('visitStep',['','goWork','goVideo','s4'][m.step],'line',m.step)}</div>
-  <div class="two">
-    <div class="bib">${bibIn(c)}</div>
-    <div class="sheet form">
-      ${m.done?'':`<div class="briefClock">${challengeClock(m)}</div>${materialAction(c)}`}
-      ${look(c,'lookme')}${mats(c)}
-    </div>
-  </div></div>`,
-(c,m)=>`<div class="two"><div class="sheet form"><h1>${t('h2')}</h1>${materialAction(c)}${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div>${attachForm(m)}${msg(U)}<div class="row">${btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m))}${btn('ex','ex','line','',U.busy)}</div>${canSave()?`<div>${btn('zipm','zipall')}</div>`:''}${look(c,'lookme')}${mats(c)}</div><div class="bib">${challengeClock(m)}<div style="height:22px"></div>${bibIn(c)}</div></div>`,
+(c,m)=>workspace(c,m,`<div class="bib" id="sec-task">${bibIn(c)}</div>
+    ${materialAction(c)}${c.look.length?`<div class="sheet" id="sec-look">${look(c,'lookme')}</div>`:''}
+    ${files(c).length?`<div class="sheet" id="sec-mats">${mats(c)}</div>`:''}`,{
+  next:btn('visitStep',['','goWork','goVideo','s4'][m.step],'go',m.step),more:canSave()?btn('zipm','zipall','line'):'',
+  places:[['sec-task','guideTask'],...(c.look.length?[['sec-look','lookme']]:[]),...(files(c).length?[['sec-mats','mats']]:[])]}),
+(c,m)=>workspace(c,m,`<div class="sheet form" id="sec-work"><h1>${t('h2')}</h1>${materialAction(c)}${deliveryForm(c,m)}<div><label for="m-cut">${t('fc')}</label><textarea id="m-cut" data-m="cut">${esc(L(m.cut))}</textarea></div></div>
+    <div class="sheet form" id="sec-cv"><h2>${t('resume')}</h2>${attachForm(m)}</div>
+    ${fold('sec-mats',false,t('matsLook'),`${canSave()?`<div class="acts">${btn('zipm','zipall','line')}</div>`:''}${look(c,'lookme')}${mats(c)}`,'sheet')}`,{
+  next:btn('submit',U.busy=='sub'?'subbing':'sub','go','',U.busy||readingCV.has(m)||savingMedia.has(m)||expired(m)),more:btn('ex','ex','line','',U.busy),
+  places:[['sec-work','s2'],['sec-cv','resume'],['sec-mats','matsLook']]}),
 videoForm,
-(c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="row">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${route==='both'?'':btn('seeAsCompany','seeAsCompany','line',s.id)}${btn('gofeed','more','line')}<button data-view="net">${t('viewMatches')}</button></div></div></div>`}];
-const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',openRoles().filter(c=>!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
+(c,m)=>{const s=all('subs')[sidOf(c.id)]||{n:'',id:'',at:Date.now(),role:c.id};return`<div class="two"><div class="bib receipt" role="status"><h2>${t('h4')}</h2><p>${who(c)}</p><p>${c.src?`${t('demoend')} ${esc(c.co)}.`:`${esc(c.co)} ${t('h4p')} ${date(s)}.`}</p></div><div class="sheet form"><h2>${t('timeline')}</h2><p>${t('submissionPrivacy')}</p><div class="acts">${btn('openm','seemine','go',s.id)}${projectEntry(s)}${route==='both'?'':btn('seeAsCompany','seeAsCompany','line',s.id)}${btn('gofeed','more','line')}<button class="line" data-view="net">${t('viewMatches')}</button></div></div></div>`}];
+const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',openRoles().filter(c=>!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
+jump(id){
+  const el=$('#'+id,P.me);
+  if(!el)return;
+  if(el.matches('details'))el.open=true;
+  el.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+},
 shareZip:shareCandidateZip,linkAssistant(){return linkAssistant('me')},useMcp(){toggleMcpGuide('me')},
 register(){beginRegistration('me',me.id)},
 editCard(){beginRegistration('me',me.id,false,'',true)},

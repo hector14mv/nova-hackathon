@@ -89,28 +89,30 @@ function portrait(s){
   const initials=knownName(s)?displayName(s).split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase():s.n;
   return `<span class="portrait" aria-hidden="true">${n?person(n):esc(initials)}</span>`;
 }
+// Prepared people keep their résumé as "period   role · company" blocks; everyone else's comes from their own file.
+function careerOf(s){
+  const r=resumeOf(s),text=L(r.cv);
+  if(!sampleOf(s)&&!apps[s.role]?.example)return {...parseResume(text),text};
+  const split=x=>{const [title,...org]=x.split(' · ');return {title,org:org.join(' · ')}};
+  const [study,year]=r.study?L(r.study).split(/,\s*(?=\d{4}$)/):[];
+  return {title:r.city||'',bio:L(r.bio)||'',
+    experience:text.split('\n\n').map(entry=>{
+      const [job,...detail]=entry.split('\n'),[period,role]=job.split(/ {2,}/);
+      return {...split(role||period),period:role?period:'',detail:detail.join('\n')};
+    }),
+    education:study?[{...split(study),period:year||'',detail:''}]:[],
+    skills:r.tools?r.tools.split(', '):r.tags.map(tagL),languages:r.languages?r.languages.split(' · '):[]};
+}
 function resumeView(s){
-  const r=resumeOf(s);
-  if(!r)return `<p class="note">${t('missingCV')}</p>`;
-  if(!sampleOf(s)&&!apps[s.role]?.example){
-    const cv=parseResume(L(r.cv));
-    const entries=(key,items)=>items.length?`<h3>${t(key)}</h3>${items.map(item=>`<div class="history">
-      <b>${esc([item.title,item.org].filter(Boolean).join(' · '))}</b>
-      <small>${esc(item.period)}</small><p>${esc(item.detail)}</p></div>`).join('')}`:'';
-    return `<article class="resume">
-      <div class="resumeHeading"><h2>${esc(displayName(s))}</h2>${rehearsing?pitchButton('download','pitchDownload','line','download'):''}</div>
-      ${cv.bio?`<p>${esc(cv.bio)}</p>`:''}${careerChips(cv.skills)}
-      ${entries('experience',cv.experience)}${entries('training',cv.education)}
-      ${cv.experience.length?`<details><summary>${t('pitchSourceText')}</summary><p class="history">${esc(L(r.cv))}</p></details>`:`<p class="history">${esc(L(r.cv))}</p>`}
-    </article>`;
-  }
-  return `<article class="resume"><h2>${esc(displayName(s))}</h2><p class="hint">${t('sampleCV')}</p>
-    ${r.bio?`<p class="cv-summary">${esc(L(r.bio))}</p><p class="hint">${esc(r.city)} · ${esc(r.languages)}</p>`:''}
-    <div class="skills">${r.tags.map(k=>`<span>${esc(tagL(k))}</span>`).join('')}</div>
-    <h3>${t('experience')}</h3>${L(r.cv).split('\n\n').map(entry=>{
-      const [job,...detail]=entry.split('\n');
-      return `<div class="history"><b>${esc(job)}</b><p>${esc(detail.join('\n'))}</p></div>`;
-    }).join('')}${r.study?`<h3>${t('training')}</h3><p>${esc(L(r.study))}</p><p class="hint">${esc(r.tools)}</p>`:''}</article>`;
+  if(!resumeOf(s))return `<p class="note">${t('missingCV')}</p>`;
+  const cv=careerOf(s),sample=!cv.text;
+  const plain=cv.text&&`<div class="resumeText">${resumeBlocks(cv.text).map(x=>x.heading?`<h3>${esc(x.heading)}</h3>`:`<p>${esc(x.text)}</p>`).join('')}</div>`;
+  const read=sample||cv.experience.length||cv.education.length;
+  return `<article class="resume">
+    <header class="resumeHeading"><div><h2>${esc(displayName(s))}</h2>${cv.title?`<p>${esc(cv.title)}</p>`:''}</div>${rehearsing?pitchButton('download','pitchDownload','line','download'):''}</header>
+    ${['bio','skills','experience','education','languages'].filter(k=>cv[k].length).map(k=>`<section class="careerBlock career-${k}"><h3>${t(k==='bio'?'careerProfile':careerLabels[k])}</h3>${careerContent(k,cv[k])}</section>`).join('')}
+    ${sample?`<p class="careerBlock hint">${t('sampleCV')}</p>`:read?`<details class="careerBlock"><summary>${t('pitchSourceText')}</summary>${plain}</details>`:`<section class="careerBlock">${plain}</section>`}
+  </article>`;
 }
 const reports=new Map();
 function fitInput(s,c){

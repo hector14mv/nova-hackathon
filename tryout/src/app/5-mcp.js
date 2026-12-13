@@ -179,22 +179,24 @@ const mcpPort=()=>hasLocalMcp&&location.port||'18432';
 const mcpCommand=()=>`claude mcp add tryout -e PORT=${mcpPort()} -- node "$PWD/mcp.mjs"`;
 const copyLine=text=>`<div class="cmd"><code>${esc(text)}</code><button type="button" class="line" data-copy>${t('copyLine')}</button></div>`;
 const mcpTools={co:['import_jobs','generate_tryout','create_challenge_draft'],me:['get_challenge','apply_to_challenge','download_challenge_materials']};
-function mcpGuide(side,c){
+// `beside` is the other way to do the same thing, shown at the same size.
+function mcpGuide(side,c,beside=''){
   if(rehearsing)return '';
   const open=mcpGuideOpen[side],company=side==='co';
   const toggle=`<button id="useMcp-${side}" data-a="useMcp" class="line" aria-expanded="${open}">${t(company?'mcpUseCo':'mcpUseMe')}</button>`;
-  if(!open)return `<div class="mcpUse">${toggle}</div>`;
+  const choices=`<div class="acts">${beside}${toggle}</div>`;
+  if(!open)return `<div class="mcpUse">${choices}</div>`;
   const link=company&&hasLocalMcp?assistantLinks.co:null,code=link?.code&&link.expires>Date.now()&&link.code.slice(0,4)+'-'+link.code.slice(4);
   const ask=company?(code?t('mcpAskCode').replace('{code}',code)+' ':'')+t(c?.src?'mcpAskCo':'mcpAskPaste').replace('{src}',()=>c?.src):
     t('mcpAskMe').replace('{id}',c.id).replace('{co}',()=>c.co);
   // Roles published in this browser reach the MCP catalogue only when the company lists them.
   const hidden=!company&&!SROLES.some(x=>x.id===c.id)&&!listedRoles().ids.includes(c.id);
-  return `<div class="mcpUse">${toggle}<div class="mcpBox" id="mcp-guide-${side}">
+  return `<div class="mcpUse">${choices}<div class="mcpBox" id="mcp-guide-${side}">
     <p>${t(company?'mcpLeadCo':'mcpLeadMe')}</p>
     ${hasLocalMcp?'':`<p class="note">${t('mcpSetup')}</p>`}
     <ol><li>${t('mcpAdd')}${copyLine(mcpCommand())}</li>
       ${company&&hasLocalMcp?`<li>${t('mcpLinkStep')}${link?.error?`<p role="alert">${t('linkError')}</p>`:''}${code?`<p role="status">${t('linkOnce')}</p>`:''}
-        <div class="row">${btn('linkAssistant',code?'linkAgain':'linkGo','line')}</div></li>`:''}
+        <div class="acts">${btn('linkAssistant',code?'linkAgain':'linkGo','line')}</div></li>`:''}
       <li>${t('mcpAsk')}${copyLine(ask)}</li></ol>
     ${hidden?`<p class="note">${t('mcpHidden')}</p>`:''}
     <small>${t('mcpToolsUsed')} ${mcpTools[side].map(x=>`<code>${x}</code>`).join(' · ')}<br>${t('mcpOther')} <code>npm run --silent mcp:config</code></small>

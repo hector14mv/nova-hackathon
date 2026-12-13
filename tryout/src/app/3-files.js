@@ -35,7 +35,7 @@ async function readFile(f){
       const doc=await task.promise;
       for(let i=1;i<=Math.min(doc.numPages,8);i++){
         const content=await(await doc.getPage(i)).getTextContent();
-        x+=content.items.map(k=>k.str+(k.hasEOL?'\n':'')).join('')+'\n';
+        x+=pdfText(content.items)+'\n';
       }
     }finally{await task.destroy()}
   }else if(n.endsWith('.docx')){

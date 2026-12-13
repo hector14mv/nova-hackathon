@@ -123,10 +123,9 @@
 .pitchInbox .thread p{font-size:17px;padding:16px 20px}
 .pitchInbox .form{gap:15px}
 .pitchStamp{padding:14px;border-radius:11px;gap:10px;font-size:15px;font-weight:600;margin-bottom:26px}
-.resumeHeading{justify-content:space-between;gap:15px;margin-bottom:16px}
+.resumeHeading{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:22px var(--pad)}
+.resumeHeading p{margin-top:4px;color:var(--soft)}
 .resumeHeading .line{display:flex;align-items:center;gap:8px}
-.resume>.careerChips{margin-top:15px}
-.resume .history small{display:block;color:var(--soft);margin-top:3px}
 @container(max-width:1100px){
  .pitchHeader{gap:12px;grid-template-columns:auto 1fr auto}
  .pitchHeader ol{justify-content:center;gap:7px}

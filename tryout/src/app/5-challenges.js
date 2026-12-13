@@ -28,7 +28,7 @@ function modelEditor(c){
     <p class="note mstat" id="mstat" role="status">${modelStatus(c)}</p>
     <label>${t('mAnswer')}<textarea id="e-manswer" data-e="manswer" rows="10" maxlength="3000" ${busy?'disabled':''}>${esc(L(m.answer))}</textarea></label>
     <label>${t('mKeys')}<textarea id="e-mkeys" data-e="mkeys" rows="5" maxlength="1800" ${busy?'disabled':''}>${esc((m.keys||[]).map(L).join('\n'))}</textarea></label><p class="hint">${t('mKeysHint')}</p>
-    <div class="row">${btn('mok','mok','go','',busy||m.ok||!modelOf(c))}${btn('mdraft',modelOf(c)?'mredraft':'mdraft','line','',busy)}</div></div></details>`;
+    <div class="acts">${btn('mok','mok','go','',busy||m.ok||!modelOf(c))}${btn('mdraft',modelOf(c)?'mredraft':'mdraft','line','',busy)}</div></div></details>`;
 }
 async function doModel(c){
   C.mw=c;draw();

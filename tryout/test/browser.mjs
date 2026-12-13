@@ -282,6 +282,7 @@ try{
   const remaining=await q.evaluate(()=>Object.values(JSON.parse(localStorage['tryout-apps'])).find(m=>m.end&&!m.done).end-Date.now());
   assert.ok(remaining>172790000&&remaining<=172800000);
   assert.doesNotMatch(await q.innerText('#me .bib'),/7 días/);
+  await q.click('.guideNav [data-v=sec-mats]');
   assert.match(await q.innerText('#me main'),/Hidden brief/);
   assert.match(await q.innerText('#me .bib'),/Create a plan/);
   await q.fill('#m-gtmAudience','Hiring teams');await q.fill('#m-gtmChannel','Email');await q.fill('#m-gtmMetric','3 trials');await q.fill('#m-built','Plan');await q.click('#submit');
@@ -540,6 +541,7 @@ try{
   startup.on('request',req=>{if(req.url().endsWith('/api/claude'))calls.push(req.postDataJSON().kind)});
   await startup.click('#fstartup-pillar-graduate-sales-spain');
   await apply(startup);
+  await startup.click('.guideNav [data-v=sec-mats]');
   assert.match(await startup.innerText('#me main'),/Mármol Norte/);
   await startup.setViewportSize({width:390,height:844});
   await startup.click('#me .steps [data-v="0"]');

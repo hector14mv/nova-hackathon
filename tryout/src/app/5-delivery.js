@@ -61,23 +61,24 @@ function deliveryForm(c,m){
 const realVideo=()=>`<div class="realVideo"><b>${t('realTitle')}</b><p>${t('realWhy')}</p></div>`;
 function videoForm(c,m){
   const i=m.qi,a=m.ans[i]||{},u=a.v&&video(a.v),busy=savingMedia.has(m),required=mustFilm(c,i);
-  return `<div class="two"><div class="bib">
-    <p>${i+1} ${t('of')} ${m.qs.length}</p><h2 tabindex="-1" id="theq">${esc(L(m.qs[i]))}</h2>
-    <p>${!i?t('walkthroughTitle'):i<m.own?`${t('qfrom')} ${esc(c.co)}`:t('fromex')}</p>
-    ${challengeClock(m)}</div>
-    <div class="sheet form"><h1>${t('h3')}</h1>
+  const last=i===m.qs.length-1;
+  const list=`<ol class="guideNav guideQuestions">${m.qs.map((q,k)=>`<li ${k===i?'aria-current="step"':''} class="${answered(c,m,k)?'done':''}">${esc(L(q))}</li>`).join('')}</ol>`;
+  return workspace(c,m,`<div class="bib">
+    <p>${i+1} ${t('of')} ${m.qs.length} · ${!i?t('walkthroughTitle'):i<m.own?`${t('qfrom')} ${esc(c.co)}`:t('fromex')}</p>
+    <h1 tabindex="-1" id="theq">${esc(L(m.qs[i]))}</h1></div>
+    <div class="sheet form">
     <strong>${t(required?'requiredClip':'flexReply')}</strong>
-    ${realVideo()}
     ${u?`<div class="stage"><video src="${esc(u)}" controls playsinline></video></div>`:''}
-    <div class="row">
-      ${!canShareScreen()?'':btn('record','screenRecord','go','Screen',busy)}
+    <div class="acts">
+      ${!canShareScreen()?'':btn('record','screenRecord',u?'line':'go','Screen',busy)}
       ${btn('record','rec','line','',busy)}
     </div>
-    <p class="hint">${t(busy?'workingFile':'localFiles')}</p>
+    ${realVideo()}
     <div><label for="m-say">${t(required?'optionalNotes':'writ')}</label><textarea id="m-say" data-say maxlength="4000">${esc(L(a.t))}</textarea></div>
-    ${i===m.qs.length-1?`<p class="hint" id="shares">${t(m.resume?'sharesCV':'sharesName').replace('{co}',()=>esc(c.co))}</p>`:''}
-    ${msg(U)}<div class="row">${btn('next',i===m.qs.length-1?'fin':'nx','go','',busy||expired(m)||!answered(c,m,i))}
-    ${required?'':btn('sim','usex','line')}${btn('previous',i?'prevQuestion':'backWork','line','',busy)}</div></div></div>`;
+    <p class="hint">${t(busy?'workingFile':'localFiles')}</p>
+    ${last?`<p class="hint" id="shares">${t(m.resume?'sharesCV':'sharesName').replace('{co}',()=>esc(c.co))}</p>`:''}</div>`,{
+    next:btn('next',last?'fin':'nx','go','',busy||expired(m)||!answered(c,m,i)),
+    more:(required?'':btn('sim','usex','line'))+btn('previous',i?'prevQuestion':'backWork','line','',busy),list});
 }
 async function checkWork(f,c){
   const ext=f.name.split('.').pop().toLowerCase();

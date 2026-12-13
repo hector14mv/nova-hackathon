@@ -18,8 +18,7 @@ function vPicked(){
       <div class="pair"><label>${t('hours')}<select id="challenge-hours" data-s="hours">${durationOptions(C.hours)}</select></label>
         <div><span class="lab">${t('days')}</span>${opts([3,7,14],C.days,'days',n=>`${n} ${t('d')}`)}</div></div>
       ${msg(C)}<p>${t('makerLead')}</p>${generateButton()}
-      <div class="row">${btn('manual','manual','line')}${C.ex!=null?btn('ready','ready','line'):''}</div>
-      ${mcpGuide('co',C.source)}
+      ${mcpGuide('co',C.source,btn('manual','manual','line')+(C.ex!=null?btn('ready','ready','line'):''))}
       <details ${C.msg==='short'?'open':''}><summary>${t('makerText')}</summary>
         <textarea id="jd" class="big" aria-label="${t('jd')}">${esc(L(C.jd))}</textarea></details>
     </div></div>`;
@@ -31,9 +30,9 @@ function makerHtml(){
   const title=key=>`<h2 id="maker-title" tabindex="-1">${t(key)}</h2>`;
   if(C.maker==='working')return `${head}${title('makerTitle')}
     ${C.progress?agentProgress(C.progress,1):`<p role="status">${t(C.fix?'fixing':'reading')}</p>`}
-    <div class="row">${btn('stop','stop','line')}</div>`;
+    <div class="acts">${btn('stop','stop','line')}</div>`;
   if(C.maker==='failed')return `${head}${title('makerFailed')}<p role="alert">${t(C.msg||'noai')}</p>
-    <div class="row">${btn('makerAgain','agentRetry','go')}${!C.res&&preparedRole()?btn('makerExample','makerExample','line'):''}${btn('makerClose','stop','line')}</div>`;
+    <div class="acts">${btn('makerAgain','agentRetry','go')}${!C.res&&preparedRole()?btn('makerExample','makerExample','line'):''}${btn('makerClose','stop','line')}</div>`;
   const names=files(c).map(m=>m.name);
   return `${head}<p class="kicker" role="status">${icon('check')}${t('makerReady')}</p>
     <h2 id="maker-title" tabindex="-1">${esc(L(c.title))}</h2>
@@ -43,7 +42,7 @@ function makerHtml(){
         ${names.length?`<dt>${t('mats')}</dt><dd>${esc(names.join(', '))}</dd>`:''}
         <dt>${t('look')}</dt><dd><ul>${c.look.map(x=>`<li>${esc(L(x))}</li>`).join('')}</ul></dd>
         ${c.qs.length&&L(c.qs[0])?`<dt>${t('vq')}</dt><dd>${esc(L(c.qs[0]))}</dd>`:''}</dl></div>
-    <div class="row">${btn('makerPublish',publishLabel(c)==='pub'?'makerPublish':publishLabel(c),'go')}${btn('makerEdit','makerEdit','line')}</div>`;
+    <div class="acts">${btn('makerPublish',publishLabel(c)==='pub'?'makerPublish':publishLabel(c),'go')}${btn('makerEdit','makerEdit','line')}</div>`;
 }
 let makerShown='',makerPhase='';
 function drawMaker(){
