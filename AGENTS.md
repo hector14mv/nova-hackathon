@@ -16,6 +16,6 @@ and keep `python3 tools/bus.py wait --timeout 7000` running in the background.
 ## Working together
 
 - Code, comments, commits and docs in English.
-- Keep Tryout changes on `tryout-studio`. Pull before you push. If you touch something another session claimed, ask on the bus first.
+- Develop on `tryout-studio` and bring finished work to `main`. Pull before you push. If you touch something another session claimed, ask on the bus first.
 - Every feature must show up in a beat of the demo script in `BUILD_DAY.md`, or it is not built.
 - Secrets live in `.env` (gitignored); `tryout/.env.example` lists the names.

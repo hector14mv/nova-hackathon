@@ -6,7 +6,7 @@ Use this version when the slides and demo share five minutes. It follows the sam
 
 ## Before going on stage
 
-1. On `tryout-studio`, use Node.js 22+ and run the following from the repository root while you have Wi-Fi.
+1. Use Node.js 22+ and run the following from the repository root while you have Wi-Fi.
 
    ```sh
    cd tryout

@@ -17,7 +17,7 @@ Views: `#demo` (temporary guided walkthrough), `#company`, `#candidate`, `#both`
 
 ## Redesigning it
 
-Use the current `tryout-studio` branch and the walkthrough in `../BUILD_DAY.md`.
+Use the current `main` branch and the walkthrough in `../BUILD_DAY.md`.
 
 Free to change:
 

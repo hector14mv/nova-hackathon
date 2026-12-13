@@ -14,10 +14,11 @@ Candidates get the data and write a [one-page recommendation](tryout/src/demo/De
 
 ## Run Tryout locally
 
-Start at the repository root on `tryout-studio` with Node.js 22 or later.
+Clone the repository and start at its root with Node.js 22 or later.
 
 ```sh
-cd tryout
+git clone https://github.com/hector14mv/nova-hackathon.git
+cd nova-hackathon/tryout
 npm ci
 npm run dev
 ```
