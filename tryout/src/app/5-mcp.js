@@ -138,7 +138,7 @@ async function resolveMcpLink(){
       if(candidate){
         if(U.v!=='feed'||U.app||U.join){U.mcpError='';return}
         reviewMcpCandidate(draft,share);
-      }else if(C.v==='new'&&!C.res&&!C.join)acceptDraft(draft);
+      }else if(C.v==='new'&&!C.res&&!C.join){if(draft?.generated)await openGenerated(draft);else acceptDraft(draft)}
     }else throw Error('Unsupported request');
   }catch{
     if(turn!==mcpTurn)return;

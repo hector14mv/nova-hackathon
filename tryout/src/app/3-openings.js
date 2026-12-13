@@ -14,7 +14,7 @@ export function settings(c){
   return {kind,sector,type:c.type,format:choice(c.format,formats),policy:choice(c.policy,policies),
     answers:c.answers==='videoReply'?'videoReply':'flexReply'};
 }
-const jobsInfo={
+export const jobsInfo={
   bcn:['Barcelona',b('Dirigir despliegues de agentes de IA, analizar conversaciones y acordar objetivos con clientes e ingeniería. Puesto presencial a jornada completa.','Own AI deployments, analyse conversations and agree targets with customers and engineering. Full-time, on-site.')],
   fellow:['Barcelona / Madrid',b('Programa presencial de seis meses para estudiantes de último curso. Analizar llamadas y probar mejoras con un mentor.','Six-month on-site programme for final-year students. Analyse calls and test improvements with a mentor.')],
   prosper:['Madrid',b('Gestionar el rendimiento de agentes conversacionales y priorizar mejoras para clientes sanitarios. Confirma la ubicación con la empresa.','Own voice agent performance and prioritise improvements for healthcare customers. Confirm location with the employer.')],
@@ -22,7 +22,7 @@ const jobsInfo={
   shakers:['Madrid',b('Gestionar ventas B2B desde la primera conversación hasta el cierre y mantener previsiones comerciales.','Manage B2B deals from the first conversation through closing and maintain sales forecasts.')]
 };
 const sourceKey=c=>SROLES.find(r=>r.src&&r.src===c.src)?.id||JD.find(j=>j.c.src&&j.c.src===c.src)?.k;
-const placeOf=c=>c.place||jobsInfo[sourceKey(c)]?.[0]||'';
+export const placeOf=c=>c.place||jobsInfo[sourceKey(c)]?.[0]||'';
 
 // MCP and Explore share the public preview. Never serialize the role itself.
 export function publicOpening(c,lang='en'){

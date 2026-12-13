@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Open [the five-minute demo](http://127.0.0.1:18432/#demo). Start as Prosper AI, generate a prepared challenge for an AI Product Manager, then switch to the [candidate journey](BUILD_DAY.md). Upload your résumé, see the skill match and send a fictional application. No API key, account or camera is needed. Nothing is sent to Prosper AI.
+Open [the five-minute demo](http://127.0.0.1:18432/#demo). Start as Prosper AI, let the Claude agent generate a challenge for an AI Product Manager, then switch to the [candidate journey](BUILD_DAY.md). Upload your résumé, see the skill match and send a fictional application. Live generation needs `ANTHROPIC_API_KEY` or a Claude Code login on this computer. Without them the demo continues with a labelled prepared example. No Tryout account or camera is needed. Nothing is sent to Prosper AI.
 
 For a presentation without Wi-Fi, run `npm run demo` in `tryout/`. Extract `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. The kit includes a [one-page speaker guide](tryout/src/demo/Guion-Prosper.pdf), [CV](tryout/src/demo/CV-Lucia-Vega.pdf) and [decision memo](tryout/src/demo/Decision-Prosper-es.pdf). Use the built-in video or attach your own. Reload to rehearse again without affecting other profiles.
 
@@ -29,6 +29,7 @@ Use fictional data. The local demo simulates verification and stores regular app
 
 ## Project guide
 
+- [How Claude powers Tryout: agent, tools, MCP and what is simulated](tryout/README.md#how-claude-powers-tryout)
 - [Five-minute presentation and rehearsal checklist](BUILD_DAY.md)
 - [Setup, data handling, integrations and tests](tryout/README.md)
 - [Team coordination](docs/team-bus.md)

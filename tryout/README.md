@@ -1,17 +1,92 @@
 # Tryout
 
+## How Claude powers Tryout
+
+A job description goes in. A validated, unpublished challenge comes out, and the employer reads it before anyone else does. The work in between is done by an agent built with the [Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) (`@anthropic-ai/claude-agent-sdk`), running on the server.
+
+```mermaid
+flowchart TD
+  demo["Guided demo · #demo"] --> api
+  company["Company workspace · New role"] --> api
+  client["Claude or another MCP client"] --> mcp["Local MCP server · mcp.mjs<br/>generate_tryout"]
+  mcp -- "session linked to an employer" --> api["POST /api/generate-tryout<br/>origin, role, rate and size checks"]
+  api --> agent["Claude Agent SDK · query()<br/>20 turns, 1 USD and 170 s at most"]
+  agent <--> tools["Seven Tryout tools, in process<br/>no shell, files or web"]
+  tools --> engine["Deterministic engine<br/>dataset rows, arithmetic, rules"]
+  agent --> gate{"Latest revision passed<br/>every check?"}
+  gate -- yes --> review["Employer reviews and publishes"]
+  gate -- no --> error["Clear error or labelled prepared example"]
+  review --> candidate["Candidate applies with work and video"]
+```
+
+### The agent and its tools
+
+`agents/tryout-generator.mjs` starts one `query()` per request. Claude chooses what to test, writes the exercise and decides what to fix. Code does everything that must be exact.
+
+| Tool | What Claude decides | What the code does |
+| --- | --- | --- |
+| `analyze_job_description` | Employer, skills, competencies and one decision worth testing | Checks the shape and keeps them for the later steps |
+| `generate_dataset` | Columns, causes and noise | Generates the rows, plants the causes and measures them |
+| `load_scenario` | Nothing. The guided demo uses it instead of `generate_dataset` | Returns the fixed clinic pilot and its exact figures |
+| `prepare_challenge_draft` | Title, task, deliverable, criteria, questions and files | Stores a new revision. Earlier checks no longer count |
+| `validate_challenge` | | Applies the product rules, such as length and file references, and looks for the employer's name in the exercise |
+| `validate_materials` | | Checks that every file mentioned exists, that contacts and links are fictional and that no sentence gives a planted cause away |
+| `check_solution_feasibility` | Steps, minutes and the calculations behind the answer | Adds up the time, recomputes the arithmetic and rejects figures that are not in the materials |
+| `prepare_evaluation_guide` | Weak and strong answers per criterion, and follow-up questions | Refuses a revision that has not passed the three checks |
+
+**How it validates.** A failed check returns the reasons, and Claude writes another revision. Claude cannot declare itself finished: the server returns a draft only if its latest revision passed all three checks and has a guide. The final receipt is structured output with a JSON schema. The interface shows the real trace, rejected attempts included, under **Generated live**. Exercises with code get one more test in the employer's browser: the tests must fail with the starting code and pass with the solution.
+
+**Limits and safety.** The built-in Claude Code tools are off, and only the tools above are allowed. There are no project settings, saved sessions or access to the repository. The job description is marked as untrusted data, and Claude is told not to follow instructions inside it. If one slipped through, it could only reach the tools above. Candidate CVs are never sent to this agent. Keys stay on the server.
+
+### The MCP server and roles
+
+`generate_tryout` uses the same endpoint and the same agent as the web app, and reports progress while it works. The client receives a summary and a single-use review link. The marking guide stays in Tryout.
+
+An assistant needs the right role, and the server holds it. A person opens **Roles** or **Profile**, completes the labelled verification, chooses **Connect my assistant (MCP)** and gives the one-time code to the assistant. `link_account` exchanges it for a session of up to eight hours. A role written in a prompt or a tool argument has no effect.
+
+| Session | Can | Cannot |
+| --- | --- | --- |
+| Employer | Generate Tryouts, import jobs, prepare drafts, read the catalogue | Apply or collect candidate materials |
+| Candidate | Read the catalogue, prepare an application, collect materials the person shared | Generate, draft or import |
+| Not linked | Read the catalogue, import jobs and prepare drafts or applications for a person to review | Generate Tryouts |
+
+Publishing, applying and sharing files always need a person to confirm in Tryout. This is lightweight access control for a local demo. The web page reaches the endpoint from its own origin, with rate limits but no account. It is not production authentication.
+
+### Run the agent
+
+```sh
+npm ci
+npm run dev                  # then open http://127.0.0.1:18432/#demo
+npm run agent                # the Prosper AI scenario in the terminal, with every tool call
+npm run agent -- shakers en  # another posting gives another challenge
+npm run test:live            # the guided demo in Chrome with the real agent
+```
+
+Set `ANTHROPIC_API_KEY` in a private `.env` and start with `npm run build && node --env-file=.env dev.mjs`. On your own computer, the SDK can also use an existing Claude Code login. A run usually takes 30 to 75 seconds. The ones we measured cost between 0.12 and 0.35 USD. `TRYOUT_AGENT_MODEL` changes the model (`claude-opus-5-5` by default). `TRYOUT_AGENT=off` turns the agent off, to rehearse the fallback.
+
+### What is real and what is simulated
+
+| Real | Simulated or prepared |
+| --- | --- |
+| The agent run, its tool calls, checks and the generated draft | Verification of companies and candidates |
+| Generated datasets and recomputed arithmetic | The clinic pilot of the guided demo, which is fixed so the sample memo and video match it. Its skill tags are fixed too |
+| The MCP server, one-time codes and server-side role checks | The employers. They do not take part, and nothing is sent to them |
+| CV reading and keyword matching, in the browser | Lucía, her CV and video, the applicants and the interview |
+
+Without a server, credentials or time, the guided demo offers a **prepared example** and says so with the reason. It never carries the **Generated live** label. The offline file always uses that example. The agent needs the Node server: the SDK's native program is too large for a serverless function, so `.vercelignore` leaves it out of a hosted deployment.
+
 ## Present in five minutes
 
 From this directory, run `npm run demo`. Unzip `demo/Tryout-demo.zip` and open `Tryout.html` in Chrome. For the local web version use [#demo](http://127.0.0.1:18432/#demo) or the five-minute button on the landing page. Read the [timed walkthrough](../BUILD_DAY.md) and [Spanish speaker sheet](src/demo/Guion-Prosper.pdf).
 
-1. Start as Prosper AI. Generate a Tryout from the prepared Barcelona AI Product Manager description, review the exercise and publish it inside this session. The loading sequence reveals a fixed draft. The regular company workspace also supports manual authoring and MCP drafts.
+1. Start as Prosper AI. Generate a Tryout from the Barcelona AI Product Manager description, review the exercise and publish it inside this session. On the dev server a live agent writes it in about 30 seconds and shows each tool call. **Use the prepared example** skips the wait. The offline file always uses the prepared example and labels it. The regular company workspace also supports any job description, manual authoring and MCP drafts.
 2. Upload a résumé or paste its text. PDF.js and Mammoth are bundled for offline reading. Use a text-based PDF or DOCX, plain text or [Lucía's cached sample PDF](src/demo/CV-Lucia-Vega.pdf). Check your name and matching skills. The percentage counts distinct challenge keywords detected in the profile, including incidental mentions, rounded to the nearest integer. It is independent of recommendation order and is hidden when skills are unavailable.
 3. Start the challenge with simulated verification. Load the sample [memo](src/demo/Decision-Prosper-es.pdf) and narrated clip, or choose **Add my video** to pair your clip with the memo. Click **Submit application**.
 4. Switch to the employer, play the video, inspect the attachment, open the résumé and send the proposed interview invitation. Return as the candidate and reply.
 
 In a supported desktop browser, choose **Screen + camera** to record a tab, window or display with a circular camera overlay. Allow camera and microphone access, pick a corner in the preview and start recording. Only the microphone supplies audio. Stop sharing or select **Stop and review** to attach the clip. Review it before submitting. File upload remains available in the walkthrough.
 
-This walkthrough runs entirely in memory. It uses the same submission, file checks, review and messaging logic as the rest of the product. Reload or restart to clear this run, including any custom clip. The four portable files contain no custom recordings. A normal workspace reset is a separate action that clears saved local data.
+This walkthrough keeps its data in memory. Generating sends only the public job description to the agent, never the CV. It uses the same submission, file checks, review and messaging logic as the rest of the product. Reload or restart to clear this run, including any custom clip. The four portable files contain no custom recordings. A normal workspace reset is a separate action that clears saved local data.
 
 ## Full workspaces
 
@@ -78,14 +153,17 @@ Use fictional data in one browser profile. Recording is a demonstration of the w
 
 ## Local MCP integration
 
-Use a local MCP client that can launch a standard input/output (stdio) server. Tryout needs Node 22 or later. No AI API key is required for these tools.
+Use a local MCP client that can launch a standard input/output (stdio) server. Tryout needs Node 22 or later. Only `generate_tryout` needs Claude credentials on the server.
 
 1. In `tryout/`, run `npm ci`, then `npm run dev`. Keep the dev server running.
 2. In a second terminal in `tryout/`, run `npm run --silent mcp:config`. Add the generated `tryout` entry to the client's `mcpServers` object, preserving any other entries. If your client asks for a command, arguments and environment separately, use the same values. Regenerate on each team member's computer. For another port, set the same `PORT` in both terminals.
-3. Restart the MCP client and check that it lists the six tools below. Open review links at `http://127.0.0.1:18432/` in the same browser profile that published the role. Using a different browser or `localhost` gives you a different local store.
+3. Restart the MCP client and check that it lists the nine tools below. Open review links at `http://127.0.0.1:18432/` in the same browser profile that published the role. Using a different browser or `localhost` gives you a different local store.
 
 | Tool | What to try |
 | --- | --- |
+| `link_account` | Pass the one-time `code` from **Connect my assistant (MCP)** in Roles (company) or Profile (candidate). |
+| `account_status` | See the linked role, the account and the tools it allows. |
+| `generate_tryout` | Employer session only. Pass `job_description` and optionally `role`, `lang` and the time limit. The agent builds and checks the challenge. Open the link to review and publish it. |
 | `list_challenges` | Find public examples with `{"query":"Labhouse","location":"Barcelona","type":"data","lang":"en"}`. Filter by challenge `kind` or role `type`. |
 | `get_challenge` | Pass the exact `id` to inspect the role, time limit in hours (48 for two days) and delivery rules. The exercise title, prompt and materials stay hidden. |
 | `apply_to_challenge` | Pass `id` and optionally `summary`, `decision`, `work_url` and the relevant role fields. Open the link, verify the profile and accept. Only empty answers are filled. A previous deadline stays in place. Attach any required files and the mandatory walkthrough before confirming in Tryout. |
@@ -133,7 +211,10 @@ Prototype built at the Claude Community × Nova Hackathon, December 2026.
 | `src/app/` | The interface, Spanish and English: text, sample data, shared store, company, candidate. `build.mjs` joins them in file name order |
 | `api/job.js`, `src/careers.js` | Provider adapters, HTTPS page reader and vacancy extraction |
 | `api/verify.js`, `api/network.js` | Provider session binding and opt-in public directory |
-| `api/claude.js` | Calls the Claude API (`claude-opus-5-5`). Builds the prompts itself, so it is not an open proxy |
+| `agents/` | The generation agent: schemas, prompts, tools, the fixed demo scenario and the SDK call |
+| `api/generate-tryout.js` | Access checks, limits and the progress stream for the web app and MCP |
+| `mcp.mjs`, `mcp-bridge.mjs`, `mcp-sessions.mjs` | MCP tools, the local handoff and the linked roles |
+| `api/claude.js` | Single Claude API calls for the optional features, and for generation where the agent is not available. Calls the Claude API (`claude-opus-5-5`). Builds the prompts itself, so it is not an open proxy |
 | `build.mjs` | Puts everything in `public/index.html`. The same file works as a Claude artifact |
 
 Claude only describes a dataset. The page generates the rows, plants the causes, strengthens them until they can be measured, and computes the answer key. For engineering roles the page runs the tests: they must fail with the starting code and pass with the solution. If not, Claude corrects the code once.
@@ -145,7 +226,7 @@ npm ci
 npm test
 npm run demo          # build the portable kit
 npm run test:browser  # requires Chrome, uses a simulated camera and microphone
-npm run dev           # set ANTHROPIC_API_KEY only for optional AI features
+npm run dev           # the agent needs ANTHROPIC_API_KEY or a Claude Code login
 ```
 
 For a Vercel demo, select `tryout` as the root directory. Configure `ANTHROPIC_API_KEY` only for live Claude features. Set a spending limit in the Claude Console because the in-memory rate limit in `api/claude.js` resets when the process restarts.

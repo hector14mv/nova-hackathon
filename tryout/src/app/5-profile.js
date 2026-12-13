@@ -96,6 +96,7 @@ function professionalProfile(){
         <p>${t(me.networkPending?'peerReconcile':me.sharedUntil>Date.now()?'profileShared':'profilePrivate')} ${t('neverShow')}</p>
         ${btn('editCard','changeCard','line')}
       </section>
+      ${assistantLink('me')}
     </aside>
   </div>`;
 }

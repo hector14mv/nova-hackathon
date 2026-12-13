@@ -108,7 +108,7 @@ videoForm,
 const meHtml=()=>{if(U.join)return registration('me');const m=U.app&&by(U.app)&&apps[U.app],main=m?steps(m)+`<details class="appjob"><summary>${who(by(U.app))} · ${esc(placeOf(by(U.app)))}</summary>${jobDetails(by(U.app),matchRole(by(U.app),me))}</details>`+FL[activeStep(m)](by(U.app),m):VU[U.v]();return shell([['feed','feedS',roles().filter(c=>!c.off&&!me.known.includes(c.id)).length],['mine','mineS',mySubs().filter(s=>news('me',s)&&(!apps[s.role]?.example||casesOn())).length],['portfolio','portfolioNav'],['net','net',peopleBadge()],['prof','profS']],U.app?'':U.v,0,'',main)};
 const goU=o=>{Object.assign(U,{msg:'',metxt:''},o);draw();up('me')};
 const AU={
-shareZip:shareCandidateZip,
+shareZip:shareCandidateZip,linkAssistant(){return linkAssistant('me')},
 register(){beginRegistration('me',me.id)},
 editCard(){beginRegistration('me',me.id,false,'',true)},
 ...socialActions,...careerActions,...portfolioActions,...caseActions,

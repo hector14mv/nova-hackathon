@@ -4,16 +4,18 @@
 
 ## Five-minute presentation
 
-Use one tab. Run `npm run demo` in `tryout/` to build the [presentation kit](tryout/README.md). Open [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation in the kit. The same application travels between both workspaces. This run uses temporary data, local verification and prepared media. It never contacts an employer.
+Use one tab. Run `npm run demo` in `tryout/` to build the [presentation kit](tryout/README.md). Open [the guided demo](http://127.0.0.1:18432/#demo) or the offline presentation in the kit. The same application travels between both workspaces. A live Claude agent writes the challenge. The rest of the run uses temporary data, simulated verification and prepared media. It never contacts an employer.
 
 | Time | Show | Say |
 | --- | --- | --- |
-| 0:00–0:50 | As Prosper AI, show the Barcelona AI Product Manager job description. Click **Generate Tryout** and review the draft. | We can start with the job description, create a challenge manually or use an assistant via MCP. This demo uses a prepared exercise. |
+| 0:00–0:50 | As Prosper AI, show the Barcelona AI Product Manager job description. Click **Generate Tryout**, narrate the steps while the agent works (about 30 seconds), then open **Generated live** to show its tool calls. | This agent reads the job, designs an exercise and checks it with our tools. If a check fails, it has to fix the draft. I review it before publishing. The same agent works from an assistant via MCP. |
 | 0:50–1:35 | Publish in the simulation. Upload your CV, paste its text or use the included sample and check your name. | The percentage shows how many of the six challenge keywords appear in my profile. I can see which ones are missing. |
 | 1:35–2:15 | Start the challenge and compare both visit types. | Would you expand voice reminders? For follow-ups, missed visits fall from 16% to 9%, at an extra 48 minutes of front desk work per 200 appointments. |
 | 2:15–3:15 | Load the prepared submission and send it with your CV, memo and required video. | I would test follow-ups only, with a stopping rule based on reception capacity. |
 | 3:15–4:25 | Review the submission as the company. Play the clip, inspect the memo and CV, and send the interview invitation. | We have a concrete trade-off to discuss before our first conversation. |
 | 4:25–5:00 | Return as the candidate and accept the invitation. | My résumé helped me find the role. My work gave the team a reason to talk. |
+
+If the connection is slow, choose **Use the prepared example**. The screen labels it, so say it too. The offline file always uses it.
 
 To present your own video, choose **Add my video** instead of loading the sample, or use **Replace video** before submitting. Files must be playable and at most three minutes and 100 MB. If time is short, use the built-in CV and play only the first few seconds of the video. Restarting the guided demo resets just this run. Rehearse once offline with audio enabled. Prosper AI and the other employers are not participants. The challenge, application and interview are fictional.
 
@@ -24,7 +26,7 @@ To present your own video, choose **Add my video** instead of loading the sample
 - **Candidate** — Open Explore, review recommendations, filter or save a challenge. Check the original posting, confirm the extracted profile and verify the candidate. A submission requires work and video. Only explicitly attached CVs are shown to the reviewer.
 - **Private portfolio** — Use Submissions to inspect narrated examples, keep a project privately and export a selected project. The public People directory never displays application history.
 - **People** — Find a peer by shared interests, accept a request and open a conversation. Sharing a card is optional.
-- **Assistant** — Show a local MCP draft and the human confirmation steps for publication and application. The pitch needs no external model or provider credentials.
+- **Assistant** — Show a local MCP draft and the human confirmation steps for publication and application. Connect it first from **Roles**, then ask it to generate a Tryout from any job description. The candidate role is refused by the server. Live generation needs `ANTHROPIC_API_KEY` or a Claude Code login on the presenting computer.
 
 ## Rehearsal
 

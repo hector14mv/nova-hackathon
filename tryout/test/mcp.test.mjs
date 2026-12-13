@@ -12,7 +12,7 @@ test('local MCP produces an editable draft and rejects non-HTTPS sources', async
   await client.connect(transport);
   t.after(() => client.close());
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(x => x.name).sort(), ['apply_to_challenge','create_challenge_draft','download_challenge_materials','get_challenge','import_jobs','list_challenges']);
+  assert.deepEqual(tools.map(x => x.name).sort(), ['account_status','apply_to_challenge','create_challenge_draft','download_challenge_materials','generate_tryout','get_challenge','import_jobs','link_account','list_challenges']);
   const draft = {
     co:'Example', role:'Growth lead', title:'El reto & la métrica', task:'Choose a campaign goal.',
     place:'Madrid', deliver:'Media plan', type:'growth', kind:'campaign', sector:'consumer',
@@ -25,6 +25,10 @@ test('local MCP produces an editable draft and rejects non-HTTPS sources', async
   assert.equal(url.hostname, '127.0.0.1');
   assert.equal(decodeURIComponent(url.hash.slice('#company?draft='.length)), json);
   assert.deepEqual(JSON.parse(json), {...draft, timeLimitHours:2, policy:'bothVideo', answers:'flexReply'});
+  const locked = await client.callTool({name:'generate_tryout',arguments:{job_description:'Lead growth campaigns for a consumer app and report results weekly.'}});
+  assert.equal(locked.isError, true);
+  assert.match(locked.content[0].text, /not linked to an employer/);
+  assert.equal((await client.callTool({name:'account_status',arguments:{}})).structuredContent.status, 'guest');
   const bad = await client.callTool({name:'import_jobs',arguments:{url:'file:///etc/hosts'}});
   assert.equal(bad.isError, true);
 });

@@ -12,7 +12,7 @@ npm run build        # run again after every change in src/, then reload the pag
 npm test
 ```
 
-It works without an API key: use an example job description and "Usar el que ya está preparado" / "Use the one already prepared".
+It works without an API key, with a labelled prepared example in place of live generation: use an example job description and "Usar el que ya está preparado" / "Use the one already prepared".
 Views: `#demo` (temporary guided walkthrough), `#company`, `#candidate`, `#both` (both platforms, from 900 px wide), and no hash for the start page.
 
 ## Redesigning it
@@ -30,7 +30,7 @@ Keep, because the behaviour hangs from it:
 - `id`, `data-a`, `data-v`, `data-view`, `data-go`, `data-lang`, `data-s`, `data-e`, `data-m`, `data-say`, `data-vid`, `data-left` and `data-el` on the elements that carry them. Events and focus use them. They can move and look different.
 - The three panes `#home`, `#co`, `#me` with class `pane`, each with its own scroll.
 - `esc()` around every value that is not our own text. Shared data can be written by other people.
-- `src/engine.js`, `src/examples.js`, `src/app/4-store.js` and `api/`: not part of a redesign.
+- `src/engine.js`, `src/examples.js`, `src/app/4-store.js`, `agents/` and `api/`: not part of a redesign.
 - The output is one HTML file with no other local files. It also runs as a Claude artifact, where only Google Fonts, cdnjs, jsdelivr and unpkg load, images must be inline, and `alert`, `confirm` and camera access are blocked.
 
 Rules of the product:
@@ -45,4 +45,5 @@ Rules of the product:
 Walk the whole loop in `#both`: create a role from the Prosper AI example, publish it, see it appear for the candidate as new,
 submit an example, answer the three questions, reply as the company, accept as the candidate and send one more message.
 Then check `#company` and `#candidate` at 390 px wide, in both languages, with no sideways scroll and no console errors.
-Run `#demo` through the interview reply, restart it and check that normal browser data survives. Submitting work must not call `/api/claude`.
+Run `#demo` through the interview reply, restart it and check that normal browser data survives. Submitting work must not call `/api/claude`, and no CV may reach `/api/generate-tryout`.
+After a change in `agents/`, also run `npm run agent` and `npm run test:live`. They call Claude and cost money, so they are not part of `npm test`.

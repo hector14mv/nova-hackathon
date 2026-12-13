@@ -235,3 +235,28 @@
  .pitchBuilder .pitchBuild{gap:14px}
  .pitchBuild p{font-size:16px}
 }
+
+/* Live agent progress, tool trace and the prepared-example notice. */
+.agentRun{width:100%;margin-bottom:22px}
+.agentRun ol{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.agentRun ol li,.pitchBuild .agentRun ol li{display:flex;align-items:center;gap:12px;margin:0;font-size:17px;opacity:.72}
+.agentRun ol li.now{opacity:1;font-weight:750}
+.agentRun ol li.past{opacity:1}
+.agentRun ol .ic,.agentRun i{flex:none;width:20px;height:20px}
+.agentRun i{border:2px solid currentColor;border-radius:50%}
+.agentRun .now i{border-right-color:transparent}
+.agentLog,.pitchBuilder .agentLog{list-style:none;margin:16px 0 0;padding:0;font-size:14px}
+.agentLog li,.pitchBuild .agentLog li{display:flex;gap:9px;align-items:flex-start;margin:0 0 6px;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.agentLog li .ic{flex:none;width:16px;height:16px;margin-top:2px}
+.agentLog span{min-width:0}
+.agentProof{max-width:100%;font-size:14px}
+.agentProof summary{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:650;font-size:15px}
+.agentProof summary:after{content:'+';font-size:20px;line-height:1}
+.agentProof[open] summary:after{content:'−'}
+.agentProof summary .ic{flex:none;width:18px;height:18px}
+.pitchBuild .agentProof p{font-size:15px;margin-bottom:8px}
+.pitchBuild .agentNote{border:1px solid currentColor;border-radius:10px;padding:10px 14px;font-size:15px;max-width:none}
+.pitchBuild.ready .agentProof{margin-block:-8px}
+.pitchBuild [role=status] h2{margin-block:14px 20px}
+.linkCode{display:inline-block;font-size:20px!important;font-weight:750;letter-spacing:.06em;padding:2px 8px}
+@media(prefers-reduced-motion:no-preference){.agentRun .now i{animation:agentSpin .9s linear infinite}@keyframes agentSpin{to{transform:rotate(1turn)}}}

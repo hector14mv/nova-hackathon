@@ -1,6 +1,8 @@
 // The dev server also hosts an ephemeral, loopback-only MCP bridge. Vercel has no such route.
 import { createServer } from 'node:http';
-import { localBridge } from './mcp-bridge.mjs';
+import { linkAccount, localBridge } from './mcp-bridge.mjs';
+import { mcpSessions } from './mcp-sessions.mjs';
+import { tryoutGenerator } from './api/generate-tryout.js';
 import { readFileSync } from 'node:fs';
 import { verifier } from './api/verify.js';
 import { createNetwork } from './api/network.js';
@@ -8,8 +10,10 @@ import { fileURLToPath } from 'node:url';
 import job from './api/job.js';
 import handler from './api/claude.js';
 
-export function createTryoutServer({networkFile,env={},ai=handler}={}){
-  const routes={'/api/mcp':localBridge(),'/api/verify':verifier({TRYOUT_DEMO:'1',...env}),
+export function createTryoutServer({networkFile,env={},ai=handler,generate}={}){
+  const sessions=mcpSessions(),bridge=localBridge({sessions}),verify=verifier({TRYOUT_DEMO:'1',...env});
+  const routes={'/api/mcp':bridge,'/api/verify':verify,'/api/verify/link':linkAccount({verify,sessions}),
+    '/api/generate-tryout':tryoutGenerator({env,generate,sessions,stage:bridge.stageGenerated}),
     '/api/network':createNetwork({file:networkFile}),'/api/job':job,'/api/claude':ai};
   return createServer(async (req,res)=>{
     if(Object.hasOwn(routes,req.url)){

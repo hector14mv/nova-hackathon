@@ -1,0 +1,8 @@
+# The Agent SDK ships a native program that is too large for a serverless function.
+# Hosted deployments show the labelled prepared example. See README.md.
+agents
+api/generate-tryout.js
+.env
+.env.*
+.tryout-network.json
+demo

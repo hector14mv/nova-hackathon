@@ -21,6 +21,19 @@ function docxProfile(){
 // Exercise the presentation from the public controls, with no camera or hosted services.
 export async function checkWalkthrough(open){
   const page=await open('#demo');
+  // A recorded stream stands in for the server here. test/live.browser.mjs runs the real agent.
+  let live=true;
+  const generated={title:'¿Llevamos la voz a otra sede?',task:'Una clínica inventada prueba recordatorios de cita por voz. El lunes decide si amplía.',
+    deliver:'Una página con una métrica y un criterio de parada.',look:['Separa tipos de visita','Mide la carga de recepción','Acota la prueba'],
+    qs:['¿Ampliarías el piloto el lunes? Usa dos cifras.'],tags:['analytics','ai','voice','health','experiments','sql'],type:'product',mats:[],hours:2,
+    competencies:['Criterio con datos'],guide:{rubric:[],answer:'PRIVATE GUIDE',followups:['¿Qué umbral pondrías?']}};
+  const stream=[{type:'stage',stage:'analyze'},{type:'stage',stage:'validate'},{type:'tool',tool:'validate_challenge',ok:true,note:'OK'},
+    {type:'result',challenge:generated,run:{live:true,model:'test-model',seconds:3,decision:'Fits the role',trace:[{tool:'validate_challenge',ok:true,note:'OK'}]}}];
+  await page.route('**/api/generate-tryout',async route=>{
+    await new Promise(resolve=>setTimeout(resolve,300));
+    await (live?route.fulfill({contentType:'application/x-ndjson',body:stream.map(x=>JSON.stringify(x)+'\n').join('')}):
+      route.fulfill({status:503,json:{error:'no_credentials'}})).catch(()=>{});
+  });
   const action=k=>'[data-pitch="'+k+'"]:visible';
   const click=k=>page.click(action(k));
   async function visible(selector){
@@ -37,13 +50,23 @@ export async function checkWalkthrough(open){
     assert.equal(await page.locator(action('publish')).count(),0);
     await visible(action('publish'));
     assert.match(await page.innerText('.pitchBuild'),/recordatorio|reminder/);
+    assert.equal(await page.locator('.agentNote').count(),live?0:1,'a prepared example must say so');
+    assert.equal(await page.locator('.pitchBuild .agentProof').count(),live?2:0);
+    assert.equal((await page.innerText('.pitchBuild')).includes(generated.title),live);
     await click('publish');
   }
   const state=()=>page.evaluate(()=>JSON.stringify({...localStorage}));
   const uploaded=async selector=>Buffer.from(await page.locator(selector).evaluate(async el=>
     Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer()))));
   const requests=[];
-  page.on('request',req=>{if(req.url().includes('/api/')||req.url().startsWith('https:'))requests.push(req.url())});
+  // Generation is the only call, and it never carries the résumé.
+  page.on('request',req=>{
+    if(!req.url().includes('/api/')&&!req.url().startsWith('https:'))return;
+    if(!req.url().endsWith('/api/generate-tryout'))return requests.push(req.url());
+    const body=req.postDataJSON();
+    assert.deepEqual(Object.keys(body).sort(),['company','jobDescription','language','role','scenario','timeLimitHours']);
+    assert.doesNotMatch(JSON.stringify(body),/Luc[ií]a|Alex Alba|Faro Lectura/);
+  });
   await page.setViewportSize({width:1366,height:768});
   await page.evaluate(()=>{
     localStorage.setItem('tryout-me',JSON.stringify({name:'Existing profile',id:'existing',registered:true}));
@@ -73,6 +96,8 @@ export async function checkWalkthrough(open){
   await click('start');
   await visible(action('prepare'));
   assert.match(await page.innerText('.pitchExperiment'),/32 \/ 200/);
+  assert.equal(await page.innerText('.pitchExperiment h1'),generated.title,'the candidate gets the published draft');
+  assert.doesNotMatch(await page.innerText('#me'),/PRIVATE GUIDE/);
   await click('prepare');
   await visible(action('send')+':enabled');
   assert.deepEqual(await uploaded('#me .pitch video'),read('case-media/prosper-es.mp4'));
@@ -101,6 +126,7 @@ export async function checkWalkthrough(open){
   assert.match(await page.innerText('#me .thread'),/cohort breakdown/);
   assert.equal(await page.innerText('#me .pitchInbox h1'),'Entrevista aceptada');
   await page.click('.pitchInbox [data-pitch=restart]');
+  live=false;
   await launch();
   await visible(action('sample'));
   assert.equal(await state(),before);

@@ -1,5 +1,5 @@
 // A disposable presentation of one real application flow. No profile, uploads or messages leave this tab.
-const pitch={side:'co',phase:'brief',busy:false,custom:false};
+const pitch={side:'co',phase:'brief',busy:false,custom:false,draft:null,run:null,fallback:'',progress:null,ctl:null};
 const pitchRole=()=>by('bcn');
 const pitchSubmission=()=>all('subs')[sidOf(pitchRole().id)];
 const pitchButton=(action,label,style='go',mark='',disabled=false)=>
@@ -24,24 +24,46 @@ function pitchHeader(step){
       <button data-go="home">${t('exit')}</button></div>
   </header>`;
 }
+// The guided posting. The server adds the fixed clinic pilot that the sample memo and video describe.
+const pitchPosting=c=>L(employers[c.co].about)+'\n\n'+L(jobsInfo[c.id][1]);
+async function pitchGenerate(c){
+  const started=Date.now();
+  Object.assign(pitch,{phase:'working',draft:null,run:null,fallback:'',progress:newProgress(),ctl:new AbortController()});
+  draw();
+  try{
+    const {challenge,run}=await agentDraft({company:c.co,role:L(c.role),jobDescription:pitchPosting(c),language:lang,
+      timeLimitHours:c.hours,scenario:'prosper-pilot'},pitch.progress,{signal:pitch.ctl.signal,onChange:()=>refreshProgress('co',pitch.progress)});
+    const {title,task,deliver,look,qs,tags,guide,competencies}=challenge;
+    Object.assign(pitch,{draft:{title,task,deliver,look,qs,tags,guide,competencies},run});
+  }catch(error){
+    // Never present the prepared exercise as live output. The draft names the reason.
+    pitch.fallback=agentReason(error?.code);
+    pitch.phase='loadingExample';draw();
+    await new Promise(resolve=>setTimeout(resolve,Math.max(0,700-(Date.now()-started))));
+  }
+  pitch.ctl=null;pitch.phase='draft';
+}
 function pitchBuilder(c){
   const ready=pitch.phase==='draft';
+  if(ready&&pitch.draft)c={...c,...pitch.draft};
   return `<div class="pitchBuilder">
     <section class="pitchPanel pitchBrief">
       <div class="kicker">${icon('mine')}${t('pitchBrief')}</div>
       ${pitchRoleMark(c,true)}
-      <p>${esc(L(employers[c.co].about))}</p>
-      <p>${esc(L(jobsInfo[c.id][1]))}</p>
-      ${careerChips(c.tags.map(tagL))}
+      ${pitchPosting(c).split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}
+      ${ready?`<div><small>${t('pitchSkills')}</small>${careerChips(c.tags.map(tagL))}</div>`:''}
       <a href="${esc(c.src)}" target="_blank" rel="noopener noreferrer">${t('pitchLink')} ↗</a>
     </section>
     <section class="pitchPanel pitchBuild ${ready?'ready':''}" aria-live="polite">
-      ${ready?`<div class="kicker">${icon('check')}${t('pitchReady')}</div>
+      ${ready?`<div class="kicker">${icon('check')}${t(pitch.run?'pitchReady':'pitchExample')}</div>
+        ${pitch.run?agentProof(pitch.run):`<p class="agentNote" role="note">${t(pitch.fallback)} ${t('agentFallback')}</p>`}
         <h2>${esc(L(c.title))}</h2><p>${esc(L(c.task))}</p><p><strong>${esc(L(c.deliver))}</strong></p>
         <ul>${c.look.map(x=>`<li>${icon('check')}${esc(L(x))}</li>`).join('')}</ul>
-        ${pitchButton('publish','pitchPublish','go','next')}`:
-        pitch.busy?`<div role="status"><div class="kicker">${icon('spark')} Tryout</div>
-          <h2>${t(pitch.phase)}</h2><progress max="3" value="${pitch.step}"></progress></div>`:
+        ${pitch.run?`<details class="agentProof"><summary><span>${t('agentMore')}</span></summary><p><b>${t('agentCompetencies')}:</b> ${esc(c.competencies.join(' · '))}</p>
+          <p><b>${t('requiredClip')}:</b> ${esc(L(c.qs[0]))}</p><p><b>${t('agentFollow')}:</b> ${esc(c.guide.followups.join(' '))}</p></details>`:''}
+        <div class="row">${pitchButton('publish','pitchPublish','go','next')}${pitch.run||!hasAgent()?'':pitchButton('generate','agentRetry','line','refresh')}</div>`:
+        pitch.busy?`<div role="status"><div class="kicker">${icon('spark')}${t(pitch.phase==='working'?'agentWorking':'pitchExample')}</div>
+          ${pitch.phase==='working'?`<h2>${t('agentTitle')}</h2>${agentProgress(pitch.progress)}<button type="button" class="line" data-pitch="example">${t('agentSkip')}</button>`:`<h2>${t('agentLoading')}</h2>`}</div>`:
         `<div class="kicker">${icon('spark')}${t('pitchCompany')}</div>
         <h2>${t('pitchBuild')}</h2><p>${t('pitchBuildLead')}</p>
         ${pitchButton('generate','pitchGenerate','go','spark')}
@@ -177,6 +199,7 @@ async function preparePitch(c,m,clip,recorded){
   if(m.qs.length>2)m.ans[2]={t:SSUBS[0].cut,s:1};
 }
 async function pitchAction(action,file){
+  if(action==='example'){pitch.ctl?.abort();return}
   if(!rehearsing||pitch.busy)return;
   if(action==='restart'){location.reload();return}
   if(action==='download')return pitch.cv?save(pitch.cv.name,pitch.cv):save('CV-Lucia-Vega.pdf',bundledPDF('cv'));
@@ -185,16 +208,11 @@ async function pitchAction(action,file){
   if(action==='memo')return downloadWork(c.id,{dataset:{preview:''}});
   pitch.busy=true;U.msg='';
   try{
-    if(action==='generate'&&pitch.phase==='brief'){
-      // Rehearse a fixed brief locally so timing and materials are reproducible.
-      pitch.step=0;
-      for(const phase of ['pitchAnalyze','pitchDesign','pitchAssess']){
-        pitch.phase=phase;pitch.step++;draw();
-        $('.pitchBuild',P.co)?.scrollIntoView({block:'nearest'});
-        await new Promise(resolve=>setTimeout(resolve,750));
-      }
-      pitch.phase='draft';
+    if(action==='generate'&&['brief','draft'].includes(pitch.phase)){
+      await pitchGenerate(c);
     }else if(action==='publish'&&pitch.phase==='draft'){
+      // Candidates get the exercise the employer reviewed. Rehearsal storage stays in memory.
+      if(pitch.draft)put('roles',c.id,pitch.draft);
       pitch.phase='published';pitch.side='me';
     }else if(['cv','sample','paste'].includes(action)){
       const cv=action==='paste'?new File([$('#pitch-text',P.me).value],'CV.txt',{type:'text/plain'}):

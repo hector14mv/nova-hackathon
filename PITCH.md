@@ -44,7 +44,7 @@ Use this version when the slides and demo share five minutes. It follows the sam
 
 | Clock | Operator | Speaker |
 | --- | --- | --- |
-| 1:10–1:35 | Show the role, click **Generate Tryout** and review the draft. | “I’m playing the hiring team at Prosper AI. I can start from the job description, write the challenge manually or use an assistant via MCP. Here’s a prepared example.” |
+| 1:10–1:35 | Show the role, click **Generate Tryout** and review the draft. | “I’m playing the hiring team at Prosper AI. I start from the job description. A Claude agent designs the exercise and has to pass our checks before I see it.” With the offline file, or after **Use the prepared example**, say “This one is a prepared example.” |
 | 1:35–2:00 | Publish inside the simulation. Upload your CV and check the match. | “Now I’m applying. This percentage tells me how many of the six keywords appear on my résumé.” |
 | 2:00–2:25 | Start the challenge and show the pilot results. | “Missed follow-ups went from 16% to 9%. First visits got slightly worse. Would you expand the calls?” |
 | 2:25–2:50 | Load and submit the example, then switch to the employer. | “I’d expand follow-ups only and set a limit on extra work at reception. Here’s my decision and a short explanation.” |
@@ -86,7 +86,7 @@ Keep the blue court, yellow bib and bold type. Use one sentence or decision per 
 
 - **Why networking?** The submission gives a stranger a concrete reason to reply. Point to the actual question and the candidate’s answer. The interview invitation is the payoff.
 - **What did the Nova data change?** In the simulated kit, R023 (CTO, P25) describes relying on trusted introductions and rarely answering cold messages. That suggests a question for the pilot. Would a relevant work sample earn a response without a referral? The kit's 200 responses are simulated. Do not present them as customer interviews or market validation. If possible, ask a founder in the room what made them reply to the last stranger they interviewed.
-- **What does Claude do?** In the [full app](tryout/README.md), it can draft a challenge from a job posting and suggest evidence and an interview question from written work and skills. The guided run uses prepared materials and local matching. Show a live model call only if tested and available. The hiring team decides whom to invite.
+- **What does Claude do?** An agent built with the Claude Agent SDK [designs and validates the challenge](tryout/README.md#how-claude-powers-tryout) from the job posting, in the guided run and through MCP. The clinic data in the guided run is fixed and the skill matching is local. In the full app Claude can also suggest evidence and an interview question. Open **Generated live** to show the real tool calls. The hiring team decides whom to invite.
 - **Could AI do the work?** Ask the candidate to explain a trade-off and adapt the plan to a new constraint. Video and follow-up questions give the interviewer more evidence. They cannot prove authorship.
 - **Why would a candidate invest time?** Show the effort and deliverable up front. Test whether a short exercise earns enough meaningful replies. Do not promise universal responses or say “No CV” during a CV-led demo.
 - **How is this different from another assessment tool?** A candidate can use the challenge to initiate contact before the first interview. Show where the work turns into a conversation.

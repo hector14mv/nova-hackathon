@@ -8,7 +8,17 @@ import {StdioClientTransport} from '@modelcontextprotocol/sdk/client/stdio.js';
 import {chromium} from 'playwright-core';
 import {createTryoutServer} from '../dev.mjs';
 
-const server=createTryoutServer({ai:(_req,res)=>{res.writeHead(501);res.end()}});
+// The endpoint, sessions and browser are real here. The model is scripted, see live.browser.mjs for a live run.
+const generated=[];
+const generate=async (input,{emit})=>{
+  generated.push(input);emit({type:'stage',stage:'design'});emit({type:'tool',tool:'validate_challenge',ok:true,note:'OK'});
+  return {run:{live:true,model:'test-model',seconds:1,decision:'Fits',revision:1,trace:[{tool:'validate_challenge',ok:true,note:'OK'}]},
+    challenge:{type:'growth',co:input.company,role:input.role,title:'Ten trial clinics',task:'An invented clinic network tests two messages. Choose one.',deliver:'A one-page plan.',
+      look:['Compares both','Sets a limit','Names a metric'],qs:['Which message would you send first?'],tags:['ads','copy','analytics'],hours:input.timeLimitHours,
+      competencies:['Judgement'],mats:[{kind:'doc',name:'notes.md',text:'Two messages, 100 sends each.'}],
+      guide:{rubric:[{what:'Metric',weak:'None',strong:'PRIVATE RUBRIC'},{what:'Limit',weak:'None',strong:'Clear'}],answer:'PRIVATE ANSWER',followups:['Why?']}}};
+};
+const server=createTryoutServer({generate,ai:(_req,res)=>{res.writeHead(501);res.end()}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const {port}=server.address(),base='http://127.0.0.1:'+port+'/';
 const client=new Client({name:'tryout-local-test',version:'1'});
@@ -172,6 +182,42 @@ try{
   await closedLink.waitForSelector('#discardMcp');
   assert.equal(await closedLink.locator('#me [data-a=start]').count(),0);
   await closedLink.close();
+
+  // Account linking. The role comes from the browser session, and the server enforces it.
+  const posting={job_description:'Lead growth campaigns for a network of clinics and report the results every week.',role:'Growth lead',lang:'en'};
+  const codeFrom=async p=>{
+    await p.click('#linkAssistant');await p.waitForSelector('#assistant-link .linkCode');
+    return (await p.innerText('#assistant-link .linkCode')).trim();
+  };
+  await call('generate_tryout',posting,true);
+  await call('link_account',{code:'AAAA-AAAA'},true);
+  await user.click('#v-prof');
+  const candidateCode=await codeFrom(user);
+  const candidate=await call('link_account',{code:candidateCode});
+  assert.equal(candidate.role,'candidate');
+  assert.doesNotMatch(JSON.stringify(candidate),/Noa|session/);
+  await call('link_account',{code:candidateCode},true);
+  for(const [name,args] of [['generate_tryout',posting],['create_challenge_draft',draft],['import_jobs',{url:'https://example.org/jobs'}]])await call(name,args,true);
+  assert.equal(generated.length,0,'a candidate session never reaches the agent');
+  await co.click('#v-roles');
+  const employer=await call('link_account',{code:await codeFrom(co)});
+  assert.deepEqual([employer.role,employer.account,employer.verification],['employer','Atlas Labs','simulated']);
+  await call('apply_to_challenge',{id:'bcn'},true);
+  const steps=[];
+  const answer=(await client.callTool({name:'generate_tryout',arguments:posting},undefined,{onprogress:p=>steps.push(p.message)})).structuredContent;
+  assert.equal(answer.status,'needs_employer_review');
+  assert.equal(generated[0].company,'Atlas Labs');
+  assert.ok(steps.includes('design'));
+  assert.doesNotMatch(JSON.stringify(answer),/PRIVATE/);
+  const before=await co.evaluate(()=>Object.keys(JSON.parse(localStorage['tryout-v5']).roles).length);
+  const review=await page(answer.link);
+  await review.waitForSelector('#e-title');
+  assert.equal(await review.inputValue('#e-title'),'Ten trial clinics');
+  assert.match(await review.innerText('#co'),/test-model[\s\S]*PRIVATE RUBRIC/);
+  assert.equal(await review.evaluate(()=>Object.keys(JSON.parse(localStorage['tryout-v5']).roles).length),before,'generation never publishes');
+  await review.click('#pub');await review.waitForSelector('#co .rows');
+  assert.match(await review.innerText('#co .rows'),/Ten trial clinics/);
+  await review.close();
 
   // Two verified company tabs opt in different, already-published roles at the same time.
   await user.evaluate(id=>{

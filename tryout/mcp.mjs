@@ -6,9 +6,10 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 import { readJob } from './api/job.js';
 import { fromPreview } from './mcp-bridge.mjs';
+import { ROLES } from './mcp-sessions.mjs';
 import { visibleOpenings } from './src/app/3-openings.js';
 
-const server = new McpServer({ name: 'tryout', version: '1.2.0' });
+const server = new McpServer({ name: 'tryout', version: '1.3.0' });
 const short = z.string().trim().min(1).max(160);
 const paragraph = z.string().trim().min(1).max(1400);
 const url = z.url({ protocol: /^https$/ }).max(1500).refine(raw => {
@@ -23,6 +24,7 @@ server.registerTool('import_jobs', {
   inputSchema: { url },
   annotations: { readOnlyHint: true, openWorldHint: true }
 }, async ({ url }) => {
+  if (!await allowed('import_jobs')) return denied('import job descriptions', 'employer');
   try {
     const job = await readJob(url);
     if (job) return result(JSON.stringify(job));
@@ -51,6 +53,7 @@ server.registerTool('create_challenge_draft', {
   },
   annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
 }, async draft => {
+  if (!await allowed('create_challenge_draft')) return denied('prepare company drafts', 'employer');
   if(draft.materials){
     try{draftMaterials(draft.materials)}catch{return result('Invalid candidate materials. Use unique simple filenames, valid text and supported formats. brief.txt is reserved.',true)}
     if(JSON.stringify(draft).length>1500000)return result('Reduce the draft size and retry.',true);
@@ -63,6 +66,69 @@ server.registerTool('create_challenge_draft', {
   return {...result(link + '\n' + json),structuredContent:{link,status:'needs_employer_review',draft}};
 });
 
+// The session secret stays in this process. Neither the model nor the tool results ever see it.
+let session;
+async function allowed(tool) {
+  if (!session) return true; // Guests keep the public catalogue and drafts that a person reviews in the browser.
+  try { return (await requestBridge({ action: 'authorize', tool })).allowed === true; } catch { return false; }
+}
+const denied = (what, role) => result(`This assistant is not linked to ${role === 'employer' ? 'an employer' : 'a candidate'} account, so it cannot ${what}. Ask the person to open ${local.href}#${role === 'employer' ? 'company' : 'candidate'}, choose "Connect my assistant" and share the new code. Then call link_account.`, true);
+
+server.registerTool('link_account', {
+  description: 'Link this assistant to an employer or a candidate with the one-time code the person gets in Tryout under "Connect my assistant". The platform decides the role. Never guess a code.',
+  inputSchema: { code: z.string().trim().min(8).max(12) },
+  annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+}, async ({ code }) => {
+  try {
+    const { session: secret, ...account } = await requestBridge({ action: 'redeem', code });
+    session = secret;
+    return jsonResult({ status: 'linked', role: account.role, account: account.subject, verification: account.proof, expires: new Date(account.expires).toISOString(), tools: ROLES[account.role] });
+  } catch { return result('This code is wrong, used or expired. Ask for a new one in Tryout.', true); }
+});
+server.registerTool('account_status', {
+  description: 'Show which side of Tryout this assistant is linked to and the tools it may use.',
+  inputSchema: {}, annotations: { readOnlyHint: true, openWorldHint: false }
+}, async () => {
+  if (!session) return jsonResult({ status: 'guest', tools: ['list_challenges', 'get_challenge', 'drafts for human review'], next: 'Use link_account with a code from Tryout.' });
+  try {
+    const account = await requestBridge({ action: 'session' });
+    return jsonResult({ status: 'linked', role: account.role, account: account.subject, verification: account.proof, expires: new Date(account.expires).toISOString(), tools: ROLES[account.role] });
+  } catch { return result('The link expired. Ask for a new code in Tryout.', true); }
+});
+server.registerTool('generate_tryout', {
+  description: 'Employers only. Runs the Tryout generation agent (Claude Agent SDK) on a job description: it analyses the role, creates fictional materials, validates the exercise and returns a one-time review link. Takes about a minute. Never publishes. The employer reviews and publishes in the browser. Do not include candidate data.',
+  inputSchema: {
+    job_description: z.string().trim().min(40).max(9000).describe('Posting text. Use import_jobs to read it from a public URL.'),
+    role: short.optional(), lang: z.enum(['es', 'en']).default('es'), time_limit_hours: z.number().int().min(1).max(336).default(2)
+  },
+  annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false }
+}, async ({ job_description, role, lang, time_limit_hours }, extra) => {
+  if (!session) return denied('generate a Tryout', 'employer');
+  const progressToken = extra._meta?.progressToken;
+  let final, progress = 0;
+  try {
+    const res = await fetch(new URL('/api/generate-tryout', local), { method: 'POST', redirect: 'error', signal: AbortSignal.any([extra.signal, AbortSignal.timeout(185000)]),
+      headers: { 'content-type': 'application/json', 'x-tryout-session': session },
+      // The server replaces the company with the one that approved this session.
+      body: JSON.stringify({ company: 'linked account', role, jobDescription: job_description, language: lang, timeLimitHours: time_limit_hours }) });
+    if (res.status === 403) return denied('generate a Tryout', 'employer');
+    if (!res.ok) return result(`The generation agent is unavailable (${(await res.json()).error}). Nothing was generated. Use create_challenge_draft to prepare one by hand.`, true);
+    let rest = '';
+    for await (const chunk of res.body.pipeThrough(new TextDecoderStream())) {
+      const parts = (rest + chunk).split('\n'); rest = parts.pop();
+      for (const event of parts.filter(Boolean).map(x => JSON.parse(x))) {
+        if (event.type === 'result' || event.type === 'error') final = event;
+        else if (progressToken !== undefined) await extra.sendNotification({ method: 'notifications/progress', params: { progressToken, progress: ++progress, message: event.stage || `${event.tool}: ${event.note}` } });
+      }
+    }
+  } catch { return result('The generation agent did not answer. Nothing was generated. Check that npm run dev is running in tryout.', true); }
+  if (final?.type !== 'result') return result(`The agent stopped without a validated Tryout (${final?.code || 'closed'}). Nothing was generated.`, true);
+  const { token, expires, run, summary } = final;
+  return jsonResult({ link: `${local.href}#company?review=${token}`, expires: new Date(expires).toISOString(), status: 'needs_employer_review', tryout: summary,
+    agent: { live: run.live, model: run.model, seconds: run.seconds, revision: run.revision, trace: run.trace.map(s => `${s.ok ? 'passed' : 'rejected'} ${s.tool}`) },
+    next: 'Open the link in the browser profile of the company. Review the draft and the private guide, then publish.' });
+});
+
 // Public discovery never includes the course files, model answer or any candidate records.
 const local = new URL('http://127.0.0.1:18432/');
 if(process.env.PORT){
@@ -71,7 +137,7 @@ if(process.env.PORT){
 }
 async function requestBridge(body){
   const res=await fetch(new URL('/api/mcp',local),{
-    method:'POST',redirect:'error',headers:{'content-type':'application/json','x-tryout-local':'1'},
+    method:'POST',redirect:'error',headers:{'content-type':'application/json','x-tryout-local':'1',...(session?{'x-tryout-session':session}:{})},
     body:JSON.stringify(body),signal:AbortSignal.timeout(2200)
   });
   if(!res.ok)throw Error('Local bridge unavailable');
@@ -137,6 +203,7 @@ server.registerTool('apply_to_challenge',{
     demo_url:url.max(400).optional(),test_steps:field,design_choice:field,buyer:field,outreach:field,channel:field,success_metric:field},
   annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false}
 },async ({id,request_materials,summary,decision,work_url,demo_url,test_steps,design_choice,buyer,outreach,channel,success_metric})=>{
+  if(!await allowed('apply_to_challenge'))return denied('apply','candidate');
   const {items}=await openings('en'),c=items.find(r=>r.id===id);
   if(!c)return result('Challenge unavailable. Choose a current list_challenges ID.',true);
   if(work_url&&!['webLink','allFormats'].includes(c.format))return result('This challenge requires a file. Omit work_url and attach the required file in Tryout.',true);
@@ -156,6 +223,7 @@ server.registerTool('download_challenge_materials',{
   inputSchema:{id,requestId:z.string().regex(/^[a-f0-9]{24}$/)},
   annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false}
 },async ({id,requestId})=>{
+  if(!await allowed('download_challenge_materials'))return denied('download candidate materials','candidate');
   try{return jsonResult(await transfers.download(id,requestId))}
   catch{return result('Download unavailable. Check the original client and challenge, or request a new link and resume in Tryout.',true)}
 });
