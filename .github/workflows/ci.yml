@@ -17,19 +17,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Syntax check (JS)
-        run: |
-          node --check app/app.js
-          node --check app/i18n_ui.js
-          node --check app/api/write.js
       - name: Syntax check (Python)
-        run: python -m py_compile app/build_data.py app/translate_data.py tools/bus.py
+        run: python -m py_compile tools/bus.py
       - name: JSON files parse
-        run: python -c "import json; json.load(open('app/i18n_seed.json')); json.load(open('team.json'))"
-      - name: Python tests (build_data, team bus)
+        run: python -c "import json; json.load(open('team.json'))"
+      - name: Python tests (team bus)
         run: python -m unittest discover tests -v
-      - name: JS tests (warmest path, reach, translation)
-        run: node --test tests/*.test.mjs

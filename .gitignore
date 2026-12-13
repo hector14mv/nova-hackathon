@@ -17,7 +17,3 @@ node_modules/
 data/
 dashboard/dashboard.html
 
-# Real Connections app: data.json embeds the dataset
-app/data.json
-app/node_modules/
-app/i18n_en.json
