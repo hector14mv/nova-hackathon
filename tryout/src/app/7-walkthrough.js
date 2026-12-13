@@ -1,5 +1,5 @@
 // A disposable presentation of one real application flow. No profile, uploads or messages leave this tab.
-const pitch={side:'co',phase:'brief',busy:false,custom:false,draft:null,run:null,fallback:'',progress:null,ctl:null};
+const pitch={side:'co',phase:'brief',busy:false,custom:'',recorded:false,draft:null,run:null,fallback:'',progress:null,ctl:null};
 const pitchRole=()=>by('bcn');
 const pitchSubmission=()=>all('subs')[sidOf(pitchRole().id)];
 const pitchButton=(action,label,style='go',mark='',disabled=false)=>
@@ -128,19 +128,19 @@ function pitchExperiment(c){
 }
 function pitchWork(c,m){
   const u=m.ans[0]?.v&&video(m.ans[0].v);
-  const clipLabel=()=>(canShareScreen()?pitchButton('screen','screenRecord','line'):'')+pitchUpload('video',u?'pitchReplace':'pitchChoose','video/*');
+  const clipLabel=()=>(canFilm()?pitchButton('camera',u?'pitchRecordAgain':'pitchRecord',u?'line':'go','play'):'')+(canShareScreen()?pitchButton('screen','screenRecord','line'):'')+pitchUpload('video',u?'pitchReplace':'pitchChoose','video/*');
   return `<div class="pitchWork">${pitchExperiment(c)}
     <section class="pitchPanel pitchPackage">
       <div class="kicker">${icon('mine')}${t('pitchApplication')}<span class="pitchTimer" data-left aria-label="${t('tl')}"></span></div>
       ${u?`<div class="packageFile"><span>${icon('mine')}${t('pitchFile')}</span>${pitchButton('memo','pdfView','line')}</div>
         <div class="stage"><video aria-label="${t('pitchClip')}" src="${esc(u)}" controls playsinline preload="metadata"></video></div>
-        <div class="pitchVideoTools"><small>${pitch.custom?esc(pitch.custom):t('pitchClipNote')}</small>${clipLabel()}</div>
+        <div class="pitchVideoTools"><small>${pitch.custom?esc(pitch.recorded?t('pitchMine'):pitch.custom):t('pitchClipNote')}</small>${clipLabel()}</div>
         <details class="pitchAnswer"><summary>${t('pitchQuestion')}</summary>
           <b>${esc(L(c.qs[0]))}</b><p>${esc(L(m.ans[1]?.t))}</p></details>
         <div class="pitchBegin">${pitchButton('send','pitchSend','go','send',!!U.msg)}<small>${icon('check')}${t('pitchAttached')}</small></div>`:
         `<h2>${t('project')}</h2><div class="pitchChecklist">
           ${['pitchAttached','pitchFile','pitchClip'].map(k=>`<p>${icon(k==='pitchClip'?'play':k==='pitchFile'?'mine':'prof')}${t(k)}</p>`).join('')}
-        </div><div class="pitchActions">${pitchButton('prepare','pitchPack','go','next')}${clipLabel()}</div>
+        </div><div class="pitchActions">${clipLabel()}${pitchButton('prepare','pitchPack',canFilm()?'line':'go')}</div>
         <small>${t('pitchFileRule')}</small>`}
       ${pitch.busy?`<p role="status">${t('pitchSending')}</p>`:''}${msg(U)}
       ${U.msg&&u?pitchButton('prepare','pitchRetry','line'):''}
@@ -193,18 +193,20 @@ async function preparePitch(c,m,clip,recorded){
   const file=clip||new File([caseBytes('prosper-'+lang)],'prosper-'+lang+'.mp4',{type:'video/mp4'});
   await addMedia(file,'clip',recorded);
   if(U.msg||!m.ans[0]?.v)return;
-  pitch.custom=clip?.name||'';
+  pitch.custom=clip?.name||'';pitch.recorded=!!recorded;
   m.ans[0].t=clip?'':b(...['es','en'].map(l=>SSUBS[0].qa.map(([,text])=>text[l]).join(' ')));
   m.ans[1]={t:SSUBS[0].qa[0][1],s:1};
   if(m.qs.length>2)m.ans[2]={t:SSUBS[0].cut,s:1};
 }
+// The guided run lives in memory. Ask before an accidental reload throws away somebody's own video.
+addEventListener('beforeunload',e=>{if(rehearsing&&(pitch.custom||$('dialog.capture')))e.preventDefault()});
 async function pitchAction(action,file){
   if(action==='example'){pitch.ctl?.abort();return}
   if(!rehearsing||pitch.busy)return;
-  if(action==='restart'){location.reload();return}
+  if(action==='restart'){pitch.custom='';location.reload();return}
   if(action==='download')return pitch.cv?save(pitch.cv.name,pitch.cv):save('CV-Lucia-Vega.pdf',bundledPDF('cv'));
   const c=pitchRole(),m=apps[c.id],s=pitchSubmission();
-  if(action==='screen')return recordClip('Screen');
+  if(action==='camera'||action==='screen')return recordClip(action==='screen'?'Screen':'');
   if(action==='memo')return downloadWork(c.id,{dataset:{preview:''}});
   pitch.busy=true;U.msg='';
   try{

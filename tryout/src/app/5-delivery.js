@@ -126,7 +126,16 @@ async function addMedia(f,kind,recorded=false){
   }catch(e){if(id===U.app)U.msg=['badClip','badFile'].includes(e.message)?e.message:'storageError'}
   finally{savingMedia.delete(m);draw()}
 }
+const canFilm=()=>!!(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
 const canShareScreen=()=>!!(navigator.mediaDevices?.getDisplayMedia&&window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+
+// MediaRecorder leaves the length out of WebM files. Visiting the end lets the browser measure it, so reviewers can seek.
+document.addEventListener('loadedmetadata',e=>{
+  const el=e.target;
+  if(el.srcObject||el.duration!==Infinity)return;
+  el.addEventListener('seeked',()=>{el.currentTime=0},{once:true});
+  el.currentTime=1e7;
+},true);
 
 // Paint the preview and the saved video from the same frame. Keep the shared text unmirrored.
 function paintWalkthrough(ctx,display,camera,corner){
@@ -165,7 +174,7 @@ async function recordClip(mode){
   let stream,displayStream,output,rec,timer,frames,closed=false;
   const camera=$('video',modal),display=document.createElement('video');
   function release(){
-    clearInterval(frames);
+    frames?.terminate();
     for(const source of [stream,displayStream,output])source?.getTracks().forEach(track=>track.stop());
     camera.srcObject=display.srcObject=null;
   }
@@ -211,8 +220,10 @@ async function recordClip(mode){
       position.onchange=paint;
       output=canvas.captureStream(24);
       output.addTrack(stream.getAudioTracks()[0]);
-      // Animation frames pause when the candidate switches to the shared tab.
-      frames=setInterval(paint,1000/24);
+      // Animation frames pause and page timers slow down when the candidate switches to the shared window. A worker keeps the pace.
+      const source=URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),1000/24)'],{type:'text/javascript'}));
+      frames=new Worker(source);URL.revokeObjectURL(source);
+      frames.onmessage=paint;
     }
     rec=new MediaRecorder(output||stream,{videoBitsPerSecond:sharing?3200000:1800000});
     const chunks=[];

@@ -255,7 +255,7 @@ const PATHS = { es: { sub: 'ENTREGA.md', mats: 'materiales', code: 'codigo', dat
 const row = a => `| ${a.map(x => String(x).replace(/\|/g, '/').replace(/\s*\n\s*/g, ' ')).join(' | ')} |`;
 
 // Examples built from a public job posting: the company did not ask for them, so nothing may speak for it.
-export const unofficial = (c, l) => (!c.src ? '' : l === 'es' ? `Demo no oficial. Tryout ha creado este reto a partir de una oferta pública (${c.src}). ${c.co} no lo ha encargado ni revisado.` : `Unofficial demo. Tryout made this challenge from a public job posting (${c.src}). ${c.co} did not ask for it or review it.`);
+export const unofficial = (c, l) => (!c.src ? '' : l === 'es' ? `Demo no oficial. Tryout ha creado este ejercicio a partir de una oferta pública (${c.src}). ${c.co} no lo ha encargado ni revisado.` : `Unofficial demo. Tryout made this exercise from a public job posting (${c.src}). ${c.co} did not ask for it or review it.`);
 export function candidateFiles(c, l) {
   const t = (es, en) => (l === 'es' ? es : en), L = v => say(v, l), P = PATHS[l], files = [], sp = c.mats.find(m => m.kind === 'csv');
   for (const m of c.mats) {

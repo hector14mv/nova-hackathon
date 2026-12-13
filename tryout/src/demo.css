@@ -180,7 +180,7 @@
  .pitch main>div{animation:pitchEnter .24s var(--ease)}
  @keyframes pitchEnter{from{transform:translateY(4px);opacity:.4}}
 }
-.pitchVideoTools{flex-wrap:wrap}.pitchVideoTools [data-pitch=screen]{font-size:14px;padding:4px 10px}
+.pitchVideoTools{flex-wrap:wrap}.pitchVideoTools :is([data-pitch=screen],[data-pitch=camera]){font-size:14px;padding:4px 10px}
 
 /* The prepared employer brief and its generated draft share the same role. */
 #co .pitch main:has(.pitchBuilder){align-content:center}

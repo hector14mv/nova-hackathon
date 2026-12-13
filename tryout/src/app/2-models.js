@@ -100,25 +100,25 @@ keys:[b('Encuentra la causa: cambios de seguro, 26 % resueltas frente a 72 %','F
  b('Una métrica a 30 días con punto de partida y objetivo','One 30-day metric with a baseline and a target')]},
 launch:{ok:1,answer:b(`Público: las tres startups con una vacante abierta. Tienen prisa por contratar y deciden rápido. Agencias y equipos internos esperan a la semana siguiente.
 
-Canal: correo personal de la persona fundadora, seguido de un mensaje por LinkedIn al día siguiente. Mi compañero dedica sus dos horas diarias a preparar con cada startup un borrador de reto a partir de su oferta.
+Canal: correo personal de la persona fundadora, seguido de un mensaje por LinkedIn al día siguiente. Mi compañero dedica sus dos horas diarias a preparar con cada startup un borrador de Tryout a partir de su oferta.
 
-Mensaje: «Hola Ana, vi que buscáis backend. Te preparo gratis un reto de 2 horas a partir de vuestra oferta y lo publicas hoy. ¿Te va bien 15 minutos mañana?»
+Mensaje: «Hola Ana, vi que buscáis backend. Te preparo gratis un Tryout de 2 horas a partir de vuestra oferta y lo publicas hoy. ¿Te va bien 15 minutos mañana?»
 
 Presupuesto: 500 €. 300 € en una prueba de pago de un mes para quien publique y 200 € en anuncios en LinkedIn dirigidos a responsables de selección de startups. Coste por activación: unos 170 € si publican tres.
 
-Cifra de éxito: 3 retos publicados en 7 días. Si el día 3 no ha publicado nadie, cambio: dejo los anuncios y ofrezco a las agencias hacer el reto con ellas en una llamada.`,`Target: the three startups with a live opening. They need to hire now and decide fast. Agencies and internal teams wait until next week.
+Cifra de éxito: 3 Tryouts publicados en 7 días. Si el día 3 no ha publicado nadie, cambio: dejo los anuncios y ofrezco a las agencias hacer el Tryout con ellas en una llamada.`,`Target: the three startups with a live opening. They need to hire now and decide fast. Agencies and internal teams wait until next week.
 
-Channel: a personal email from the founder, followed by a LinkedIn message the next day. My teammate spends their two hours a day drafting a challenge from each startup's posting.
+Channel: a personal email from the founder, followed by a LinkedIn message the next day. My teammate spends their two hours a day drafting a Tryout from each startup's posting.
 
-Message: "Hi Ana, I saw you are hiring a backend engineer. I'll draft a free 2-hour challenge from your posting and you can publish it today. Do you have 15 minutes tomorrow?"
+Message: "Hi Ana, I saw you are hiring a backend engineer. I'll draft a free 2-hour Tryout from your posting and you can publish it today. Do you have 15 minutes tomorrow?"
 
 Budget: €500. €300 for a one-month paid trial for whoever publishes and €200 of LinkedIn ads aimed at startup hiring managers. Cost per activation: about €170 if three publish.
 
-Success number: 3 published challenges in 7 days. If nobody has published by day 3, I change course: drop the ads and offer the agencies to build the challenge with them on a call.`),
+Success number: 3 published Tryouts in 7 days. If nobody has published by day 3, I change course: drop the ads and offer the agencies to build the Tryout with them on a call.`),
 keys:[b('Elige un segmento: las tres startups con vacante abierta','Picks one segment: the three startups with a live opening'),
  b('Escribe el primer mensaje, listo para enviar','Writes the first message, ready to send'),
  b('Reparte los 500 € y calcula el coste por activación','Splits the €500 and works out the cost per activation'),
- b('Mide retos publicados: 3 en 7 días','Tracks published challenges: 3 in 7 days'),
+ b('Mide Tryouts publicados: 3 en 7 días','Tracks published Tryouts: 3 in 7 days'),
  b('Dice cuándo cambia de rumbo: nadie ha publicado el día 3','Says when to change course: nobody has published by day 3')]},
 c1:{ok:1,answer:b(`Problema: la gente que hace un primer viaje no tiene un motivo para repetir. Me centro en quien hizo su primer viaje en los últimos 7 días.
 
